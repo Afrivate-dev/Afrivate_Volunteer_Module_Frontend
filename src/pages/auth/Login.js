@@ -108,7 +108,7 @@ const Login = () => {
       });
 
       if (data.access) {
-        api.setTokens(data.access, data.refresh);
+        api.setTokens(data.access, data.refresh, Boolean(formData.rememberMe));
 
         const normalizedRole = (data.user?.role || data.role || "").toLowerCase();
         if (normalizedRole === "enabler" || normalizedRole === "pathfinder") {
@@ -168,7 +168,20 @@ const Login = () => {
         setServerError("Login failed");
       }
     } catch (err) {
-      setServerError(getApiErrorMessage(err) || "Login failed. Please check your credentials.");
+      const msg = getApiErrorMessage(err) || "Login failed. Please check your credentials.";
+      // Account exists but was never verified: send them to the code page instead of a dead end.
+      if (/not verified/i.test(msg)) {
+        const typed = formData.email.trim();
+        if (typed.includes("@")) {
+          sessionStorage.setItem("registrationEmail", typed);
+          sessionStorage.setItem("registrationRole", formData.userType || "pathfinder");
+          navigate("/verify-otp?flow=registration");
+          return;
+        }
+        setServerError("Your email is not verified yet. Enter your email address instead of your username to get a new code.");
+        return;
+      }
+      setServerError(msg);
     } finally {
       setLoading(false);
     }

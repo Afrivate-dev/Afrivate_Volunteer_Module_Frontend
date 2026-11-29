@@ -45,22 +45,42 @@ const ACCESS_KEY = "afrivate_access";
 const REFRESH_KEY = "afrivate_refresh";
 export const ROLE_KEY = "afrivate_role"; // "enabler" | "pathfinder"
 
+// Tokens live in localStorage when "Remember me" is on, otherwise in sessionStorage
+// (cleared when the browser tab closes).
 export function getAccessToken() {
-  return localStorage.getItem(ACCESS_KEY);
+  return localStorage.getItem(ACCESS_KEY) || sessionStorage.getItem(ACCESS_KEY);
 }
 
 export function getRefreshToken() {
-  return localStorage.getItem(REFRESH_KEY);
+  return localStorage.getItem(REFRESH_KEY) || sessionStorage.getItem(REFRESH_KEY);
 }
 
-export function setTokens(access, refresh) {
-  if (access) localStorage.setItem(ACCESS_KEY, access);
-  if (refresh) localStorage.setItem(REFRESH_KEY, refresh);
+/**
+ * Store a token pair. Pass `remember` (true/false) on sign-in and sign-up.
+ * When omitted (e.g. a silent token refresh), the pair stays where it already is.
+ */
+export function setTokens(access, refresh, remember) {
+  let store;
+  if (remember === true) store = localStorage;
+  else if (remember === false) store = sessionStorage;
+  else if (sessionStorage.getItem(REFRESH_KEY) !== null) store = sessionStorage;
+  else store = localStorage;
+  const other = store === localStorage ? sessionStorage : localStorage;
+  if (access) {
+    store.setItem(ACCESS_KEY, access);
+    other.removeItem(ACCESS_KEY);
+  }
+  if (refresh) {
+    store.setItem(REFRESH_KEY, refresh);
+    other.removeItem(REFRESH_KEY);
+  }
 }
 
 export function clearTokens() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(ACCESS_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(ROLE_KEY);
 }
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
+import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
 import heroImage from "../../Assets/signup-hero.png";
 import globeImage from "../../Assets/signup-globe.png";
 
@@ -94,8 +95,8 @@ const SignUp = () => {
 
     if (!formData.password) {
       e.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      e.password = "Password must be at least 8 characters";
+    } else if (!isPasswordValid(formData.password)) {
+      e.password = "Password doesn't meet all the requirements below";
     }
 
     if (!formData.confirmPassword) {
@@ -117,12 +118,14 @@ const SignUp = () => {
 
     try {
       const role = formData.userType === "pathfinder" ? "pathfinder" : "enabler";
-      
-      // Auto-derive clean username from email for backend compatibility
-      const baseUser = (formData.email.split("@")[0] || "user").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24);
-      const username = baseUser.length >= 3 ? baseUser : `${baseUser || "user"}_${Math.floor(100 + Math.random() * 900)}`;
 
-      const regRes = await api.auth.register({
+      // Username is derived from the email before the @, plus 4 random digits so two
+      // people with the same email name don't collide. If the server still reports the
+      // username as taken, retry once with a new suffix.
+      const baseUser = (formData.email.split("@")[0] || "user").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20) || "user";
+      const makeUsername = () => `${baseUser}_${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const payload = (username) => ({
         username,
         email: formData.email.trim(),
         password: formData.password,
@@ -130,8 +133,16 @@ const SignUp = () => {
         role,
       });
 
+      let regRes;
+      try {
+        regRes = await api.auth.register(payload(makeUsername()));
+      } catch (firstErr) {
+        if (!firstErr.body?.username) throw firstErr;
+        regRes = await api.auth.register(payload(makeUsername()));
+      }
+
       if (regRes?.access) {
-        api.setTokens(regRes.access, regRes.refresh);
+        api.setTokens(regRes.access, regRes.refresh, Boolean(formData.rememberMe));
         api.setRole(role);
         navigate(
           role === "enabler"
@@ -267,7 +278,7 @@ const SignUp = () => {
                 <input
                   type="email"
                   name="email"
-                  placeholder="Email or Username"
+                  placeholder="Email address"
                   value={formData.email}
                   onChange={handleChange}
                   className={`w-full px-5 sm:px-6 py-4 sm:py-4.5 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
@@ -289,6 +300,7 @@ const SignUp = () => {
                 onChange={handleChange}
                 error={errors.password}
               />
+              <PasswordRequirements password={formData.password} />
 
               {/* Confirm Password */}
               <PasswordField
