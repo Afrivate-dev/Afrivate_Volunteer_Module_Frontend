@@ -82,14 +82,21 @@ export function clearTokens() {
   sessionStorage.removeItem(ACCESS_KEY);
   sessionStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(ROLE_KEY);
+  sessionStorage.removeItem(ROLE_KEY);
 }
 
+/** Keep role in the same storage as the refresh token (Remember me vs session). */
 export function setRole(role) {
-  if (role) localStorage.setItem(ROLE_KEY, role);
+  if (!role) return;
+  const store =
+    sessionStorage.getItem(REFRESH_KEY) !== null ? sessionStorage : localStorage;
+  const other = store === localStorage ? sessionStorage : localStorage;
+  store.setItem(ROLE_KEY, role);
+  other.removeItem(ROLE_KEY);
 }
 
 export function getRole() {
-  return localStorage.getItem(ROLE_KEY);
+  return localStorage.getItem(ROLE_KEY) || sessionStorage.getItem(ROLE_KEY);
 }
 
 // Module-level flag — a closure variable inside the retry block would reset on each call,
@@ -241,7 +248,7 @@ export const auth = {
 
 /**
  * Google: send `{ token: "<google_id_token>" }` from the SDK. Signup uses role-specific routes;
- * login tries pathfinder then enabler.
+ * login tries both role endpoints and keeps the first success (avoids enabler-only fail after pathfinder 400).
  */
 export async function googleAuthWithRole({ idToken, mode, role }) {
   const data = { token: idToken };
@@ -251,12 +258,21 @@ export async function googleAuthWithRole({ idToken, mode, role }) {
     }
     return auth.googlePathfinder(data);
   }
-  try {
-    return await auth.googlePathfinder(data);
-  } catch (e1) {
-    if (e1.status !== 400 && e1.status !== 404) throw e1;
-    return auth.googleEnabler(data);
+  const preferred = role === "enabler" ? "enabler" : "pathfinder";
+  const order =
+    preferred === "enabler"
+      ? [() => auth.googleEnabler(data), () => auth.googlePathfinder(data)]
+      : [() => auth.googlePathfinder(data), () => auth.googleEnabler(data)];
+  let lastErr;
+  for (const call of order) {
+    try {
+      return await call();
+    } catch (err) {
+      lastErr = err;
+      if (err.status !== 400 && err.status !== 404) throw err;
+    }
   }
+  throw lastErr || new Error("Google sign-in failed");
 }
 
 // --- Bookmarks ---

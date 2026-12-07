@@ -10,6 +10,10 @@ import globeImage from "../../Assets/signup-globe.png";
 
 const BRAND_PURPLE = "#843A7F";
 
+/** Same-origin paths we may restore after RequireAuth → login. */
+const RETURN_PATH_ALLOW =
+  /^\/(pathf|pathfinder|enabler|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|verify-otp|set-password|support)(\/|$|\?)/;
+
 /* ─────────────────────────────────────────────────────────────
     Password field with toggle eye
 ───────────────────────────────────────────────────────────── */
@@ -111,16 +115,15 @@ const Login = () => {
       if (data.access) {
         api.setTokens(data.access, data.refresh, Boolean(formData.rememberMe));
 
+        // Never trust the Freelancer/Enabler toggle for role — only API or profile probes.
         const normalizedRole = (data.user?.role || data.role || "").toLowerCase();
         if (normalizedRole === "enabler" || normalizedRole === "pathfinder") {
           api.setRole(normalizedRole);
-        } else if (formData.userType) {
-          api.setRole(formData.userType);
         }
 
         let role =
-          api.getRole() === "enabler" || api.getRole() === "pathfinder"
-            ? api.getRole()
+          normalizedRole === "enabler" || normalizedRole === "pathfinder"
+            ? normalizedRole
             : null;
 
         if (!role) {
@@ -169,10 +172,12 @@ const Login = () => {
         await refetchUser();
         const defaultPath = role === "enabler" ? "/enabler/dashboard" : "/pathf";
         const from = location.state?.from;
-        const returnPath =
+        const candidate =
           from && typeof from.pathname === "string" && from.pathname.startsWith("/") && !from.pathname.startsWith("//")
             ? `${from.pathname}${from.search || ""}`
             : null;
+        const returnPath =
+          candidate && RETURN_PATH_ALLOW.test(from.pathname) ? candidate : null;
         navigate(returnPath || defaultPath, { replace: true });
       } else {
         setServerError("Login failed");
@@ -182,14 +187,21 @@ const Login = () => {
       // Account exists but was never verified: send them to the code page instead of a dead end.
       if (/not verified/i.test(msg)) {
         const typed = formData.email.trim();
-        if (typed.includes("@")) {
+        const emailFromApi =
+          (typeof err.body?.email === "string" && err.body.email) ||
+          (typeof err.body?.user?.email === "string" && err.body.user.email) ||
+          "";
+        const email = typed.includes("@") ? typed : emailFromApi;
+        if (email.includes("@")) {
           sessionStorage.removeItem("forgotPasswordEmail");
-          sessionStorage.setItem("registrationEmail", typed);
+          sessionStorage.setItem("registrationEmail", email);
           sessionStorage.setItem("registrationRole", formData.userType || "pathfinder");
           navigate("/verify-otp?flow=registration");
           return;
         }
-        setServerError("Your email is not verified yet. Enter your email address instead of your username to get a new code.");
+        setServerError(
+          "Your email is not verified yet. Sign in with your email address (not your username) so we can open the verification code page."
+        );
         return;
       }
       setServerError(msg);
@@ -343,27 +355,16 @@ const Login = () => {
 
               {/* Remember me & Forgot Password Row */}
               <div className="flex items-center justify-between pt-1">
-                <div
-                  onClick={() =>
-                    handleChange({
-                      target: { name: "rememberMe", type: "checkbox", checked: !formData.rememberMe },
-                    })
-                  }
-                  className="flex items-center gap-2 cursor-pointer select-none"
-                >
-                  <div
-                    className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
-                      formData.rememberMe ? "border-[#843A7F] bg-[#843A7F] text-white" : "border-gray-300 bg-white"
-                    }`}
-                  >
-                    {formData.rememberMe && (
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </div>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    name="rememberMe"
+                    checked={formData.rememberMe}
+                    onChange={handleChange}
+                    className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
+                  />
                   <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
-                </div>
+                </label>
 
                 <Link
                   to="/forgot-password"
