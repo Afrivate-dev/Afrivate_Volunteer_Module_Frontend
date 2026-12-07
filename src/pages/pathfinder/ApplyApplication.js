@@ -83,9 +83,14 @@ const ApplyApplication = () => {
       opportunities.get(opportunityId).then((data) => {
         const { customQuestions: qs } = parseDescription(data.description || "");
         setCustomQuestions(Array.isArray(qs) ? qs : []);
-        setOpportunity({ id: data.id, title: data.title, company: data.created_by_name || "Organization", location: "Remote" });
+        setOpportunity({
+          id: data.id,
+          title: data.title,
+          company: data.created_by_name || "Organization",
+          location: data.location || "",
+        });
       }).catch(() => {
-        setOpportunity({ id: opportunityId, title: "Volunteer Opportunity", company: "Organization", location: "Remote" });
+        setOpportunity({ id: opportunityId, title: "Volunteer Opportunity", company: "Organization", location: "" });
       });
     }
     apiClient.profile.pathfinderGet().then(async (prof) => {
