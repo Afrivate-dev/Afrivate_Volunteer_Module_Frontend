@@ -69,7 +69,8 @@ export function GoogleAuthButton({
         role: signupRole,
       });
       if (data?.access) {
-        api.setTokens(data.access, data.refresh);
+        // Session-only by default for Google (no Remember me control on this button).
+        api.setTokens(data.access, data.refresh, false);
         const normalizedRole = (data.user?.role || data.role || '').toLowerCase();
         if (normalizedRole === 'enabler' || normalizedRole === 'pathfinder') {
           api.setRole(normalizedRole);
@@ -133,14 +134,12 @@ export function GoogleAuthButton({
 
         await refetchUser();
 
-        if (mode === 'signup') {
+        // Signup and login share the same post-auth branch: unfinished profiles go
+        // to setup; returning users go to their dashboard (even if they used Sign Up).
+        if (!profileExists) {
           navigate(detectedRole === 'enabler' ? '/enabler/profile-setup' : '/pathfinder/profile-setup');
         } else {
-          if (!profileExists) {
-            navigate(detectedRole === 'enabler' ? '/enabler/profile-setup' : '/pathfinder/profile-setup');
-          } else {
-            navigate(detectedRole === 'enabler' ? '/enabler/dashboard' : '/pathf');
-          }
+          navigate(detectedRole === 'enabler' ? '/enabler/dashboard' : '/pathf');
         }
       } else if (onErrorProp) {
         onErrorProp('Sign-in succeeded but no token received');

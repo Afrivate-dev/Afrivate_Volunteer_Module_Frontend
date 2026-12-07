@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
 import { applications, opportunities, bookmarks } from "../../services/api";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
 
@@ -247,8 +248,8 @@ const Applicants = () => {
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                           {/* Left actions */}
                           <div className="flex flex-wrap items-center gap-2">
-                            {app.cvUrl && (
-                              <a href={app.cvUrl} target="_blank" rel="noopener noreferrer"
+                            {getSafeExternalUrl(app.cvUrl) && (
+                              <a href={getSafeExternalUrl(app.cvUrl)} target="_blank" rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 border border-purple-200 bg-purple-50 text-[#8D4087] px-3 py-2 rounded-xl text-xs font-semibold hover:bg-purple-100 transition-colors">
                                 View CV
                               </a>

@@ -152,8 +152,10 @@ const SignUp = () => {
         return;
       }
 
+      sessionStorage.removeItem("forgotPasswordEmail");
       sessionStorage.setItem("registrationEmail", formData.email.trim());
       sessionStorage.setItem("registrationRole", role);
+      sessionStorage.setItem("registrationRememberMe", formData.rememberMe ? "1" : "0");
       navigate("/verify-otp?flow=registration");
     } catch (err) {
       setServerError(getApiErrorMessage(err) || "Signup failed. Please try again.");
@@ -230,7 +232,7 @@ const SignUp = () => {
               <GoogleAuthButton
                 mode="signup"
                 role={formData.userType}
-                buttonText="Login with Gmail"
+                buttonText="Sign up with Google"
                 onError={setServerError}
                 className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
               />
@@ -312,27 +314,16 @@ const SignUp = () => {
               />
 
               {/* Remember Me */}
-              <div
-                onClick={() =>
-                  handleChange({
-                    target: { name: "rememberMe", type: "checkbox", checked: !formData.rememberMe },
-                  })
-                }
-                className="flex items-center gap-2.5 pt-1 cursor-pointer select-none"
-              >
-                <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
-                    formData.rememberMe ? "border-[#843A7F] bg-[#843A7F] text-white" : "border-gray-300 bg-white"
-                  }`}
-                >
-                  {formData.rememberMe && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
-                </div>
+              <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  name="rememberMe"
+                  checked={formData.rememberMe}
+                  onChange={handleChange}
+                  className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
+                />
                 <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
-              </div>
+              </label>
 
               {/* Server error */}
               {serverError && (

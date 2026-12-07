@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import { bookmarks, profile, opportunities } from "../../services/api";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const PathfinderProfile = () => {
   const navigate = useNavigate();
@@ -223,24 +224,32 @@ const PathfinderProfile = () => {
             {pathfinder.socialLinks.length > 0 && (
               <Section title="Social Links">
                 <div className="flex flex-wrap gap-2">
-                  {pathfinder.socialLinks.map((l, i) => (
-                    <a key={i} href={l.platform_url} target="_blank" rel="noopener noreferrer"
+                  {pathfinder.socialLinks.map((l, i) => {
+                    const safe = getSafeExternalUrl(l.platform_url);
+                    if (!safe) return null;
+                    return (
+                    <a key={i} href={safe} target="_blank" rel="noopener noreferrer"
                       className="bg-purple-50 text-[#8D4087] px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-100 transition-colors">
                       {l.platform_name || l.platform_url}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </Section>
             )}
             {pathfinder.documents.length > 0 && (
               <Section title="Documents">
                 <div className="flex flex-wrap gap-2">
-                  {pathfinder.documents.map((doc, i) => (
-                    <a key={doc.id ?? i} href={doc.document || doc.url} target="_blank" rel="noopener noreferrer"
+                  {pathfinder.documents.map((doc, i) => {
+                    const safe = getSafeExternalUrl(doc.document || doc.url);
+                    if (!safe) return null;
+                    return (
+                    <a key={doc.id ?? i} href={safe} target="_blank" rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 bg-purple-100 text-[#651F5F] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-purple-200 transition-colors">
                       {doc.document_name || doc.name || "Document"}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </Section>
             )}

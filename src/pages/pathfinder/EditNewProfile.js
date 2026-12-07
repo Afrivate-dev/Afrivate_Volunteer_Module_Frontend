@@ -10,6 +10,7 @@ import {
   buildPathfinderProfileBody,
   normalizeSocialLink,
 } from "../../utils/pathfinderProfilePayload";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 
 const EditNewProfile = () => {
@@ -526,8 +527,8 @@ const EditNewProfile = () => {
               {socialLinks.filter(l => l.platform_url).length > 0 && (
                 <PreviewSection title="Social Links">
                   <div className="flex flex-wrap gap-2">
-                    {socialLinks.filter(l => l.platform_url).map((l, i) => (
-                      <a key={i} href={l.platform_url} target="_blank" rel="noopener noreferrer"
+                    {socialLinks.filter(l => getSafeExternalUrl(l.platform_url)).map((l, i) => (
+                      <a key={i} href={getSafeExternalUrl(l.platform_url)} target="_blank" rel="noopener noreferrer"
                         className="bg-purple-50 text-[#8D4087] px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-100 transition-colors">
                         {l.platform_name || l.platform_url}
                       </a>
@@ -536,11 +537,11 @@ const EditNewProfile = () => {
                 </PreviewSection>
               )}
 
-              {credentials.filter(c => c.document).length > 0 && (
+              {credentials.filter(c => getSafeExternalUrl(c.document)).length > 0 && (
                 <PreviewSection title="Documents">
                   <div className="flex flex-wrap gap-2">
-                    {credentials.filter(c => c.document).map((cred) => (
-                      <a key={cred.id} href={cred.document} target="_blank" rel="noopener noreferrer"
+                    {credentials.filter(c => getSafeExternalUrl(c.document)).map((cred) => (
+                      <a key={cred.id} href={getSafeExternalUrl(cred.document)} target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 bg-purple-100 text-[#651F5F] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-purple-200 transition-colors">
                         <FileText size={14} className="shrink-0" /> {cred.document_name || cred.name || "Document"}
                       </a>
@@ -811,8 +812,8 @@ const EditNewProfile = () => {
                         onChange={(e) => setCredentials((prev) => prev.map((c) => c.id === cred.id ? { ...c, document_name: e.target.value } : c))}
                         className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#8D4087]" placeholder="Document name" />
                       <div className="flex items-center gap-3 shrink-0">
-                        {cred.document && (
-                          <a href={cred.document} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] text-sm hover:underline">View</a>
+                        {getSafeExternalUrl(cred.document) && (
+                          <a href={getSafeExternalUrl(cred.document)} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] text-sm hover:underline">View</a>
                         )}
                         <button type="button" onClick={() => handleDeleteCredential(cred.id)} className="text-red-400 hover:text-red-600 text-sm">Remove</button>
                       </div>
