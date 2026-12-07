@@ -266,7 +266,7 @@ const Applicants = () => {
                               className={`border px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                                 isBookmarked ? "border-[#8D4087] bg-[#8D4087] text-white" : "border-gray-200 text-gray-500 hover:bg-gray-50"
                               }`}>
-                              {isBookmarked ? "🔖" : "🔖"}
+                              {isBookmarked ? "Saved" : "Save"}
                             </button>
                           </div>
 

@@ -4,8 +4,13 @@
 export function getOrgName(item) {
   const n = item?.created_by_name;
   if (!n || typeof n !== "string") return "Organization";
-  if (n.startsWith("http") || n.includes(".com")) return "Organization";
-  return n.trim() || "Organization";
+  const trimmed = n.trim();
+  if (!trimmed) return "Organization";
+  // Only hide URL-shaped names, not legitimate org names that happen to contain ".com".
+  if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
+    return "Organization";
+  }
+  return trimmed;
 }
 
 const EXTERNAL_SOURCE_LABELS = {
