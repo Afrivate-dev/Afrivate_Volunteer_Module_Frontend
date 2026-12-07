@@ -61,11 +61,36 @@ export const UserProvider = ({ children }) => {
       return;
     }
 
-    const role = api.getRole();
+    let role = api.getRole();
     // Role must be present before calling a profile endpoint — each role has a different URL.
+    // If a token exists without a role (half-finished sign-in), try to recover once.
     if (!role) {
-      setLoading(false);
-      return;
+      try {
+        const enabler = await api.profile.enablerGet();
+        if (enabler && enabler.id != null) {
+          api.setRole("enabler");
+          role = "enabler";
+        }
+      } catch (_) {
+        /* try pathfinder next */
+      }
+      if (!role) {
+        try {
+          const pathfinder = await api.profile.pathfinderGet();
+          if (pathfinder && pathfinder.id != null) {
+            api.setRole("pathfinder");
+            role = "pathfinder";
+          }
+        } catch (_) {
+          /* still unknown */
+        }
+      }
+      if (!role) {
+        api.clearTokens();
+        setUser(null);
+        setLoading(false);
+        return;
+      }
     }
     
     try {

@@ -161,6 +161,9 @@ async function request(method, path, options = {}) {
       } finally {
         isRetryingAfter401 = false;
       }
+    } else if (!options.public) {
+      // Stale access token with no refresh — drop it so the UI stops looking signed in.
+      clearTokens();
     }
   }
 
@@ -178,31 +181,31 @@ async function request(method, path, options = {}) {
 
 export const auth = {
   register(body) {
-    return request("POST", "/auth/register/", { data: body });
+    return request("POST", "/auth/register/", { data: body, public: true });
   },
 
   verifyOtp(body) {
-    return request("POST", "/auth/verify-otp/", { data: body });
+    return request("POST", "/auth/verify-otp/", { data: body, public: true });
   },
 
   resendOtp(body) {
-    return request("POST", "/auth/resend-otp/", { data: body });
+    return request("POST", "/auth/resend-otp/", { data: body, public: true });
   },
 
   login(body) {
-    return request("POST", "/auth/login/", { data: body });
+    return request("POST", "/auth/login/", { data: body, public: true });
   },
 
   forgotPassword(body) {
-    return request("POST", "/auth/forgot-password/", { data: body });
+    return request("POST", "/auth/forgot-password/", { data: body, public: true });
   },
 
   verifyPasswordResetOtp(body) {
-    return request("POST", "/auth/verify-password-reset-otp/", { data: body });
+    return request("POST", "/auth/verify-password-reset-otp/", { data: body, public: true });
   },
 
   resetPassword(body) {
-    return request("POST", "/auth/reset-password/", { data: body });
+    return request("POST", "/auth/reset-password/", { data: body, public: true });
   },
 
   changePassword(body) {
@@ -220,11 +223,11 @@ export const auth = {
   },
 
   googlePathfinder(body) {
-    return request("POST", "/auth/google/pathfinder/", { data: body });
+    return request("POST", "/auth/google/pathfinder/", { data: body, public: true });
   },
 
   googleEnabler(body) {
-    return request("POST", "/auth/google/enabler/", { data: body });
+    return request("POST", "/auth/google/enabler/", { data: body, public: true });
   },
 
   setPassword(body) {

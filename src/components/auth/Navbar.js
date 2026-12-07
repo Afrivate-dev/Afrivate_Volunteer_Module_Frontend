@@ -115,7 +115,7 @@ const NavBar = () => {
           </div>
 
           <ul className="p-4 space-y-5 text-sm text-black font-medium font-sans">
-            <Link to={role === 'pathfinder' ? '/pathf' : '/'}>
+            <Link to={role === 'pathfinder' ? '/pathf' : '/enabler/dashboard'}>
               <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                 <i className="fas fa-house"></i> Home
               </li>
@@ -127,7 +127,7 @@ const NavBar = () => {
                 </li>
               </Link>
             ) : (
-              <Link to="/pathf">
+              <Link to="/enabler/dashboard">
                 <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                   <i className="fas fa-chart-line"></i> Dashboard
                 </li>

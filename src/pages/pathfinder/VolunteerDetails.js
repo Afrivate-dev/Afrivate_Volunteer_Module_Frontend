@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import FormattedText from "../../components/common/FormattedText";
 import Toast from "../../components/common/Toast";
-import { bookmarks, opportunities, profile, applications } from "../../services/api";
+import { bookmarks, opportunities, profile, applications, getAccessToken } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, getSafeExternalUrl, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
 
@@ -76,11 +76,12 @@ const VolunteerDetails = () => {
             if (err.status === 404) setNotFound(true);
             else {
               setToast({ isOpen: true, message: "Unable to load opportunity details. Please try again.", type: "error" });
-              navigate("/available-opportunities");
+              // Guests cannot open /available-opportunities (auth-gated); send them home.
+              navigate(getAccessToken() ? "/available-opportunities" : "/");
             }
           }
         } else {
-          navigate("/opportunity");
+          navigate(getAccessToken() ? "/available-opportunities" : "/");
         }
       }
       setLoading(false);
@@ -200,7 +201,7 @@ const VolunteerDetails = () => {
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
           <p className="text-xl font-bold text-gray-800 mb-2">This opportunity has been removed</p>
           <p className="text-gray-500 mb-6">The opportunity you're looking for no longer exists.</p>
-          <button onClick={() => navigate("/available-opportunities")}
+          <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
             className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
             Browse Available Opportunities
           </button>

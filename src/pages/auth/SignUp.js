@@ -152,6 +152,7 @@ const SignUp = () => {
         return;
       }
 
+      sessionStorage.removeItem("forgotPasswordEmail");
       sessionStorage.setItem("registrationEmail", formData.email.trim());
       sessionStorage.setItem("registrationRole", role);
       sessionStorage.setItem("registrationRememberMe", formData.rememberMe ? "1" : "0");
@@ -231,7 +232,7 @@ const SignUp = () => {
               <GoogleAuthButton
                 mode="signup"
                 role={formData.userType}
-                buttonText="Login with Gmail"
+                buttonText="Sign up with Google"
                 onError={setServerError}
                 className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
               />

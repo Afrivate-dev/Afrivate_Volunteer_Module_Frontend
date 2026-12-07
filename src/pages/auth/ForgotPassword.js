@@ -37,6 +37,9 @@ const ForgotPassword = () => {
 
     try {
       await api.auth.forgotPassword({ email: email.trim() });
+      sessionStorage.removeItem("registrationEmail");
+      sessionStorage.removeItem("registrationRole");
+      sessionStorage.removeItem("registrationRememberMe");
       sessionStorage.setItem("forgotPasswordEmail", email.trim());
       navigate("/verify-otp?flow=password_reset", { replace: true });
     } catch (err) {

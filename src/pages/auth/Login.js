@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
@@ -54,6 +54,7 @@ const PasswordField = ({ name, placeholder, value, onChange, error }) => {
 ══════════════════════════════════════════════════════════════ */
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { refetchUser } = useUser();
 
   useEffect(() => {
@@ -158,12 +159,21 @@ const Login = () => {
         }
 
         if (!role) {
-          api.setRole(formData.userType || "pathfinder");
-          role = formData.userType || "pathfinder";
+          setServerError(
+            "Signed in, but we could not tell if this account is Freelancer or Enabler. Try again or contact support."
+          );
+          setLoading(false);
+          return;
         }
 
         await refetchUser();
-        navigate(role === "enabler" ? "/enabler/dashboard" : "/pathf");
+        const defaultPath = role === "enabler" ? "/enabler/dashboard" : "/pathf";
+        const from = location.state?.from;
+        const returnPath =
+          from && typeof from.pathname === "string" && from.pathname.startsWith("/") && !from.pathname.startsWith("//")
+            ? `${from.pathname}${from.search || ""}`
+            : null;
+        navigate(returnPath || defaultPath, { replace: true });
       } else {
         setServerError("Login failed");
       }
@@ -173,6 +183,7 @@ const Login = () => {
       if (/not verified/i.test(msg)) {
         const typed = formData.email.trim();
         if (typed.includes("@")) {
+          sessionStorage.removeItem("forgotPasswordEmail");
           sessionStorage.setItem("registrationEmail", typed);
           sessionStorage.setItem("registrationRole", formData.userType || "pathfinder");
           navigate("/verify-otp?flow=registration");

@@ -74,7 +74,11 @@ const OTPInput = ({ length = 4, onComplete, onChange: onChangeProp, disabled = f
   };
 
   return (
-    <div className="flex justify-center items-center gap-2.5 sm:gap-4 my-6">
+    <div
+      className="flex justify-center items-center gap-2.5 sm:gap-4 my-6"
+      role="group"
+      aria-label={`${length}-digit verification code`}
+    >
       {otp.map((digit, index) => (
         <input
           key={index}
@@ -88,6 +92,7 @@ const OTPInput = ({ length = 4, onComplete, onChange: onChangeProp, disabled = f
           onKeyDown={(e) => handleKeyDown(e, index)}
           onPaste={handlePaste}
           disabled={disabled}
+          aria-label={`Digit ${index + 1} of ${length}`}
           className={`
             w-12 h-12 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-bold
             border-2 rounded-full transition-all duration-150 outline-none
