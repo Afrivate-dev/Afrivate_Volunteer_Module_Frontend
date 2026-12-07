@@ -154,6 +154,7 @@ const SignUp = () => {
 
       sessionStorage.setItem("registrationEmail", formData.email.trim());
       sessionStorage.setItem("registrationRole", role);
+      sessionStorage.setItem("registrationRememberMe", formData.rememberMe ? "1" : "0");
       navigate("/verify-otp?flow=registration");
     } catch (err) {
       setServerError(getApiErrorMessage(err) || "Signup failed. Please try again.");

@@ -38,6 +38,12 @@ const VerifyOTP = () => {
       flow === "registration" ? "Verify Email - AfriVate" : "Verify OTP - AfriVate";
   }, [flow]);
 
+  // Cold visit with no email in session is a dead end — send people back to start.
+  useEffect(() => {
+    if (email) return;
+    navigate(flow === "registration" ? "/signup" : "/forgot-password", { replace: true });
+  }, [email, flow, navigate]);
+
   const handleOTPComplete = async (otp) => {
     setOtpValue(otp);
     submitOtp(otp);
@@ -66,7 +72,8 @@ const VerifyOTP = () => {
       if (flow === "registration") {
         const data = await api.auth.verifyOtp({ email, otp: String(code) });
         if (data?.access) {
-          api.setTokens(data.access, data.refresh);
+          const remember = sessionStorage.getItem("registrationRememberMe") === "1";
+          api.setTokens(data.access, data.refresh, remember);
           const roleFromApi =
             (typeof data.role === "string" && data.role) ||
             sessionStorage.getItem(REG_ROLE_KEY) ||
@@ -78,6 +85,7 @@ const VerifyOTP = () => {
           );
           sessionStorage.removeItem(REG_EMAIL_KEY);
           sessionStorage.removeItem(REG_ROLE_KEY);
+          sessionStorage.removeItem("registrationRememberMe");
           await refetchUser();
           navigate(
             api.getRole() === "enabler"
@@ -107,9 +115,16 @@ const VerifyOTP = () => {
   const handleResend = async () => {
     setError("");
     setResendSuccess(false);
+    if (!email) {
+      setError(
+        flow === "registration"
+          ? "Session expired. Please sign up again."
+          : "Email missing. Please restart from Forgot Password."
+      );
+      return;
+    }
     setIsResending(true);
     try {
-      if (!email) return;
       if (flow === "registration") {
         await api.auth.resendOtp({ email });
       } else {
@@ -122,6 +137,10 @@ const VerifyOTP = () => {
       setIsResending(false);
     }
   };
+
+  if (!email) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-[#FBFBFC] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans">

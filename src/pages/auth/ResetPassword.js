@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
+import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
 
 const BRAND_PURPLE = "#843A7F";
 const RESET_EMAIL_KEY = "resetPasswordEmail";
@@ -74,8 +75,8 @@ const ResetPassword = () => {
     const newErrors = {};
     if (!formData.newPassword) {
       newErrors.newPassword = "New password is required";
-    } else if (formData.newPassword.length < 8) {
-      newErrors.newPassword = "Password must be at least 8 characters";
+    } else if (!isPasswordValid(formData.newPassword)) {
+      newErrors.newPassword = "Password doesn't meet all the requirements below";
     }
 
     if (!formData.confirmPassword) {
@@ -159,6 +160,7 @@ const ResetPassword = () => {
             onChange={handleChange}
             error={errors.newPassword}
           />
+          <PasswordRequirements password={formData.newPassword} />
 
           <PasswordField
             label="Confirm Password"

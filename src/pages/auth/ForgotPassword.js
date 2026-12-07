@@ -111,7 +111,7 @@ const ForgotPassword = () => {
 
             {/* Subtitle / Instructions */}
             <p className="text-sm sm:text-base text-gray-500 mb-8 leading-relaxed text-center">
-              Please enter your email address. You will receive a link to create a new password via email.
+              Please enter your email address. You will receive a 6-digit code to create a new password via email.
             </p>
 
             {/* Form */}
@@ -146,7 +146,7 @@ const ForgotPassword = () => {
                   backgroundColor: BRAND_PURPLE,
                 }}
               >
-                {loading ? "Sending link…" : "Proceed"}
+                {loading ? "Sending code…" : "Proceed"}
               </button>
             </form>
 
