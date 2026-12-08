@@ -19,7 +19,7 @@ const Landingenabler = () => {
 
   const handleSearch = () => {
     if (searchQuery.trim()) sessionStorage.setItem('discoverQuery', searchQuery.trim());
-    navigate('/opportunity');
+    navigate('/available-opportunities');
   };
 
   return (

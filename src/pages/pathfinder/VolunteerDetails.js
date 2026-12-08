@@ -76,12 +76,11 @@ const VolunteerDetails = () => {
             if (err.status === 404) setNotFound(true);
             else {
               setToast({ isOpen: true, message: "Unable to load opportunity details. Please try again.", type: "error" });
-              // Guests cannot open /available-opportunities (auth-gated); send them home.
-              navigate(getAccessToken() ? "/available-opportunities" : "/");
+              navigate("/available-opportunities");
             }
           }
         } else {
-          navigate(getAccessToken() ? "/available-opportunities" : "/");
+          navigate("/available-opportunities");
         }
       }
       setLoading(false);
@@ -157,6 +156,17 @@ const VolunteerDetails = () => {
 
   const handleBookmarkToggle = async () => {
     if (bookmarkLoading) return;
+    if (!getAccessToken()) {
+      navigate("/login", {
+        state: {
+          from: {
+            pathname: "/volunteer-details",
+            search: jobData?.id != null ? `?id=${encodeURIComponent(String(jobData.id))}` : "",
+          },
+        },
+      });
+      return;
+    }
     setBookmarkLoading(true);
     try {
       const oppId = parseInt(jobData.id, 10);
@@ -433,13 +443,19 @@ const VolunteerDetails = () => {
             ) : !!parsedDescription.description && (
               isOpen ? (
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    if (!getAccessToken()) {
+                      navigate("/login", {
+                        state: { from: { pathname: `/apply/${jobId}` } },
+                      });
+                      return;
+                    }
                     navigate("/apply/" + jobId, {
                       state: { job: jobData, existingApplication: existingApplication || undefined, isEdit: !!existingApplication },
-                    })
-                  }
+                    });
+                  }}
                   className="w-full bg-[#651F5F] text-white py-4 rounded-2xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
-                  {existingApplication ? "View application" : "Apply now"}
+                  {existingApplication ? "View application" : getAccessToken() ? "Apply now" : "Sign in to apply"}
                 </button>
               ) : (
                 <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">

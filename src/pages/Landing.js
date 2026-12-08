@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { opportunities } from '../services/api';
+import { getOrgName, navigateToVolunteerDetails } from '../utils/opportunityUtils';
 import {
   Search,
   ChevronRight,
@@ -122,53 +124,50 @@ const categories = [
   },
 ];
 
+const FALLBACK_IMAGES = [work, work2, work3, work4];
+
 const Landing = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [jobs, setJobs] = useState([]);
+  const [jobsLoading, setJobsLoading] = useState(true);
   const navigate = useNavigate();
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
       sessionStorage.setItem('discoverQuery', searchQuery.trim());
     }
-    navigate('/opportunity');
+    navigate('/available-opportunities');
   };
 
-  // Added a 4th job to satisfy the lg:grid-cols-4 layout from the mockup
-  const jobs = [
-    {
-      id: 'landing-1',
-      title: 'Product Designer',
-      company: 'Paystack',
-      location: 'Lagos, Nigeria',
-      type: 'Volunteering',
-      image: work,
-    },
-    {
-      id: 'landing-2',
-      title: 'AI/ML Engineer',
-      company: 'Google',
-      location: 'Enugu, Nigeria',
-      type: 'Internship',
-      image: work2,
-    },
-    {
-      id: 'landing-3',
-      title: 'Frontend Developer',
-      company: 'Oracle',
-      location: 'Kano, Nigeria',
-      type: 'Full-time',
-      image: work3,
-    },
-    {
-      id: 'landing-4',
-      title: 'Backend Developer',
-      company: 'Oracle',
-      location: 'Abuja, Nigeria',
-      type: 'Full-time',
-      image: work4,
-    },
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await opportunities.list({ is_open: true, page_size: 4 });
+        const raw = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+        if (cancelled) return;
+        setJobs(
+          raw.slice(0, 4).map((item, index) => ({
+            id: String(item.id),
+            title: item.title || 'Opportunity',
+            company: getOrgName(item),
+            location: item.location || 'Africa',
+            type: item.opportunity_type || 'Volunteering',
+            image: FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
+          }))
+        );
+      } catch (err) {
+        console.error('Failed to load featured opportunities', err);
+        if (!cancelled) setJobs([]);
+      } finally {
+        if (!cancelled) setJobsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF8FB] text-[#333333] font-sans antialiased relative">
@@ -183,7 +182,7 @@ const Landing = () => {
             />
           </Link>
           <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#843A7F]">
-            <Link to="/opportunity" className="hover:opacity-75 transition-all">
+            <Link to="/available-opportunities" className="hover:opacity-75 transition-all">
               Volunteering
             </Link>
             <Link to="/contact" className="hover:opacity-75 transition-all">
@@ -246,7 +245,7 @@ const Landing = () => {
           {/* Premium Interactive Link Navigation Grid */}
           <div className="flex flex-col gap-2 mt-8">
             <Link
-              to="/opportunity"
+              to="/available-opportunities"
               onClick={() => setIsMenuOpen(false)}
               className="group flex items-center gap-3 py-3.5 px-4 rounded-xl text-gray-700 font-semibold hover:bg-gradient-to-r hover:from-[#843A7F] hover:to-[#A2529C] hover:text-white hover:shadow-[0_6px_16px_rgba(132,58,127,0.25)] active:scale-[0.98] transition-all duration-200"
             >
@@ -422,7 +421,7 @@ const Landing = () => {
             </Link>
 
             {/* Outline "Explore Opportunities" Button */}
-            <Link to="/opportunity" className="w-full sm:w-auto">
+            <Link to="/available-opportunities" className="w-full sm:w-auto">
               <button className="flex items-center justify-center w-full sm:w-[226px] h-[50px] rounded-[10px] border border-[#8D408733] bg-[#FFFFFF1A] text-[#843A7F] sm:text-[#8D4087] font-['Inria_Serif'] font-normal text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-4">
                 Explore Opportunities
               </button>
@@ -477,6 +476,24 @@ const Landing = () => {
           </p>
 
           {/* Updated to lg:grid-cols-4 */}
+          {jobsLoading ? (
+            <div className="py-16 flex justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+            </div>
+          ) : jobs.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-gray-800">No open opportunities yet</p>
+              <p className="text-xs text-gray-500 mt-2 max-w-md mx-auto">
+                New volunteer listings will appear here once organisations post them.
+              </p>
+              <Link
+                to="/available-opportunities"
+                className="inline-flex mt-4 text-sm font-bold text-[#843A7F] items-center gap-1 hover:underline"
+              >
+                Browse opportunities <ChevronRight size={16} />
+              </Link>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
             {jobs.map((job) => (
               <div
@@ -509,7 +526,7 @@ const Landing = () => {
                 {/* Button Container */}
                 <div className="px-4 pb-4 md:px-5 md:pb-5 pt-0 mt-auto">
                   <button
-                    onClick={() => navigate('/volunteer-details', { state: { job } })}
+                    onClick={() => navigateToVolunteerDetails(navigate, job.id, { fallbackJob: job })}
                     className="w-full rounded-xl border border-gray-200 bg-gray-50 text-[#843A7F] text-xs font-bold py-3 hover:bg-gray-100 transition duration-200"
                   >
                     View Details
@@ -518,10 +535,11 @@ const Landing = () => {
               </div>
             ))}
           </div>
+          )}
 
           <div className="mt-10 flex justify-center">
             <Link
-              to="/opportunity"
+              to="/available-opportunities"
               className="text-sm font-bold text-[#843A7F] flex items-center gap-1 hover:underline"
             >
               See All Opportunities <ChevronRight size={16} />

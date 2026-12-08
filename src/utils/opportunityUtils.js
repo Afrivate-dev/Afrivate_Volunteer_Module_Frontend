@@ -77,9 +77,14 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
     _raw: data,
   });
 
+  const detailsPath = (id) =>
+    id != null && String(id).trim() !== ""
+      ? `/volunteer-details?id=${encodeURIComponent(String(id))}`
+      : "/volunteer-details";
+
   try {
     const data = await (await import("../services/api")).opportunities.get(opportunityId);
-    navigate("/volunteer-details", {
+    navigate(detailsPath(data.id), {
       state: {
         job: safeJob(data),
         existingApplication,
@@ -92,7 +97,7 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
       (typeof opportunityId !== "undefined"
         ? { id: opportunityId, title: "Opportunity", company: "Organization", location: "", _raw: {} }
         : { id: null, title: "Opportunity", company: "Organization", location: "", _raw: {} });
-    navigate("/volunteer-details", {
+    navigate(detailsPath(job.id), {
       state: {
         job,
         existingApplication,

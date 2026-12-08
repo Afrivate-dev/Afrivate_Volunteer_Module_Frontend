@@ -596,7 +596,8 @@ export const opportunities = {
    */
   list(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return request("GET", `/opportunities/${query ? `?${query}` : ""}`);
+    // Public browse endpoint — guests can list opportunities without a token.
+    return request("GET", `/opportunities/${query ? `?${query}` : ""}`, { public: true });
   },
 
   /**

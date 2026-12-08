@@ -19,7 +19,7 @@ const LandingPathfinder = () => {
 
   const handleSearch = () => {
     if (searchQuery.trim()) sessionStorage.setItem('discoverQuery', searchQuery.trim());
-    navigate('/opportunity');
+    navigate('/available-opportunities');
   };
 
   const sections = [
@@ -202,7 +202,7 @@ const LandingPathfinder = () => {
             <input type="text" className="ml-2 bg-transparent md:text-xl text-sm outline-none text-white placeholder-white w-full font-montserrat h-[30px] md:ml-[2%]" placeholder='Search for an Opportunity' value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
             <button type="button" onClick={handleSearch} className='md:w-[8%] w-[20%] h-[45px] md:h-[50px] rounded-full border border-white/30 bg-white/10 backdrop-blur-base shadow-[inset_0_0_6px_rgba(255,255,255,0.35) hover:shadow-lg hover:shadow-purple-500/40 transition-all duration-300'><i className="fa-solid fa-arrow-right text-white text-3xl"></i></button>
           </div>
-          <Link to="/opportunity"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find Opportunities</button></Link>
+          <Link to="/available-opportunities"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find Opportunities</button></Link>
         </div>
       </main>
 
