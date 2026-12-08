@@ -136,7 +136,7 @@ const PathfinderSettings = () => {
               <p className="font-bold text-gray-900">{displayName}</p>
               {formData.title && <p className="text-sm text-gray-500">{formData.title}</p>}
             </div>
-            <Link to="/profile" className="text-[#8D4087] text-sm font-semibold hover:underline shrink-0">
+            <Link to="/pathfinder/profile-setup?edit=1" className="text-[#8D4087] text-sm font-semibold hover:underline shrink-0">
               Edit profile
             </Link>
           </div>
@@ -167,11 +167,11 @@ const PathfinderSettings = () => {
 
           {/* Set password for Google users */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="font-bold text-gray-900 mb-1">Legacy Authentication</h2>
-            <p className="text-sm text-gray-500 mb-4">Signed in with Google? Add a password so you can sign in with email too.</p>
+            <h2 className="font-bold text-gray-900 mb-1">Email sign-in password</h2>
+            <p className="text-sm text-gray-500 mb-4">Signed in with Google? Add a password so you can also sign in with email.</p>
             <div className="border border-dashed border-[#8D4087]/40 rounded-xl p-4 bg-purple-50/50">
               <Link to="/set-password" className="text-[#8D4087] font-semibold text-sm hover:underline">
-                Set integration password →
+                Set email password →
               </Link>
             </div>
           </div>
@@ -193,9 +193,10 @@ const PathfinderSettings = () => {
         onClose={() => setDeleteModal({ isOpen: false })}
         onConfirm={confirmDeleteAccount}
         title="Delete Account"
-        message="Are you sure you want to delete your account? This action cannot be undone."
-        confirmText="Delete Account"
+        message="This permanently deletes your volunteer account and profile data. This cannot be undone."
+        confirmText="Yes, delete my account"
         type="danger"
+        requireTypedConfirm="DELETE"
       />
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
     </div>

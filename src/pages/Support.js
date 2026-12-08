@@ -45,17 +45,15 @@ export function ChatbotAvatar({ className = "w-10 h-10", size = 22 }) {
 }
 
 export default function Support() {
+  useEffect(() => { document.title = "Support - AfriVate"; }, []);
   const location = useLocation();
   const { user } = useUser();
   const fileInputRef = useRef(null);
   const messagesEndRef = useRef(null);
 
-  // Role detection: Organization vs Volunteer
-  const isOrg =
-    user?.role === "enabler" ||
-    user?.role === "organization" ||
-    user?.user_type === "enabler" ||
-    user?.user_type === "organization";
+  // Role detection: Organization vs Volunteer (UserContext uses title-case roles)
+  const roleNorm = String(user?.role || user?.user_type || "").toLowerCase();
+  const isOrg = roleNorm === "enabler" || roleNorm === "organization";
   const Layout = isOrg ? OrganizationLayout : VolunteerLayout;
 
   // View state: 'help-centre' (Help Centre form & FAQs) or 'chatbot' (AI Support Chatbot screen)
@@ -88,21 +86,7 @@ export default function Support() {
   const [loading, setLoading] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState([]);
 
-  // Default messages matching the design screenshot
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      sender: "user",
-      text: "Good morning, i will like to change the color of the logo to blue",
-      time: "9:24 am",
-    },
-    {
-      id: 2,
-      sender: "chatbot",
-      text: "Okay... we will change it.",
-      time: "9:27 am",
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
 
   // Assistant popup conversation state
   const [assistantInput, setAssistantInput] = useState("");
@@ -285,7 +269,7 @@ export default function Support() {
         "AfriVate trust tiers: Tier 1 is Self-Attested; Tier 2 is Community-Referenced with referee verification; Tier 3 is Registered & Verified by official documents (CAC).";
     } else if (chipText.includes("person")) {
       reply =
-        "Our human support agents are available Mon-Fri 9:00-17:00 WAT. You can submit the 'Tell us what happened' form on the Help Centre or email support@afrivate.org.";
+        "Our human support agents are available Mon-Fri 9:00-17:00 WAT. You can submit the 'Tell us what happened' form on the Help Centre or email support@afrivate.africa.";
     } else {
       reply =
         "You can switch to the full AI Support Chatbot screen anytime for a continuous conversation.";
@@ -1156,3 +1140,4 @@ export default function Support() {
     </Layout>
   );
 }
+

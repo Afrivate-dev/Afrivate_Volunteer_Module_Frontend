@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Lock, User, FileText, Trash2, Upload } from "lucide-react";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
+import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { profile, auth, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
@@ -47,12 +47,16 @@ const Settings = () => {
       if (data) {
         const base = data.base_details || {};
         if (base.id != null) setBaseDetailsId(base.id);
+        const industryKey = `afrivate_enabler_industry_${base.id != null ? base.id : "me"}`;
+        let storedIndustry = "";
+        try { storedIndustry = localStorage.getItem(industryKey) || ""; } catch (_) {}
         setFormData((prev) => ({
           ...prev,
           name: data.name || "", employees: String(data.employees ?? ""), role: data.role || "",
           contact_email: base.contact_email || "", address: base.address || "",
           state: base.state || "", country: base.country || "",
           bio: base.bio || "", phone_number: base.phone_number || "", website: base.website || "",
+          industry: data.industry || storedIndustry || "",
         }));
         const sl = Array.isArray(data.social_links) ? data.social_links : [];
         setSocialLinks(sl);
@@ -111,9 +115,20 @@ const Settings = () => {
         .map((l) => ({ id: l.id, platform_name: (l.platform_name || "").trim(), platform_url: (l.platform_url || "").trim() }))
         .filter((l) => l.platform_name || l.platform_url);
       const useRest = socialLinksHaveRestIds(initialSocialLinksRef.current) || socialLinksHaveRestIds(filteredLinks);
-      const updateData = { name: name.trim(), employees: Number.isNaN(employeesNum) ? null : employeesNum, role: formData.role.trim() || null, base_details };
+      const updateData = {
+        name: name.trim(),
+        employees: Number.isNaN(employeesNum) ? null : employeesNum,
+        role: formData.role.trim() || null,
+        industry: formData.industry.trim() || null,
+        base_details,
+      };
       if (!useRest) updateData.social_links = filteredLinks.map(({ platform_name, platform_url }) => ({ platform_name, platform_url }));
       await profile.enablerPatch(updateData);
+      try {
+        const industryKey = `afrivate_enabler_industry_${baseDetailsId != null ? baseDetailsId : "me"}`;
+        if (formData.industry.trim()) localStorage.setItem(industryKey, formData.industry.trim());
+        else localStorage.removeItem(industryKey);
+      } catch (_) {}
       if (useRest) await syncSocialLinksRestApi(initialSocialLinksRef.current, filteredLinks);
       const fresh = await profile.enablerGet();
       const newSl = Array.isArray(fresh.social_links) ? fresh.social_links : [];
@@ -193,36 +208,30 @@ const Settings = () => {
   const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
   const cardCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 flex justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-
-      <div className="pt-16">
-        {/* Purple Header */}
-        <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
-          className="px-4 sm:px-8 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-white">Settings</h1>
-            <p className="text-purple-200 text-sm mt-1">Manage your profile, password, and account.</p>
-          </div>
-          <button onClick={handleSave}
-            className="border border-white text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-white hover:text-[#651F5F] transition-colors flex items-center gap-2">
-            Save changes
-          </button>
+    <OrganizationLayout activeItem="Settings">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold text-gray-500 block mb-1">Settings</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Settings</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Manage your profile, password, and account.</p>
         </div>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={loading}
+          className="bg-[#843A7F] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-[#6e2e6a] transition-colors self-start"
+        >
+          Save changes
+        </button>
+      </div>
 
-        <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+      {loading ? (
+        <div className="py-20 flex justify-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#843A7F] border-t-transparent" />
+        </div>
+      ) : (
+        <div className="max-w-3xl space-y-5">
 
           {/* Organization Profile */}
           <div className={cardCls}>
@@ -233,11 +242,10 @@ const Settings = () => {
                     ? <img src={profilePhotoUrl} alt="Logo" className="w-full h-full object-cover" />
                     : <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>}
                 </div>
-                <button type="button" onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white">
+                <label htmlFor="enabler-settings-photo" className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white cursor-pointer">
                   <Camera size={12} />
-                </button>
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                </label>
+                <input id="enabler-settings-photo" ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
               </div>
               <div>
                 <h2 className="font-bold text-gray-900">Organization Profile</h2>
@@ -247,7 +255,7 @@ const Settings = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs text-gray-500 mb-1.5">Company Name</label>
-                <input name="name" value={formData.name} onChange={handleInputChange} placeholder="Afrivate Global Solutions" className={inputCls} />
+                <input name="name" value={formData.name} onChange={handleInputChange} placeholder="Your organisation name" className={inputCls} />
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-1.5">Industry</label>
@@ -259,6 +267,30 @@ const Settings = () => {
                   </select>
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>
                 </div>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Contact email</label>
+                <input name="contact_email" type="email" value={formData.contact_email} onChange={handleInputChange} placeholder="hello@organisation.africa" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Phone</label>
+                <input name="phone_number" value={formData.phone_number} onChange={handleInputChange} placeholder="+234 800 000 0000" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Website</label>
+                <input name="website" value={formData.website} onChange={handleInputChange} placeholder="https://organisation.africa" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Country</label>
+                <input name="country" value={formData.country} onChange={handleInputChange} placeholder="Nigeria" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">State</label>
+                <input name="state" value={formData.state} onChange={handleInputChange} placeholder="FCT" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Address</label>
+                <input name="address" value={formData.address} onChange={handleInputChange} placeholder="Wuye, Abuja" className={inputCls} />
               </div>
             </div>
             <div className="mt-4">
@@ -296,18 +328,17 @@ const Settings = () => {
             </button>
           </div>
 
-          {/* Legacy Authentication */}
-          <div className="border-2 border-dashed border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-purple-50/40">
+          <div className="border border-purple-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-purple-50/40">
             <div className="flex items-center gap-3 min-w-0">
               <User size={20} className="text-[#8D4087] shrink-0" />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-800">Legacy Authentication</p>
-                <p className="text-xs text-gray-500">Need to set a dedicated password for third-party integrations?</p>
+                <p className="text-sm font-semibold text-gray-800">Email sign-in password</p>
+                <p className="text-xs text-gray-500">Signed in with Google? Add a password so you can also sign in with email.</p>
               </div>
             </div>
             <button onClick={() => navigate("/set-password")}
               className="text-[#8D4087] text-sm font-semibold hover:underline whitespace-nowrap shrink-0 self-start sm:self-auto">
-              Set integration password
+              Set email password
             </button>
           </div>
 
@@ -379,16 +410,16 @@ const Settings = () => {
           </div>
 
         </div>
-      </div>
+      )}
 
       <Modal isOpen={deleteModal.isOpen} onClose={() => setDeleteModal({ isOpen: false })}
         onConfirm={confirmDeleteAccount} title="Delete Account"
-        message="Are you sure you want to delete your account? This action cannot be undone."
-        confirmText="Delete Account" type="danger" />
+        message="This permanently deletes your organisation account and related workspace data. This cannot be undone."
+        confirmText="Yes, delete my account" type="danger" requireTypedConfirm="DELETE" />
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
-    </div>
+    </OrganizationLayout>
   );
 };
 

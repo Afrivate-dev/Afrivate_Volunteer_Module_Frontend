@@ -80,7 +80,7 @@ export default function VerifyCertificate() {
             {/* Logo & Title */}
             <div className="flex flex-col">
               <div className="flex items-center gap-3 mb-6">
-                <img src={logoImg} alt="Afrivate" className="h-10 sm:h-12 object-contain filter" style={{ filter: 'brightness(0) saturate(100%) invert(31%) sepia(43%) saturate(1637%) hue-rotate(272deg) brightness(87%) contrast(92%)' }} />
+                <img src={logoImg} alt="AfriVate" className="h-10 sm:h-12 object-contain filter" style={{ filter: 'brightness(0) saturate(100%) invert(31%) sepia(43%) saturate(1637%) hue-rotate(272deg) brightness(87%) contrast(92%)' }} />
               </div>
               <h1 className="text-4xl sm:text-6xl font-black text-[#8D4087] leading-tight tracking-tight uppercase">
                 Certificate

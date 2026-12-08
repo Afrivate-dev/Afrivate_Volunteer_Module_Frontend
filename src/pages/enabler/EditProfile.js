@@ -210,7 +210,7 @@ const EditProfile = () => {
               <div>
                 <label className="block text-sm text-gray-600 mb-1.5">Contact Number</label>
                 <input type="tel" name="phone_number" value={formData.phone_number} onChange={handleInputChange}
-                  placeholder="+1 (555) 123-4567" className={inputCls} />
+                  placeholder="+234 800 123-4567" className={inputCls} />
               </div>
             </div>
 
@@ -238,7 +238,7 @@ const EditProfile = () => {
             <div>
               <label className="block text-sm text-gray-600 mb-1.5">Address</label>
               <input name="address" value={formData.address} onChange={handleInputChange}
-                placeholder="456 Creative Lane, Suite 300" className={inputCls} />
+                placeholder="Wuye, Abuja" className={inputCls} />
             </div>
 
             <hr className="border-gray-100" />

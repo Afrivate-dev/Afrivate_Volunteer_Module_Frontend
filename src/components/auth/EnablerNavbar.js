@@ -63,7 +63,7 @@ const EnablerNavbar = () => {
         </div>
 
         <div className="flex-1 flex justify-center mx-2 md:mx-4">
-          <img src={logoImg} alt="Afrivate" className="h-8 md:h-9 w-auto object-contain" />
+          <img src={logoImg} alt="AfriVate" className="h-8 md:h-9 w-auto object-contain" />
         </div>
 
         <div className="flex items-center">

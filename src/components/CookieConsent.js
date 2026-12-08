@@ -7,7 +7,8 @@ const CookieConsent = () => {
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [preferences, setPreferences] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
+  const [preferences, setPreferences] = useState(false);
 
   useEffect(() => {
     if (!hasConsent() && location.pathname === '/') {
@@ -24,7 +25,7 @@ const CookieConsent = () => {
   };
 
   const handleAcceptSelection = () => {
-    const consent = saveConsent({ necessary: true, analytics: true, preferences });
+    const consent = saveConsent({ necessary: true, analytics, preferences });
     if (consent.analytics) loadGtagScript();
     setVisible(false);
   };
@@ -34,8 +35,7 @@ const CookieConsent = () => {
   };
 
   const handleRejectOptional = () => {
-    const consent = saveConsent({ necessary: true, analytics: true, preferences: false });
-    if (consent.analytics) loadGtagScript();
+    saveConsent({ necessary: true, analytics: false, preferences: false });
     setVisible(false);
   };
 
@@ -54,7 +54,7 @@ const CookieConsent = () => {
             Cookie preferences
           </h2>
           <p id="cookie-consent-desc" className="text-sm text-gray-600 mb-4">
-            We use cookies to provide our services and improve your experience. Google Analytics is required to help us understand how visitors use our site.
+            We use cookies to provide our services and improve your experience. You can accept analytics cookies or keep essential cookies only.
           </p>
 
           {showDetails ? (
@@ -75,12 +75,12 @@ const CookieConsent = () => {
                 <input
                   type="checkbox"
                   id="cookie-analytics"
-                  checked
-                  disabled
-                  className="mt-1 h-4 w-4 rounded border-gray-300 text-[#8D4087]"
+                  checked={analytics}
+                  onChange={(e) => setAnalytics(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-gray-300 text-[#8D4087] focus:ring-[#8D4087]"
                 />
                 <label htmlFor="cookie-analytics" className="text-sm text-gray-700">
-                  <span className="font-semibold">Google Analytics</span> – Required to measure site usage and improve our service.
+                  <span className="font-semibold">Google Analytics</span> – Optional. Helps us measure site usage and improve our service.
                 </label>
               </div>
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">

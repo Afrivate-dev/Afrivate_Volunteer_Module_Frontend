@@ -1,6 +1,5 @@
 /**
- * Load Google Analytics only after cookie consent.
- * Called when user accepts cookies (analytics is compulsory).
+ * Load Google Analytics only after cookie consent for analytics.
  */
 const GA_ID = 'G-XDX60DZTG4';
 

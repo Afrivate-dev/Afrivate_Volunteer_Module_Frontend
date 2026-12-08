@@ -18,6 +18,7 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
   const [attestorOptions, setAttestorOptions] = useState([
     "Authorized Attestor",
   ]);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (isOpen) {
@@ -60,9 +61,16 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
   if (!isOpen) return null;
 
   const handleSubmit = (isDraft = false) => {
-    if (!isDraft && (!formData.volunteerName.trim() || !formData.engagementTitle.trim())) {
-      alert("Please enter the volunteer name and engagement title.");
-      return;
+    if (!isDraft) {
+      const errors = {};
+      if (!formData.volunteerName.trim()) errors.volunteerName = "Volunteer name is required.";
+      if (!formData.engagementTitle.trim()) errors.engagementTitle = "Engagement title is required.";
+      if (!formData.volunteerRole.trim()) errors.volunteerRole = "Volunteer role is required.";
+      if (!formData.responsibilities.trim()) errors.responsibilities = "Responsibilities are required.";
+      setFieldErrors(errors);
+      if (Object.keys(errors).length > 0) return;
+    } else {
+      setFieldErrors({});
     }
 
     const name = formData.volunteerName.trim() || "New Volunteer";
@@ -79,17 +87,17 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
       initials,
       avatarBg: "bg-purple-100 text-purple-800",
       volunteer: name,
-      role: formData.volunteerRole.trim() || "Field Support Volunteer",
-      engagement: formData.engagementTitle.trim() || "Community Health Outreach",
+      role: formData.volunteerRole.trim() || "Volunteer",
+      engagement: formData.engagementTitle.trim() || "Volunteer Engagement",
       hours: formData.hours ? `${formData.hours} hrs` : "—",
       status: isDraft ? "Draft" : "Awaiting review",
       statusCls: isDraft
         ? "bg-gray-100 text-gray-600 border-gray-200/60"
         : "bg-amber-50 text-amber-700 border-amber-200/60",
       dotCls: isDraft ? "bg-gray-400" : "bg-amber-500",
-      endDate: formData.endDate || "14 Jun 2025",
+      endDate: formData.endDate || "—",
       filterGroup: isDraft ? "all" : "attention",
-      project: formData.projectName || "Healthy Lagos 2025",
+      project: formData.projectName.trim() || "—",
       responsibilities: formData.responsibilities,
     };
 
@@ -138,8 +146,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                   setFormData({ ...formData, volunteerName: e.target.value })
                 }
                 placeholder="Search by name or email"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition ${fieldErrors.volunteerName ? "border-red-400" : "border-gray-200"}`}
               />
+              {fieldErrors.volunteerName ? <p className="text-[11px] text-red-500 mt-1">{fieldErrors.volunteerName}</p> : null}
             </div>
 
             {/* Engagement title */}
@@ -154,8 +163,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                   setFormData({ ...formData, engagementTitle: e.target.value })
                 }
                 placeholder="e.g. Community Health Outreach"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition ${fieldErrors.engagementTitle ? "border-red-400" : "border-gray-200"}`}
               />
+              {fieldErrors.engagementTitle ? <p className="text-[11px] text-red-500 mt-1">{fieldErrors.engagementTitle}</p> : null}
             </div>
 
             {/* Volunteer role */}
@@ -170,8 +180,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                   setFormData({ ...formData, volunteerRole: e.target.value })
                 }
                 placeholder="e.g. Field Support Volunteer"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition ${fieldErrors.volunteerRole ? "border-red-400" : "border-gray-200"}`}
               />
+              {fieldErrors.volunteerRole ? <p className="text-[11px] text-red-500 mt-1">{fieldErrors.volunteerRole}</p> : null}
             </div>
 
             {/* Project name */}
@@ -185,7 +196,7 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                 onChange={(e) =>
                   setFormData({ ...formData, projectName: e.target.value })
                 }
-                placeholder="Healthy Lagos 2025"
+                placeholder="Project name"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
               />
             </div>
@@ -277,8 +288,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                 setFormData({ ...formData, responsibilities: e.target.value })
               }
               placeholder="Describe the volunteer's responsibilities and contribution..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition resize-none"
+              className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition resize-none ${fieldErrors.responsibilities ? "border-red-400" : "border-gray-200"}`}
             />
+            {fieldErrors.responsibilities ? <p className="text-[11px] text-red-500 mt-1">{fieldErrors.responsibilities}</p> : null}
           </div>
         </div>
 

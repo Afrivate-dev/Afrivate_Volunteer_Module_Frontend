@@ -183,6 +183,30 @@ const EnablerProfileSetup = () => {
     return false;
   };
 
+  const missingFieldsHint = () => {
+    if (currentStep === 1) {
+      const missing = [];
+      if (!formData.name.trim()) missing.push("organisation name");
+      if (!formData.bio.trim()) missing.push("bio");
+      return missing.length ? `Complete: ${missing.join(", ")}` : "";
+    }
+    if (currentStep === 2) {
+      const missing = [];
+      if (!formData.contact_email.trim()) missing.push("email");
+      if (!formData.country.trim()) missing.push("country");
+      if (!formData.state.trim()) missing.push("state");
+      if (!formData.address.trim()) missing.push("address");
+      return missing.length ? `Complete: ${missing.join(", ")}` : "";
+    }
+    if (currentStep === 3) {
+      const missing = [];
+      if (!formData.employees.trim()) missing.push("employees");
+      if (!formData.role.trim()) missing.push("your role / contact person");
+      return missing.length ? `Complete: ${missing.join(", ")}` : "";
+    }
+    return "";
+  };
+
   const stepLabels = ["Profile Info", "Contact", "Business"];
 
   if (initialLoading) {
@@ -211,7 +235,7 @@ const EnablerProfileSetup = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-2xl font-bold text-white mb-1">Enabler Profile Setup</h1>
-            <p className="text-purple-200 text-sm">Complete your profile to connect with pathfinders</p>
+            <p className="text-purple-200 text-sm">Complete your profile to connect with volunteers</p>
           </div>
         </div>
       </div>
@@ -254,7 +278,7 @@ const EnablerProfileSetup = () => {
         {currentStep === 1 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold text-gray-900 mb-0.5">Setup your Profile</h2>
+              <h2 className="text-base font-bold text-gray-900 mb-0.5">Set up your profile</h2>
               <p className="text-gray-500 text-xs">Tell pathfinders about your organization</p>
             </div>
 
@@ -272,11 +296,14 @@ const EnablerProfileSetup = () => {
             </div>
 
             <div className="flex justify-end pt-2">
-              <button onClick={handleProceed} disabled={!canProceed() || loading}
-                className="px-6 py-2.5 rounded-xl font-semibold text-white text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ background: canProceed() && !loading ? "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" : undefined, backgroundColor: !canProceed() || loading ? "#d1d5db" : undefined }}>
-                Next
-              </button>
+              <div className="flex flex-col items-end gap-1">
+                {!canProceed() ? <p className="text-xs text-amber-600">{missingFieldsHint()}</p> : null}
+                <button onClick={handleProceed} disabled={!canProceed() || loading}
+                  className="px-6 py-2.5 rounded-xl font-semibold text-white text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                  style={{ background: canProceed() && !loading ? "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" : undefined, backgroundColor: !canProceed() || loading ? "#d1d5db" : undefined }}>
+                  Next
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -333,11 +360,14 @@ const EnablerProfileSetup = () => {
                 className="px-6 py-2.5 rounded-xl font-semibold text-[#8D4087] text-sm border border-[#8D4087] hover:bg-purple-50 transition-colors">
                 Back
               </button>
-              <button onClick={handleProceed} disabled={!canProceed() || loading}
-                className="px-6 py-2.5 rounded-xl font-semibold text-white text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ background: canProceed() && !loading ? "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" : undefined, backgroundColor: !canProceed() || loading ? "#d1d5db" : undefined }}>
-                Next
-              </button>
+              <div className="flex flex-col items-end gap-1">
+                {!canProceed() ? <p className="text-xs text-amber-600">{missingFieldsHint()}</p> : null}
+                <button onClick={handleProceed} disabled={!canProceed() || loading}
+                  className="px-6 py-2.5 rounded-xl font-semibold text-white text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                  style={{ background: canProceed() && !loading ? "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" : undefined, backgroundColor: !canProceed() || loading ? "#d1d5db" : undefined }}>
+                  Next
+                </button>
+              </div>
             </div>
           </div>
         )}

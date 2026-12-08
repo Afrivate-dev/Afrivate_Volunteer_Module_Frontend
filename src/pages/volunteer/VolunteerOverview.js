@@ -75,12 +75,12 @@ export default function VolunteerOverview() {
 
         setStats({
           verifiedEngagements: verified.length,
-          credentialsEarned: credList.length || verified.length,
+          credentialsEarned: credList.length,
           verifiedHours: hours,
           pendingConfirmations: pending.length,
         });
 
-        // Derive real skills from verified engagements and pathfinder profile
+        // Skills engagement counts come only from verified engagements
         const skillCounts = {};
         verified.forEach((e) => {
           const list = Array.isArray(e.skills) ? e.skills : [];
@@ -92,13 +92,13 @@ export default function VolunteerOverview() {
         if (pfData && Array.isArray(pfData.skills)) {
           pfData.skills.forEach((s) => {
             const name = typeof s === "string" ? s : s?.name;
-            if (name && !skillCounts[name]) skillCounts[name] = 1;
+            if (name && skillCounts[name] == null) skillCounts[name] = 0;
           });
         }
         const derivedSkills = Object.entries(skillCounts).map(([name, count]) => ({
           name,
           count,
-          percentage: Math.min(100, Math.max(30, count * 25)),
+          percentage: count > 0 ? Math.min(100, Math.max(20, count * 25)) : 0,
         }));
         setSkillsList(derivedSkills.slice(0, 5));
 
