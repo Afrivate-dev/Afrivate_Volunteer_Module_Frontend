@@ -22,7 +22,8 @@ export default function VolunteerAchievements() {
   // Goal Form State
   const [goalType, setGoalType] = useState("Complete verified engagements");
   const [targetValue, setTargetValue] = useState("2 engagements");
-  const [targetDate, setTargetDate] = useState("31 December 2025");
+  const [targetDate, setTargetDate] = useState("");
+  const [verifiedCount, setVerifiedCount] = useState(0);
   const [showPublic, setShowPublic] = useState(false);
 
   // Active Goal State
@@ -129,6 +130,7 @@ export default function VolunteerAchievements() {
         ];
 
         setAchievementsList(dynamicAchievements);
+        setVerifiedCount(verifiedCount);
 
         setActiveGoal({
           title: "Complete two verified engagements",
@@ -238,7 +240,7 @@ export default function VolunteerAchievements() {
                     required
                     value={targetDate}
                     onChange={(e) => setTargetDate(e.target.value)}
-                    placeholder="31 December 2025"
+                    placeholder="e.g. 31 December 2026"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
                   />
                 </div>
@@ -332,7 +334,9 @@ export default function VolunteerAchievements() {
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black">3</span>
+              <span className="text-2xl sm:text-3xl font-black">
+                {achievementsList.filter((a) => a.status === "earned").length}
+              </span>
               <h2 className="text-xl sm:text-2xl font-bold">
                 Achievements Earned
               </h2>
@@ -349,10 +353,16 @@ export default function VolunteerAchievements() {
             NEXT MILESTONE
           </span>
           <p className="text-sm font-bold text-white">
-            Three Verified Engagements
+            {verifiedCount >= 5
+              ? "50 Verified Hours"
+              : verifiedCount >= 1
+                ? "Five Verified Engagements"
+                : "First Verified Engagement"}
           </p>
           <p className="text-xs text-purple-200 mt-0.5">
-            2 of 3 Qualifying Engagements Complete
+            {verifiedCount >= 5
+              ? "Keep logging attested hours to unlock the next badge"
+              : `${verifiedCount} of ${verifiedCount >= 1 ? 5 : 1} qualifying engagements complete`}
           </p>
         </div>
       </div>
@@ -507,8 +517,8 @@ export default function VolunteerAchievements() {
             {/* Inner box */}
             <div className="bg-gray-50/60 rounded-xl p-3.5 border border-gray-100">
               <div className="flex items-start gap-2.5">
-                <div className="w-5 h-5 rounded-md bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={12} strokeWidth={3} />
+                <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${activeGoal.progress >= 100 ? "bg-teal-100 text-teal-700" : "bg-gray-200 text-gray-500"}`}>
+                  {activeGoal.progress >= 100 ? <Check size={12} strokeWidth={3} /> : <Shield size={12} />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-gray-900 leading-tight">

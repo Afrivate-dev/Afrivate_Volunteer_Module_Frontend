@@ -5,9 +5,9 @@
 const CONSENT_KEY = 'afrivate_cookie_consent';
 
 const DEFAULT_CONSENT = {
-  analytics: true,   // Google Analytics - compulsory, always true
-  necessary: true,   // Essential for site (localStorage for auth, profile, etc.)
-  preferences: true, // Optional preferences
+  analytics: false,
+  necessary: true,
+  preferences: false,
   timestamp: null,
 };
 
@@ -16,7 +16,13 @@ export function getConsent() {
     const raw = localStorage.getItem(CONSENT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_CONSENT, ...parsed, analytics: true };
+    return {
+      ...DEFAULT_CONSENT,
+      ...parsed,
+      necessary: true,
+      analytics: Boolean(parsed.analytics),
+      preferences: Boolean(parsed.preferences),
+    };
   } catch {
     return null;
   }
@@ -24,9 +30,9 @@ export function getConsent() {
 
 export function saveConsent(choices) {
   const data = {
-    ...DEFAULT_CONSENT,
-    ...choices,
-    analytics: true, // Always true - compulsory
+    necessary: true,
+    analytics: Boolean(choices?.analytics),
+    preferences: Boolean(choices?.preferences),
     timestamp: new Date().toISOString(),
   };
   localStorage.setItem(CONSENT_KEY, JSON.stringify(data));

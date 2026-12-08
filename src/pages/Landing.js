@@ -35,8 +35,9 @@ import work from '../Assets/work1.jpg';
 import work2 from '../Assets/work2.jpg';
 import work3 from '../Assets/work3.jpg';
 import work4 from '../Assets/work4.jpg';
-import africaMap from '../Assets/africa-network.png';
+import africaMap from '../Assets/africa-network.webp';
 import how from '../Assets/How It Works.png';
+import { SOCIAL } from '../constants/site';
 
 // --- CUSTOM INLINE SVG BRAND ICONS ---
 const XTwitterIcon = ({ size = 16, className = '' }) => (
@@ -303,7 +304,7 @@ const Landing = () => {
           <div className="flex flex-col items-center gap-3">
             <div className="flex gap-4 text-[#843A7F]">
               <a
-                href="https://x.com/Afrivate"
+                href={SOCIAL.x}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition"
@@ -311,7 +312,7 @@ const Landing = () => {
                 <XTwitterIcon size={14} />
               </a>
               <a
-                href="https://www.linkedin.com/company/afrivate/"
+                href={SOCIAL.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition"
@@ -319,7 +320,7 @@ const Landing = () => {
                 <LinkedinIcon size={14} />
               </a>
               <a
-                href="https://www.instagram.com/afrivate_/"
+                href={SOCIAL.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition"
@@ -362,7 +363,7 @@ const Landing = () => {
         </div>
 
         {/* Centered Content Container */}
-        <div className="relative mx-auto w-[min(1100px,94%)] text-center pt-36 z-10 font-montserrat">
+        <div className="relative mx-auto w-[min(1100px,94%)] text-center pt-40 sm:pt-44 z-10 font-montserrat pb-28 sm:pb-16">
           {/* Tightly bound relative wrapper with added padding for safe zones */}
           <div className="relative inline-block mx-auto px-20 lg:px-36">
             {/* Left Innovation Floating Chip - Now anchored inside the padding */}
@@ -415,14 +416,14 @@ const Landing = () => {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 w-full px-4 sm:px-0">
             {/* Solid "Get started" Button */}
             <Link to="/signup" className="w-full sm:w-auto">
-              <button className="flex items-center justify-center w-full sm:w-[200px] h-[50px] rounded-[10px] bg-[#843A7F] text-white font-['Inria_Serif'] font-normal text-lg sm:text-[20px] leading-none shadow-lg hover:bg-[#6f3069] transition duration-200">
-                Get started <span className="ml-2 font-sans text-base">↗</span>
+              <button className="flex items-center justify-center w-full sm:w-[200px] h-[50px] rounded-[10px] bg-[#843A7F] text-white font-poppins font-semibold text-lg sm:text-[20px] leading-none shadow-lg hover:bg-[#6f3069] transition duration-200">
+                Get started <span className="ml-2 text-base">↗</span>
               </button>
             </Link>
 
             {/* Outline "Explore Opportunities" Button */}
             <Link to="/available-opportunities" className="w-full sm:w-auto">
-              <button className="flex items-center justify-center w-full sm:w-[226px] h-[50px] rounded-[10px] border border-[#8D408733] bg-[#FFFFFF1A] text-[#843A7F] sm:text-[#8D4087] font-['Inria_Serif'] font-normal text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-4">
+              <button className="flex items-center justify-center w-full sm:w-[226px] h-[50px] rounded-[10px] border border-[#8D408733] bg-[#FFFFFF1A] text-[#843A7F] sm:text-[#8D4087] font-poppins font-semibold text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-4">
                 Explore Opportunities
               </button>
             </Link>
@@ -549,53 +550,50 @@ const Landing = () => {
       </section>
 
       {/* HOW IT WORKS SECTION */}
-      <section className="relative w-full  overflow-hidden px-4 md:px-0 py-16 lg:py-2 bg-[#FAF8FB] font-montserrat">
-        {/* Large Background Text */}
-        <div className="absolute top-6 sm:top-10 md:top-16 left-1/2 -translate-x-1/2 w-full px-4 z-0 flex justify-center pointer-events-none">
+      <section id="how-it-works" className="relative w-full overflow-hidden px-4 md:px-0 py-16 lg:py-20 bg-[#FAF8FB] font-montserrat scroll-mt-28">
+        <div className="absolute top-6 sm:top-10 md:top-12 left-1/2 -translate-x-1/2 w-full px-4 z-0 flex justify-center pointer-events-none">
           <img
-            className="w-[90%] sm:w-[500px] md:w-[700px] lg:w-full max-w-[1300px] h-auto object-contain select-none opacity-90"
-            alt="how it works text"
+            className="w-[90%] sm:w-[500px] md:w-[700px] lg:w-full max-w-[1300px] h-auto object-contain select-none opacity-70"
+            alt=""
             src={how}
           />
         </div>
 
-        {/* Main Content Area - Pushed down so the phone overlaps the text */}
-        <div className="relative z-10 -top-8 w-full flex flex-col md:block items-center mt-24 md:mt-32 md:min-h-[750px] lg:min-h-[850px] max-w-[1100px] mx-auto">
-          {/* Centered Phone */}
+        <div className="relative z-10 w-full flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-6 md:gap-8 mt-20 md:mt-28 max-w-[1100px] mx-auto">
+          <div className="order-2 md:order-1 flex flex-col gap-4 md:gap-6 items-stretch md:items-end">
+            <div className="w-full max-w-[300px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)]">
+              <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
+                1. Create Profile
+              </h4>
+              <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
+                Highlight your skills and aspirations.
+              </p>
+            </div>
+            <div className="w-full max-w-[300px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)]">
+              <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
+                3. Apply & Grow
+              </h4>
+              <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
+                Take the next step in your career.
+              </p>
+            </div>
+          </div>
+
           <img
             src={phone}
             alt="Phone showing how it works"
-            className="relative md:absolute md:left-1/2 md:-translate-x-1/2 md:top-0 w-[260px] md:w-[320px] lg:w-[360px] object-contain drop-shadow-2xl z-10"
+            className="order-1 md:order-2 w-[240px] md:w-[300px] lg:w-[340px] mx-auto object-contain drop-shadow-2xl relative z-20"
           />
 
-          {/* Step 1 (Left) - Uses right anchor to guarantee overlap on left side of phone */}
-          <div className="relative md:absolute md:right-[calc(50%-80px)] lg:right-[55%] md:top-[12%] lg:top-[10%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-6 md:mt-0 transition-transform hover:scale-105 duration-300">
-            <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
-              1. Create Profile
-            </h4>
-            <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
-              Highlight your skills and aspirations.
-            </p>
-          </div>
-
-          {/* Step 2 (Right) - Uses left anchor to guarantee overlap on right side of phone */}
-          <div className="relative md:absolute md:left-[calc(50%-80px)] lg:left-[60%] md:top-[42%] lg:top-[30%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-4 md:mt-0 transition-transform hover:scale-105 duration-300">
-            <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
-              2. Explore Volunteering Opportunities
-            </h4>
-            <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
-              Check out volunteering opportunities curated for you.
-            </p>
-          </div>
-
-          {/* Step 3 (Left) - Uses right anchor to guarantee overlap on left side of phone */}
-          <div className="relative md:absolute md:right-[calc(50%-50px)] lg:right-[55%] md:top-[72%] lg:top-[56%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-4 md:mt-0 transition-transform hover:scale-105 duration-300">
-            <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
-              3. Apply & Grow
-            </h4>
-            <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
-              Take the next step in your career.
-            </p>
+          <div className="order-3 flex flex-col gap-4 md:gap-6 items-stretch md:items-start justify-center">
+            <div className="w-full max-w-[300px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)]">
+              <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
+                2. Explore Volunteering Opportunities
+              </h4>
+              <p className="font-medium text-gray-700 text-xs md:text-sm mt-1.5 leading-relaxed">
+                Check out volunteering opportunities curated for you.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -615,8 +613,8 @@ const Landing = () => {
               What Sets Us Apart
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-white/90 mt-3 md:mt-4 leading-relaxed">
-              Discover the key advantages that set us apart, delivering unparalleled expertise,
-              innovative solutions, and dedicated support to help your business thrive.
+              AfriVate connects skilled volunteers with organisations that need them — with verified
+              engagements, trusted credentials, and pathways that grow careers across Africa.
             </p>
           </div>
 
@@ -626,7 +624,7 @@ const Landing = () => {
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
               <img
                 src={afrivateWatermark}
-                alt="Afrivate Watermark"
+                alt="AfriVate Watermark"
                 className="w-full max-w-[140%] sm:max-w-[110%] md:max-w-[85%] object-contain opacity-[0.4] md:opacity-[0.7]"
               />
             </div>
@@ -638,12 +636,12 @@ const Landing = () => {
                   <LogIn size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Proven
+                  Verified
                   <br />
-                  Expertise
+                  Engagements
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  With years of experience, we deliver solutions that work.
+                  Organisation-attested hours and roles you can trust on your record.
                 </p>
               </div>
 
@@ -653,12 +651,12 @@ const Landing = () => {
                   <Sparkles size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Customer-Centric
+                  Skills-Based
                   <br />
-                  Approach
+                  Matching
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  We prioritize your needs to create custom solutions.
+                  Find opportunities that fit your skills — not just your location.
                 </p>
               </div>
 
@@ -668,12 +666,12 @@ const Landing = () => {
                   <Lock size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Innovative
+                  Trusted
                   <br />
-                  Solutions
+                  Credentials
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  We stay ahead of the curve with the latest tech trends.
+                  Earn credentials you can share with employers and future enablers.
                 </p>
               </div>
 
@@ -683,11 +681,12 @@ const Landing = () => {
                   <Plane size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Quality &<br />
-                  Reliability
+                  Built for
+                  <br />
+                  Africa
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  Our team is here for you every step of the way.
+                  Designed for African volunteers and organisations, online and on the ground.
                 </p>
               </div>
             </div>
@@ -711,7 +710,7 @@ const Landing = () => {
               A Community Built for Africa's Future
             </h2>
             <p className="mt-6 text-gray-500 leading-relaxed text-sm md:text-base max-w-md mx-auto md:mx-0">
-              Pathfinders and Enablers from 30+ African countries work together on AfriVate every
+              Volunteers and Enablers from across Africa work together on AfriVate every
               day — building careers, building organisations, and building the continent.
             </p>
             <button
@@ -754,7 +753,7 @@ const Landing = () => {
                 <div className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[#843A7F] shrink-0">
                   <Phone size={18} />
                 </div>
-                <span className="text-sm font-semibold">+2348066446777</span>
+                <span className="text-sm font-semibold">+234 806 644 6777</span>
               </div>
               <div className="flex items-center gap-4 text-gray-700">
                 <div className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[#843A7F] shrink-0">
@@ -762,14 +761,14 @@ const Landing = () => {
                 </div>
                 <span className="text-sm font-semibold">
                   {' '}
-                  413 The Fusion Olusegun Obasanjo way, Wuye, Abuja
+                  413 The Fusion Olusegun Obasanjo Way, Wuye, Abuja
                 </span>
               </div>
             </div>
 
             <div className="mt-10 flex gap-4 text-[#843A7F]">
               <a
-                href="https://x.com/Afrivate"
+                href={SOCIAL.x}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-[#843A7F] hover:text-white transition"
@@ -777,7 +776,7 @@ const Landing = () => {
                 <XTwitterIcon size={16} />
               </a>
               <a
-                href="https://www.linkedin.com/company/afrivate/"
+                href={SOCIAL.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-[#843A7F] hover:text-white transition"
@@ -785,7 +784,7 @@ const Landing = () => {
                 <LinkedinIcon size={16} />
               </a>
               <a
-                href="https://www.instagram.com/afrivate_/"
+                href={SOCIAL.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-[#843A7F] hover:text-white transition"

@@ -7,7 +7,7 @@ import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [profilePic, setProfilePic] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -39,7 +39,7 @@ const NavBar = () => {
 
   const profileInfo = useMemo(() => {
     const raw = user?.raw;
-    let name = user?.name || 'Pathfinder';
+    let name = user?.name || '';
     let title = '';
     if (raw) {
       if (raw.first_name || raw.last_name) {
@@ -75,7 +75,7 @@ const NavBar = () => {
         </div>
 
         <div className="flex-1 flex justify-center mx-2 md:mx-4">
-          <img src={logoImg} alt="Afrivate" className="h-8 md:h-9 w-auto object-contain" />
+          <img src={logoImg} alt="AfriVate" className="h-8 md:h-9 w-auto object-contain" />
         </div>
 
         {/* Right side - Bell icon */}
@@ -99,23 +99,33 @@ const NavBar = () => {
       >
         <div>
           <div className="px-3 py-5 text-center">
-            {profilePic ? (
+            {userLoading ? (
+              <>
+                <div className="w-[50px] h-[50px] bg-gray-200 mx-auto rounded-full animate-pulse" />
+                <div className="h-5 w-28 bg-gray-200 mx-auto mt-3 rounded animate-pulse" />
+                <div className="h-4 w-20 bg-gray-100 mx-auto mt-2 rounded animate-pulse" />
+              </>
+            ) : profilePic ? (
               <img 
                 src={profilePic} 
-                alt={profileInfo.name}
+                alt={profileInfo.name || 'Volunteer'}
                 className="w-[50px] h-[50px] mx-auto rounded-full object-cover border-2 border-[#8D4087]"
               />
             ) : (
               <div className="w-[50px] h-[50px] bg-gray-300 mx-auto rounded-full flex items-center justify-center text-[#8D4087] font-bold text-lg">
-                {profileInfo.name ? profileInfo.name.charAt(0).toUpperCase() : 'P'}
+                {profileInfo.name ? profileInfo.name.charAt(0).toUpperCase() : 'V'}
               </div>
             )}
-            <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{profileInfo.name}</p>
-            <p className="font-sans text-sm text-[#797979] truncate px-2">{profileInfo.title || 'Pathfinder'}</p>
+            {!userLoading ? (
+              <>
+                <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{profileInfo.name || 'Volunteer'}</p>
+                <p className="font-sans text-sm text-[#797979] truncate px-2">{profileInfo.title || 'Volunteer'}</p>
+              </>
+            ) : null}
           </div>
 
           <ul className="p-4 space-y-5 text-sm text-black font-medium font-sans">
-            <Link to={role === 'pathfinder' ? '/pathf' : '/enabler/dashboard'}>
+            <Link to={role === 'pathfinder' ? '/volunteer/dashboard' : '/enabler/dashboard'}>
               <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                 <i className="fas fa-house"></i> Home
               </li>
@@ -141,7 +151,7 @@ const NavBar = () => {
               </Link>
             )}
             {role === 'pathfinder' && (
-              <Link to="/available-opportunities" onClick={() => setIsOpen(false)}>
+              <Link to="/volunteer/home" onClick={() => setIsOpen(false)}>
                 <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                   <i className="fas fa-hands-helping"></i> Volunteer
                 </li>

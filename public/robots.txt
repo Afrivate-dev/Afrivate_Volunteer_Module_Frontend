@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://afrivate.org/sitemap.xml
+Sitemap: https://afrivate.africa/sitemap.xml

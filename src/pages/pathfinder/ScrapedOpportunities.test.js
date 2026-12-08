@@ -79,7 +79,7 @@ describe("AvailableOpportunities with scraped listings", () => {
 
     const card = within(screen.getByText("Data Analyst Intern").closest(".rounded-2xl"));
     expect(card.getByText("via MyJobMag")).toBeInTheDocument();
-    expect(screen.getAllByText(/^via /)).toHaveLength(1); // not on Afrivate's own listing
+    expect(screen.getAllByText(/^via /)).toHaveLength(1); // not on AfriVate's own listing
     expect(card.getByText("Example Ltd • Lagos, Nigeria")).toBeInTheDocument();
     expect(card.getByText("On-site")).toBeInTheDocument();
     expect(card.getByText("Closes 04 Nov 2026")).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("VolunteerDetails for a scraped listing", () => {
     expect(screen.queryByRole("link", { name: /Apply on/ })).not.toBeInTheDocument();
   });
 
-  it("keeps the in-app Apply button for Afrivate's own opportunities", async () => {
+  it("keeps the in-app Apply button for AfriVate's own opportunities", async () => {
     renderDetails(asJob(owned));
 
     expect(await screen.findByText("Apply now")).toBeInTheDocument();

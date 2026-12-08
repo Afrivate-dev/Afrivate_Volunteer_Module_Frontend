@@ -606,7 +606,7 @@ export default function VolunteerHome() {
                     Apply safely through AfriVate
                   </h4>
                   <p className="text-[11px] text-[#3B82F6] mt-0.5 leading-relaxed">
-                    Your account details are protected when you apply to opportunities. Never pay a premise or application fee.
+                    Your account details are protected when you apply to opportunities. Never pay a premium or application fee.
                   </p>
                 </div>
               </div>

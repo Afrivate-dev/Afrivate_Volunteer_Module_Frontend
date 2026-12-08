@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
-  ArrowUpRight,
-  ArrowDownRight,
   Users,
   Package,
   Clock,
@@ -231,15 +229,21 @@ export default function EnablerDashboard() {
     user?.name ||
     "Organization";
 
-  // Tier representation mapping
-  const tier = org?.tier || "tier_2";
+  // Tier representation mapping — progress is tier-based; exact checklist lives in Verification Center
+  const tier = org?.tier || "tier_3";
+  const tierProgress = {
+    tier_1: { progress: "100%", completedReqs: "Highest trust tier — see Verification Center for details" },
+    tier_2: { progress: "50%", completedReqs: "Community-referenced — complete remaining checks in Verification Center" },
+    tier_3: { progress: "17%", completedReqs: "Self-declared — open Verification Center to advance" },
+  };
+  const progressBits = tierProgress[tier] || tierProgress.tier_3;
   const tierConfig = {
     tier_1: {
       tierNumber: "Tier 1",
       title: "Registered & Verified",
       desc: "Your formal registration and representative identity have been verified.",
-      progress: "100%",
-      completedReqs: "6 of 6 verification requirements completed",
+      progress: progressBits.progress,
+      completedReqs: progressBits.completedReqs,
       nextStepTitle: "Verification Complete",
       nextStepSub: "Your organization is at the highest trust tier.",
     },
@@ -247,28 +251,28 @@ export default function EnablerDashboard() {
       tierNumber: "Tier 2",
       title: "Community-Referenced",
       desc: "Your activity evidence has been accepted. Add formal registration documents to progress to Tier 1.",
-      progress: "72%",
-      completedReqs: "4 of 6 verification requirements completed",
+      progress: progressBits.progress,
+      completedReqs: progressBits.completedReqs,
       nextStepTitle: "Submit CAC registration evidence",
-      nextStepSub: "This can unlock Registered & Verified status.",
+      nextStepSub: "Open Verification Center for remaining requirements.",
     },
     tier_3: {
       tierNumber: "Tier 3",
       title: "Self-Declared / Pending",
       desc: "Organization registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
-      progress: "33%",
-      completedReqs: "2 of 6 verification requirements completed",
+      progress: progressBits.progress,
+      completedReqs: progressBits.completedReqs,
       nextStepTitle: "Complete verification profile",
-      nextStepSub: "Upload documents to unlock community verification.",
+      nextStepSub: "Open Verification Center to upload evidence.",
     },
   }[tier] || {
-    tierNumber: "Tier 2",
-    title: "Community-Referenced",
-    desc: "Your activity evidence has been accepted. Add formal registration documents to progress to Tier 1.",
-    progress: "72%",
-    completedReqs: "4 of 6 verification requirements completed",
-    nextStepTitle: "Submit CAC registration evidence",
-    nextStepSub: "This can unlock Registered & Verified status.",
+    tierNumber: "Tier 3",
+    title: "Self-Declared / Pending",
+    desc: "Organization registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
+    progress: progressBits.progress,
+    completedReqs: progressBits.completedReqs,
+    nextStepTitle: "Complete verification profile",
+    nextStepSub: "Open Verification Center to upload evidence.",
   };
 
   // Values for display (strictly from backend)
@@ -443,10 +447,7 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {totalEngagementsDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>11.5% Up from yesterday</span>
-            </p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-1.5 sm:mt-2">Current total</p>
           </div>
         </div>
 
@@ -464,10 +465,7 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {activeVolunteersDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>1.3% Up from past week</span>
-            </p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-1.5 sm:mt-2">From applications and engagements</p>
           </div>
         </div>
 
@@ -485,10 +483,7 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {credentialsIssuedDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-rose-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowDownRight size={13} className="shrink-0" />
-              <span>4.3% Down from yesterday</span>
-            </p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-1.5 sm:mt-2">Attested engagements</p>
           </div>
         </div>
 
@@ -506,10 +501,7 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {pendingConfirmationsDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>1.8% Up from yesterday</span>
-            </p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-1.5 sm:mt-2">Needs your attention</p>
           </div>
         </div>
       </div>

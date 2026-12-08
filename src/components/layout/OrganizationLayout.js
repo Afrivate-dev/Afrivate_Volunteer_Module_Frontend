@@ -66,14 +66,14 @@ export default function OrganizationLayout({
     user?.organization_name ||
     user?.raw?.name ||
     user?.name ||
-    "Organization";
+    (org ? "Organisation" : "…");
 
   const displayName =
     user?.name ||
     user?.raw?.name ||
     user?.raw?.base_details?.name ||
     orgName ||
-    "Organization";
+    (org ? "Organisation" : "…");
   const displayEmail =
     user?.email ||
     user?.raw?.base_details?.contact_email ||
@@ -115,9 +115,12 @@ export default function OrganizationLayout({
     activeItem === "Organizational Profile" ||
     activeItem === "Credentials" ||
     activeItem === "Team Members" ||
+    activeItem === "Settings" ||
+    activeItem === "Recommendations" ||
     activeItem === "Support" ||
     location.pathname === "/enabler/profile" ||
     location.pathname === "/enabler/settings" ||
+    location.pathname === "/enabler/recommendations" ||
     location.pathname === "/enabler/credentials" ||
     location.pathname === "/enabler/team-members" ||
     location.pathname === "/support";
@@ -246,6 +249,22 @@ export default function OrganizationLayout({
             </button>
 
             <Link
+              to="/enabler/settings"
+              className="flex items-center gap-2.5 px-2.5 py-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors font-medium"
+            >
+              <Building2 size={15} />
+              <span>Settings</span>
+            </Link>
+
+            <Link
+              to="/enabler/recommendations"
+              className="flex items-center gap-2.5 px-2.5 py-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors font-medium"
+            >
+              <Users size={15} />
+              <span>Recommendations</span>
+            </Link>
+
+            <Link
               to="/support"
               className="flex items-center gap-2.5 px-2.5 py-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors font-medium"
             >
@@ -312,7 +331,6 @@ export default function OrganizationLayout({
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
             </button>
           </div>
         </header>
@@ -327,7 +345,7 @@ export default function OrganizationLayout({
             className="flex items-center gap-1.5 text-xs text-gray-600 font-medium cursor-pointer"
           >
             <span>Viewing As:</span>
-            <span className="text-[#843A7F] font-bold">Organization</span>
+            <span className="text-[#843A7F] font-bold">{orgName}</span>
             <ChevronDown size={13} className="text-gray-500" />
           </div>
         </div>

@@ -9,7 +9,7 @@ export default function AboutUs() {
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="Afrivate" className="h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
           </Link>
           <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
             <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
@@ -29,7 +29,7 @@ export default function AboutUs() {
             Elevating life in Africa through innovation, opportunity, and technology
           </p>
           <p className="text-gray-700 max-w-2xl mx-auto">
-            Afrivate is a technology organization building the future of skills-based volunteering across Africa. We connect talented Africans with meaningful opportunities to grow, contribute, and thrive.
+            AfriVate is a technology organization building the future of skills-based volunteering across Africa. We connect talented Africans with meaningful opportunities to grow, contribute, and thrive.
           </p>
         </section>
 
@@ -39,7 +39,7 @@ export default function AboutUs() {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Connect Talent with Opportunity</h3>
-              <p className="text-gray-600">We operate a platform that bridges African volunteers (pathfinders) with organizations (enablers) seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
+              <p className="text-gray-600">We operate a platform that bridges African volunteers with organisations (enablers) seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
             </div>
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Enable Career Growth</h3>
@@ -62,24 +62,24 @@ export default function AboutUs() {
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Curation & Matching</h3>
-              <p className="text-gray-700">We curate opportunities from TechCabal, MSME Africa, and other trusted sources. Our platform helps pathfinders discover roles aligned with their skills and goals.</p>
+              <p className="text-gray-700">We curate opportunities from TechCabal, MSME Africa, and other trusted sources. Our platform helps volunteers discover roles aligned with their skills and goals.</p>
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Community & Support</h3>
-              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both pathfinders and enablers to succeed.</p>
+              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both volunteers and enablers to succeed.</p>
             </div>
           </div>
         </section>
 
         {/* Stats */}
         <section className="flex justify-center gap-12 md:gap-24 mb-16">
-          <div className="text-center">
-            <h3 className="text-2xl md:text-3xl font-bold text-[#8D4087]">10+</h3>
-            <p className="text-gray-600 text-sm">Happy Clients</p>
+          <div className="text-center max-w-xs">
+            <h3 className="text-2xl md:text-3xl font-bold text-[#8D4087]">Skills first</h3>
+            <p className="text-gray-600 text-sm mt-1">Volunteer opportunities matched to real capabilities</p>
           </div>
-          <div className="text-center">
-            <h3 className="text-2xl md:text-3xl font-bold text-[#8D4087]">1+</h3>
-            <p className="text-gray-600 text-sm">Reviews</p>
+          <div className="text-center max-w-xs">
+            <h3 className="text-2xl md:text-3xl font-bold text-[#8D4087]">Verified impact</h3>
+            <p className="text-gray-600 text-sm mt-1">Organisation-attested engagements and credentials</p>
           </div>
         </section>
 
@@ -99,7 +99,7 @@ export default function AboutUs() {
       <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-6 mt-16">
         <div className="flex items-center justify-between max-w-6xl mx-auto flex-wrap gap-3">
           <div className="flex items-center">
-            <img src={logoImg} alt="Afrivate Logo" className="h-7 md:h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
           </div>
           <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>

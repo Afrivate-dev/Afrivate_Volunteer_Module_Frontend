@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { User, Camera, Edit2, BookOpen, Award, FileText } from "lucide-react";
 import NavBar from "../../components/auth/Navbar";
+import Toast from "../../components/common/Toast";
 import { useUser } from "../../context/UserContext";
 import { profile, getApiErrorMessage } from "../../services/api";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
@@ -15,7 +16,9 @@ import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const EditNewProfile = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { refetchUser } = useUser();
+  const startInEditMode = searchParams.get("edit") === "1";
   const photoInputRef = useRef(null);
   const documentInputRef = useRef(null);
   // Snapshot of social links as loaded from the server; used as "previous" state
@@ -63,8 +66,9 @@ const EditNewProfile = () => {
   const [documentFile, setDocumentFile] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [docUploadError, setDocUploadError] = useState(null);
-  const [isPreviewMode, setIsPreviewMode] = useState(true);
+  const [isPreviewMode, setIsPreviewMode] = useState(!startInEditMode);
   const [redirectCountdown, setRedirectCountdown] = useState(null);
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -75,7 +79,7 @@ const EditNewProfile = () => {
         // Profile has real data if any name/title/about/email field is non-empty
         const hasData = !!(data.first_name || data.last_name || data.title || data.about || data.base_details?.contact_email);
         if (hasData) isFirstSaveRef.current = false;
-        if (!hasData) setIsPreviewMode(false);
+        if (!hasData || startInEditMode) setIsPreviewMode(false);
         const base = data.base_details || {};
         if (base.id != null) setLoadedBaseDetailsId(base.id);
         setFormData({
@@ -121,7 +125,7 @@ const EditNewProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [startInEditMode]);
 
   useEffect(() => {
     loadProfile();
@@ -130,7 +134,7 @@ const EditNewProfile = () => {
   useEffect(() => {
     if (redirectCountdown === null) return;
     if (redirectCountdown <= 0) {
-      navigate("/pathf");
+      navigate("/volunteer/dashboard");
       return;
     }
     const t = setTimeout(() => setRedirectCountdown((c) => c - 1), 1000);
@@ -286,6 +290,7 @@ const EditNewProfile = () => {
       isFirstSaveRef.current = false;
       setError(null);
       setSuccessMessage("Profile saved successfully.");
+      setToast({ isOpen: true, message: "Profile saved successfully.", type: "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
       // Only start the countdown after the very first profile save so returning
@@ -484,7 +489,11 @@ const EditNewProfile = () => {
               {(formData.about || formData.work_experience) && (
                 <PreviewSection title="About">
                   <div className="space-y-4">
-                    <PreviewField label="About" value={formData.about} />
+                    {formData.about ? (
+                      <p className="text-gray-800 text-sm whitespace-pre-wrap">{formData.about}</p>
+                    ) : (
+                      <p className="text-gray-400 text-sm">No about text yet.</p>
+                    )}
                     <PreviewField label="Work Experience" value={formData.work_experience} />
                   </div>
                 </PreviewSection>
@@ -553,6 +562,8 @@ const EditNewProfile = () => {
             </div>
           </div>
         </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
+        onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
       </div>
     );
   }
@@ -836,6 +847,8 @@ const EditNewProfile = () => {
             </div>
         </div>
       </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
+        onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
     </div>
   );
 };

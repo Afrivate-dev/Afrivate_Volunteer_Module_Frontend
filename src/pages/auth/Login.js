@@ -4,8 +4,8 @@ import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
-import heroImage from "../../Assets/login-man-new.png";
-import fallbackHeroImage from "../../Assets/login-hero.png";
+import heroImage from "../../Assets/login-man-new.webp";
+import fallbackHeroImage from "../../Assets/login-hero.webp";
 import globeImage from "../../Assets/signup-globe.png";
 
 const BRAND_PURPLE = "#843A7F";

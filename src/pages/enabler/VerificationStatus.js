@@ -115,9 +115,9 @@ export default function VerificationStatus() {
       d.document_type?.toLowerCase().includes("cac")
   );
 
-  const hasProfile = Boolean(org?.name);
+  const hasProfile = Boolean(org?.name && (org?.email || org?.address || org?.contact_email));
   const hasRep = representatives.length > 0 || Boolean(org?.email);
-  const hasEvidence = documents.length > 0 || tierKey === "tier_1" || tierKey === "tier_2";
+  const hasEvidence = documents.length > 0;
   const hasReferences = tierKey === "tier_1" || tierKey === "tier_2";
   const hasIdentityCheck = tierKey === "tier_1";
 
@@ -151,7 +151,7 @@ export default function VerificationStatus() {
         month: "short",
         year: "numeric",
       })
-    : "18 May 2025";
+    : "Not yet reviewed";
 
   return (
     <OrganizationLayout activeItem="Verification Center">
