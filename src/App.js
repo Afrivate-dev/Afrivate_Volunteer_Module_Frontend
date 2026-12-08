@@ -199,22 +199,9 @@ function App() {
                 </RequireAuth>
               }
             />
-            <Route
-              path="/available-opportunities"
-              element={
-                <RequireAuth role="pathfinder">
-                  <AvailableOpportunities />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/volunteer"
-              element={
-                <RequireAuth role="pathfinder">
-                  <VolunteerDetails />
-                </RequireAuth>
-              }
-            />
+            {/* Listings are public; Apply / bookmark actions gate themselves. */}
+            <Route path="/available-opportunities" element={<AvailableOpportunities />} />
+            <Route path="/volunteer" element={<VolunteerDetails />} />
             <Route
               path="/enabler-profile/:id"
               element={

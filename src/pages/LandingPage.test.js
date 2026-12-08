@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { HashRouter } from 'react-router-dom';
 import Landing from './Landing';
 
+jest.mock('../services/api', () => ({
+  opportunities: {
+    list: jest.fn().mockResolvedValue([]),
+  },
+}));
+
 const renderWithRouter = (component) => {
   return render(
     <HashRouter>
@@ -31,6 +37,6 @@ describe('Landing', () => {
     expect(volunteeringLinks.length).toBeGreaterThan(0);
     const volunteeringLink = volunteeringLinks[0];
     expect(volunteeringLink).toBeInTheDocument();
-    expect(volunteeringLink.getAttribute('href')).toBe('#/opportunity');
+    expect(volunteeringLink.getAttribute('href')).toBe('#/available-opportunities');
   });
 }); 
