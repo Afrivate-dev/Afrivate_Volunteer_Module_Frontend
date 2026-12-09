@@ -38,11 +38,11 @@ export default function PrivacyPolicy() {
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">1. Types of Information Collected</h2>
           <p className="text-gray-700 mb-2">We collect the following types of information:</p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li><strong>Account and profile data:</strong> Name, email address, and information you provide when creating a pathfinder or enabler profile (e.g., title, location, skills, aspirations).</li>
+            <li><strong>Account and profile data:</strong> Name, email address, and information you provide when creating a volunteer or enabler profile (e.g., title, location, skills, aspirations).</li>
             <li><strong>Authentication data:</strong> Email, password (stored securely), and information from Google sign-in when you use that option.</li>
             <li><strong>Usage and behavior data:</strong> Pages visited, search queries, bookmarks, applications, and how you interact with the platform. This includes data from Google Analytics (see Cookies section).</li>
             <li><strong>Technical data:</strong> IP address, browser type, device information, and similar technical identifiers.</li>
-            <li><strong>Communications:</strong> Messages sent through our contact forms or when contacting pathfinders/enablers through the platform.</li>
+            <li><strong>Communications:</strong> Messages sent through our contact forms or when contacting volunteers or enablers through the platform.</li>
             <li><strong>KYC and verification data:</strong> If you submit identity or verification information, we collect what you provide for that purpose.</li>
           </ul>
         </section>
@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">3. How Information is Used</h2>
           <p className="text-gray-700 mb-2">We use your information to:</p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>Provide and operate the AfriVate platform (connecting pathfinders with enablers and volunteering opportunities).</li>
+            <li>Provide and operate the AfriVate platform (connecting volunteers with enablers and volunteering opportunities).</li>
             <li>Manage your account, profile, bookmarks, and applications.</li>
             <li>Improve our services and user experience (including via analytics).</li>
             <li>Communicate with you about opportunities, support, or platform updates.</li>

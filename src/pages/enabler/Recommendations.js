@@ -32,7 +32,7 @@ const Recommendations = () => {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { document.title = "Recommended Pathfinders - AfriVate"; }, []);
+  useEffect(() => { document.title = "Recommended volunteers - AfriVate"; }, []);
 
   useEffect(() => {
     const loadRecommendations = async () => {
@@ -58,13 +58,13 @@ const Recommendations = () => {
           if (r.status !== "fulfilled" || !r.value) return null;
           const data = r.value;
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Pathfinder";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
           const skillsArr = Array.isArray(data.skills) ? data.skills.map((s) => (typeof s === "string" ? s : s?.name || s?.skill || "")).filter(Boolean) : [];
           const educationsArr = Array.isArray(data.educations) ? data.educations.map((e) => (typeof e === "string" ? e : e?.institution || e?.degree || "")).filter(Boolean) : [];
           const locationParts = [base.address, base.state, base.country].filter(Boolean);
           let totalScore = 0;
           enablerOpportunities.forEach(opp => { totalScore += calculateMatchScore({ ...data, skills: skillsArr, educations: educationsArr, work_experience: data.work_experience || data.about || "" }, opp); });
-          return { id: userIds[i], name, role: data.title || "Pathfinder", experience: data.work_experience || data.about || "Volunteering experience", skills: skillsArr.length ? skillsArr : [], educations: educationsArr.length ? educationsArr : [], location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: totalScore };
+          return { id: userIds[i], name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "Volunteering experience", skills: skillsArr.length ? skillsArr : [], educations: educationsArr.length ? educationsArr : [], location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: totalScore };
         }).filter(Boolean);
         listWithScores.sort((a, b) => b.matchScore - a.matchScore);
         setAllMatches(listWithScores);

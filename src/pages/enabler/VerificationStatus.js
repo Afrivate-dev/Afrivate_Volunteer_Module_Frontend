@@ -37,30 +37,27 @@ export default function VerificationStatus() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const orgs = await organization.mine();
+      const [orgs, enabler] = await Promise.all([
+        organization.mine(),
+        profileApi.enablerGet().catch(() => null),
+      ]);
       const currentOrg = Array.isArray(orgs) && orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
-      try {
-        const enabler = await profileApi.enablerGet();
-        setEnablerName(enabler?.name || "");
-      } catch {
-        setEnablerName("");
-      }
+      setEnablerName(enabler?.name || "");
 
       if (currentOrg && currentOrg.id) {
-        try {
-          const docs = await organization.documents.list(currentOrg.id);
-          setDocuments(Array.isArray(docs) ? docs : []);
-        } catch (e) {
-          console.warn("Could not fetch documents", e);
-        }
-
-        try {
-          const reps = await organization.representatives.list(currentOrg.id);
-          setRepresentatives(Array.isArray(reps) ? reps : []);
-        } catch (e) {
-          console.warn("Could not fetch representatives", e);
-        }
+        const [docs, reps] = await Promise.all([
+          organization.documents.list(currentOrg.id).catch((e) => {
+            console.warn("Could not fetch documents", e);
+            return [];
+          }),
+          organization.representatives.list(currentOrg.id).catch((e) => {
+            console.warn("Could not fetch representatives", e);
+            return [];
+          }),
+        ]);
+        setDocuments(Array.isArray(docs) ? docs : []);
+        setRepresentatives(Array.isArray(reps) ? reps : []);
       }
     } catch (err) {
       console.error("Failed to load organization verification data", err);

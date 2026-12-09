@@ -109,7 +109,7 @@ const CreateOpportunity = () => {
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-3">Opportunity posted!</h1>
             <p className="text-gray-500 max-w-md mx-auto mb-8">
-              Your opportunity is now live and visible to Pathfinders. You will receive notifications as soon as candidates begin applying or expressing interest.
+              Your opportunity is now live and visible to volunteers. You will receive notifications as soon as candidates begin applying or expressing interest.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
               <button onClick={() => navigate("/enabler/opportunities-posted")}
@@ -193,7 +193,7 @@ const CreateOpportunity = () => {
       </div>
 
       <div className="hidden lg:block mt-6 bg-purple-50 rounded-xl p-3">
-        <p className="text-xs text-purple-700 italic">"Tip: Opportunities with detailed descriptions get 40% more applications from qualified Pathfinders."</p>
+        <p className="text-xs text-purple-700 italic">"Tip: A specific description helps volunteers decide whether the role fits them."</p>
       </div>
     </div>
   );
@@ -214,7 +214,7 @@ const CreateOpportunity = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-5xl mx-auto">
             <h1 className="text-2xl sm:text-3xl font-bold text-white">Post an opportunity</h1>
-            <p className="text-purple-200 text-sm mt-1">Connect with talented Pathfinders ready to contribute.</p>
+            <p className="text-purple-200 text-sm mt-1">Connect with volunteers who are ready to contribute.</p>
           </div>
         </div>
 
@@ -272,7 +272,7 @@ const CreateOpportunity = () => {
             {currentStep === 2 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
                 <StepHeader title="Step 2: Details" subtitle="Define the scope, skills required, and role expectations." part="Part 2 of 4" />
-                <TipBox text="Tip: Be specific about skills needed — Pathfinders self-select when the requirements are clear, saving you screening time." />
+                <TipBox text="Tip: Be specific about the skills you need. Volunteers can tell when a role fits them." />
                 <div className="space-y-4">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
@@ -289,7 +289,7 @@ const CreateOpportunity = () => {
                       <span className="text-xs text-gray-400">Required</span>
                     </div>
                     <textarea name="requirementsBenefits" value={formData.requirementsBenefits} onChange={handleInputChange} rows={4}
-                      placeholder="What background is needed? What will the Pathfinder gain?"
+                      placeholder="What background is needed? What will the volunteer gain?"
                       className={textareaCls} />
                   </div>
                   <div>
@@ -401,7 +401,7 @@ const CreateOpportunity = () => {
                   )}
                 </div>
 
-                <TipBox text="Tip: Adding custom questions helps you identify the most motivated Pathfinders before you even read a full application." />
+                <TipBox text="Tip: A short question helps you see which volunteers are ready before you read a full application." />
 
                 <hr className="border-gray-100 my-5" />
                 <div className="flex flex-wrap items-center justify-between gap-3">

@@ -8,15 +8,22 @@ export function useUnreadNotifications() {
     if (!getAccessToken()) return undefined;
     let cancelled = false;
     notifications
-      .list()
+      .unreadCount()
       .then((response) => {
-        const raw = Array.isArray(response) ? response : response?.results || [];
-        const unread = raw.filter((item) => item.current_user_read === false).length;
-        if (!cancelled) setCount(unread);
+        if (!cancelled) setCount(Number(response?.count) || 0);
       })
-      .catch(() => {
-        if (!cancelled) setCount(0);
-      });
+      .catch(() =>
+        notifications
+          .list()
+          .then((response) => {
+            const raw = Array.isArray(response) ? response : response?.results || [];
+            const unread = raw.filter((item) => item.current_user_read === false).length;
+            if (!cancelled) setCount(unread);
+          })
+          .catch(() => {
+            if (!cancelled) setCount(0);
+          })
+      );
     return () => {
       cancelled = true;
     };

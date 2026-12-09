@@ -708,7 +708,7 @@ const Landing = () => {
               A Community Built for Africa's Future
             </h2>
             <p className="mt-6 text-gray-500 leading-relaxed text-sm md:text-base max-w-md mx-auto md:mx-0">
-              Pathfinders and Enablers from 30+ African countries work together on AfriVate every
+              Volunteers and Enablers from 30+ African countries work together on AfriVate every
               day — building careers, building organizations, and building the continent.
             </p>
             <button

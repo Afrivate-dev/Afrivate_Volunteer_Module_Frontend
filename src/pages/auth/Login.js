@@ -163,7 +163,7 @@ const Login = () => {
 
         if (!role) {
           setServerError(
-            "Signed in, but we could not tell if this account is Freelancer or Enabler. Try again or contact support."
+            "Signed in, but we could not tell if this account is Volunteer or Enabler. Try again or contact support."
           );
           setLoading(false);
           return;
@@ -309,7 +309,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  AS FREELANCER
+                  As VOLUNTEER
                 </button>
                 <button
                   type="button"

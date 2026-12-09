@@ -176,11 +176,10 @@ export default function Notifications() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-purple-900/5 p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-3 border-[#843A7F] border-t-transparent mx-auto" />
-            <p className="text-xs text-gray-400 mt-3 font-medium">
-              Loading updates...
-            </p>
+          <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-purple-900/5 p-6 space-y-3">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="h-16 rounded-2xl bg-gray-100 animate-pulse" />
+            ))}
           </div>
         ) : items.length === 0 ? (
           /* Empty State Matching Image 3 */

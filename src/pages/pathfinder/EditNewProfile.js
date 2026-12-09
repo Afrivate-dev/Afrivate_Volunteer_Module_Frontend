@@ -420,7 +420,7 @@ const EditNewProfile = () => {
 
   if (isPreviewMode) {
     const displayName = [formData.first_name, formData.last_name, formData.other_name]
-      .filter(Boolean).join(" ") || "Pathfinder";
+      .filter(Boolean).join(" ") || "Volunteer";
     const PreviewSection = ({ title, children }) => (
       <div className="mb-6">
         <h2 className="text-base font-bold text-[#8D4087] uppercase tracking-wide mb-3 pb-1 border-b border-gray-200">
@@ -600,7 +600,7 @@ const EditNewProfile = () => {
         {/* Purple header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-2xl font-bold text-white mb-0.5">Pathfinder Profile Setup</h1>
+            <h1 className="text-2xl font-bold text-white mb-0.5">Volunteer profile</h1>
             <p className="text-purple-200 text-sm">Complete your profile to get started on your volunteering journey.</p>
           </div>
         </div>

@@ -259,7 +259,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  AS FREELANCER
+                  As VOLUNTEER
                 </button>
                 <button
                   type="button"

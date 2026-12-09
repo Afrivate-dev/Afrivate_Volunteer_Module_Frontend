@@ -346,6 +346,10 @@ export const notifications = {
     return request("GET", "/notify/notifications/");
   },
 
+  unreadCount() {
+    return request("GET", "/notify/notifications/unread-count/");
+  },
+
   create(body) {
     return request("POST", "/notify/notifications/", { data: body });
   },

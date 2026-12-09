@@ -31,7 +31,7 @@ function normalizeEnablerProfile(data) {
 function normalizePathfinderProfile(data) {
   if (!data) return null;
   const base = data.base_details || {};
-  const name = [data.first_name, data.last_name].filter(Boolean).join(' ') || base.contact_email || 'Pathfinder';
+  const name = [data.first_name, data.last_name].filter(Boolean).join(' ') || base.contact_email || 'Volunteer';
   return {
     id: data.id,
     name,

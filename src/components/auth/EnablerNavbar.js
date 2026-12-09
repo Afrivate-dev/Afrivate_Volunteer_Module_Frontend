@@ -140,7 +140,7 @@ const EnablerNavbar = () => {
                   : 'bg-transparent text-black hover:bg-gray-200'
               }`}>
                 <i className="fas fa-bookmark"></i>
-                <span className="font-medium">Bookmarked Pathfinders</span>
+                <span className="font-medium">Bookmarked volunteers</span>
               </li>
             </Link>
 

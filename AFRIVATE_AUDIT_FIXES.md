@@ -72,8 +72,8 @@ Test accounts: afrivatehr+volunteertest@gmail.com (freelancer), afrivatehr+enabl
 - [x] `/enabler/attestations` silently redirects to `/enabler/credentials`.
 - [x] The "Volunteer" nav link goes to `/available-opportunities`, not the Volunteer area.
 - [x] Two visual designs are mixed. The new purple-sidebar layout covers Dashboard, Verification, Engagements, Credentials and Team. The old top-bar layout covers Settings, Recommendations, Bookmarks and Upgrade. Move the old pages to the new layout.
-- [ ] Terminology is mixed across Enabler, Pathfinder, Freelancer, Employer and Volunteer. Standardise on Volunteer and Enabler (or whatever is final). *(New copy uses Volunteer and Enabler. Older screens still say Pathfinder. Not a full rename.)*
-- [ ] The homepage "How It Works" mockup says "Sign up with Gmail" and "AS EMPLOYER". The real page says "Sign up with Google" and "As ENABLER". Update the mockup. *(The words are painted into the phone image. Login and sign-up buttons in the app say "Sign in with Google". The image itself was not redrawn.)*
+- [x] Terminology is mixed across Enabler, Pathfinder, Freelancer, Employer and Volunteer. Standardise on Volunteer and Enabler (or whatever is final). *(User-facing volunteer and enabler screens now say Volunteer and Enabler. Account roles in the API stay `pathfinder`. DeepPay still uses Freelancer and Employer because that page describes the old escrow product.)*
+- [x] The homepage "How It Works" mockup says "Sign up with Gmail" and "AS EMPLOYER". The real page says "Sign up with Google" and "As ENABLER". Update the mockup.
 - [x] Header shows "Pathfinder", and the avatar letter is "P" or "A" until the profile loads. Show a skeleton instead.
 - [x] Team Members header shows "Organization" while loading.
 - [ ] "Join Us" opens a WhatsApp group invite, not sign-up. Confirm that's intended. *(Left as the WhatsApp invite.)*
@@ -83,7 +83,7 @@ Test accounts: afrivatehr+volunteertest@gmail.com (freelancer), afrivatehr+enabl
 - [x] The main JS bundle is 920 KB (about 220 KB brotli), with one tiny lazy chunk. Code-split routes with `React.lazy` (enabler, pathfinder and volunteer areas at minimum).
 - [x] Compress images (convert to WebP/AVIF, at most about 200 KB each): forgot-password hero 1.47 MB, login hero 1.32 MB, "login man new" 1.32 MB (a duplicate of the login hero), signup hero 1.24 MB, africa network 1.01 MB.
 - [x] Sign-up "Processing..." takes 10 to 15 seconds (likely a Render cold start plus email send). Consider sending the email async. [BACKEND] *(Signup, resend, welcome and password-reset mail are queued after the database commit. A cold Render start can still delay the first request.)*
-- [ ] The Verification Center and Notifications ("Loading updates...") are slow. The bell shows an unread dot with no notifications. *(The bell dot now appears only when there is an unread notification. The pages themselves still wait on the API.)*
+- [x] The Verification Center and Notifications ("Loading updates...") are slow. The bell shows an unread dot with no notifications. *(Verification loads the organization, profile, documents, and representatives in parallel. The bell asks for an unread count, and the notifications list returns the latest 30. A cold Render start can still delay the first request.)*
 
 ## P3: Copy and brand
 

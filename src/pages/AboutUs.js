@@ -39,7 +39,7 @@ export default function AboutUs() {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Connect Talent with Opportunity</h3>
-              <p className="text-gray-600">We operate a platform that bridges African volunteers (pathfinders) with organizations (enablers) seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
+              <p className="text-gray-600">We operate a platform that connects African volunteers with organizations seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
             </div>
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Enable Career Growth</h3>
@@ -62,11 +62,11 @@ export default function AboutUs() {
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Curation & Matching</h3>
-              <p className="text-gray-700">We curate opportunities from TechCabal, MSME Africa, and other trusted sources. Our platform helps pathfinders discover roles aligned with their skills and goals.</p>
+              <p className="text-gray-700">We curate opportunities from TechCabal, MSME Africa, and other trusted sources. Our platform helps volunteers discover roles aligned with their skills and goals.</p>
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Community & Support</h3>
-              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both pathfinders and enablers to succeed.</p>
+              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both volunteers and enablers to succeed.</p>
             </div>
           </div>
         </section>

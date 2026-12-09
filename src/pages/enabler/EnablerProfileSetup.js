@@ -226,7 +226,7 @@ const EnablerProfileSetup = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-2xl font-bold text-white mb-1">Enabler Profile Setup</h1>
-            <p className="text-purple-200 text-sm">Complete your profile to connect with pathfinders</p>
+            <p className="text-purple-200 text-sm">Complete your profile to connect with volunteers</p>
           </div>
         </div>
       </div>
@@ -270,7 +270,7 @@ const EnablerProfileSetup = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
               <h2 className="text-base font-bold text-gray-900 mb-0.5">Set up your profile</h2>
-              <p className="text-gray-500 text-xs">Tell pathfinders about your organization</p>
+              <p className="text-gray-500 text-xs">Tell volunteers about your organization</p>
             </div>
 
             <div>
@@ -304,7 +304,7 @@ const EnablerProfileSetup = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
               <h2 className="text-base font-bold text-gray-900 mb-0.5">Contact Information</h2>
-              <p className="text-gray-500 text-xs">Help pathfinders reach you</p>
+              <p className="text-gray-500 text-xs">Help volunteers reach you</p>
             </div>
 
             <div>
