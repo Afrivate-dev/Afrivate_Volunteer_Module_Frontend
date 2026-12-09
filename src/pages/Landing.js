@@ -19,10 +19,7 @@ import {
   Phone,
   Info,
   ListChecks,
-  LogIn,
-  Sparkles,
-  Lock,
-  Plane,
+  Building2,
 } from 'lucide-react';
 
 // Local asset paths
@@ -30,12 +27,12 @@ import {
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import vectorBg from '../Assets/Vector2.png';
 import afrivateWatermark from '../Assets/AFRIVATE.png';
-import phone from '../Assets/phone.png';
+import phone from '../Assets/phone.webp';
 import work from '../Assets/work1.jpg';
 import work2 from '../Assets/work2.jpg';
 import work3 from '../Assets/work3.jpg';
 import work4 from '../Assets/work4.jpg';
-import africaMap from '../Assets/africa-network.png';
+import africaMap from '../Assets/africa-network.webp';
 import how from '../Assets/How It Works.png';
 
 // --- CUSTOM INLINE SVG BRAND ICONS ---
@@ -137,7 +134,7 @@ const Landing = () => {
     if (searchQuery.trim()) {
       sessionStorage.setItem('discoverQuery', searchQuery.trim());
     }
-    navigate('/available-opportunities');
+      navigate('/available-opportunities', { state: { search: searchQuery.trim() } });
   };
 
   useEffect(() => {
@@ -186,10 +183,10 @@ const Landing = () => {
               Volunteering
             </Link>
             <Link to="/contact" className="hover:opacity-75 transition-all">
-              Contact us
+              Contact Us
             </Link>
             <Link to="/about" className="hover:opacity-75 transition-all">
-              About us
+              About Us
             </Link>
           </nav>
           <div className="hidden lg:flex items-center gap-3">
@@ -335,7 +332,7 @@ const Landing = () => {
       </div>
 
       {/* HERO SECTION */}
-      <div className="relative w-full h-dvh pt-18 z-10 overflow-hidden">
+      <div className="relative w-full min-h-dvh pt-28 pb-28 z-10 overflow-hidden">
         {/* Soft layout purple/pink glow blobs behind the grid */}
         <div className="pointer-events-none absolute -left-10 top-20 h-72 w-72 rounded-full bg-[#C58BC0]/20 blur-3xl z-0" />
         <div className="pointer-events-none absolute right-0 top-10 h-80 w-80 rounded-full bg-[#E2B6DD]/30 blur-3xl z-0" />
@@ -415,14 +412,14 @@ const Landing = () => {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 w-full px-4 sm:px-0">
             {/* Solid "Get started" Button */}
             <Link to="/signup" className="w-full sm:w-auto">
-              <button className="flex items-center justify-center w-full sm:w-[200px] h-[50px] rounded-[10px] bg-[#843A7F] text-white font-['Inria_Serif'] font-normal text-lg sm:text-[20px] leading-none shadow-lg hover:bg-[#6f3069] transition duration-200">
+              <button className="flex items-center justify-center w-full sm:w-[200px] h-[50px] rounded-[10px] bg-[#843A7F] text-white font-poppins font-medium text-lg sm:text-[20px] leading-none shadow-lg hover:bg-[#6f3069] transition duration-200">
                 Get started <span className="ml-2 font-sans text-base">↗</span>
               </button>
             </Link>
 
             {/* Outline "Explore Opportunities" Button */}
             <Link to="/available-opportunities" className="w-full sm:w-auto">
-              <button className="flex items-center justify-center w-full sm:w-[226px] h-[50px] rounded-[10px] border border-[#8D408733] bg-[#FFFFFF1A] text-[#843A7F] sm:text-[#8D4087] font-['Inria_Serif'] font-normal text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-4">
+              <button className="flex items-center justify-center w-full sm:w-[226px] h-[50px] rounded-[10px] border border-[#8D408733] bg-[#FFFFFF1A] text-[#843A7F] sm:text-[#8D4087] font-poppins font-medium text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-4">
                 Explore Opportunities
               </button>
             </Link>
@@ -484,7 +481,7 @@ const Landing = () => {
             <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
               <p className="text-sm font-semibold text-gray-800">No open opportunities yet</p>
               <p className="text-xs text-gray-500 mt-2 max-w-md mx-auto">
-                New volunteer listings will appear here once organisations post them.
+                New volunteer listings will appear here once organizations post them.
               </p>
               <Link
                 to="/available-opportunities"
@@ -565,11 +562,11 @@ const Landing = () => {
           <img
             src={phone}
             alt="Phone showing how it works"
-            className="relative md:absolute md:left-1/2 md:-translate-x-1/2 md:top-0 w-[260px] md:w-[320px] lg:w-[360px] object-contain drop-shadow-2xl z-10"
+            className="relative md:absolute md:left-1/2 md:-translate-x-1/2 md:top-0 w-[260px] md:w-[320px] lg:w-[360px] object-contain drop-shadow-2xl z-20"
           />
 
           {/* Step 1 (Left) - Uses right anchor to guarantee overlap on left side of phone */}
-          <div className="relative md:absolute md:right-[calc(50%-80px)] lg:right-[55%] md:top-[12%] lg:top-[10%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-6 md:mt-0 transition-transform hover:scale-105 duration-300">
+          <div className="relative md:absolute md:right-[calc(50%+24px)] lg:right-[62%] md:top-[8%] w-full max-w-[280px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-10 mt-6 md:mt-0">
             <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
               1. Create Profile
             </h4>
@@ -579,7 +576,7 @@ const Landing = () => {
           </div>
 
           {/* Step 2 (Right) - Uses left anchor to guarantee overlap on right side of phone */}
-          <div className="relative md:absolute md:left-[calc(50%-80px)] lg:left-[60%] md:top-[42%] lg:top-[30%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-4 md:mt-0 transition-transform hover:scale-105 duration-300">
+          <div className="relative md:absolute md:left-[calc(50%+24px)] lg:left-[62%] md:top-[38%] w-full max-w-[280px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-10 mt-4 md:mt-0">
             <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
               2. Explore Volunteering Opportunities
             </h4>
@@ -589,7 +586,7 @@ const Landing = () => {
           </div>
 
           {/* Step 3 (Left) - Uses right anchor to guarantee overlap on left side of phone */}
-          <div className="relative md:absolute md:right-[calc(50%-50px)] lg:right-[55%] md:top-[72%] lg:top-[56%] w-full max-w-[320px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-20 mt-4 md:mt-0 transition-transform hover:scale-105 duration-300">
+          <div className="relative md:absolute md:right-[calc(50%+24px)] lg:right-[62%] md:top-[68%] w-full max-w-[280px] rounded-[2rem] p-5 md:p-6 bg-[#843A7F]/15 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_rgba(132,58,127,0.12)] z-10 mt-4 md:mt-0">
             <h4 className="font-extrabold text-[#843A7F] text-lg md:text-xl leading-tight">
               3. Apply & Grow
             </h4>
@@ -615,8 +612,7 @@ const Landing = () => {
               What Sets Us Apart
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-white/90 mt-3 md:mt-4 leading-relaxed">
-              Discover the key advantages that set us apart, delivering unparalleled expertise,
-              innovative solutions, and dedicated support to help your business thrive.
+              Discover what makes AfriVate a place to volunteer your skills and for organizations to attest real work.
             </p>
           </div>
 
@@ -626,7 +622,7 @@ const Landing = () => {
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
               <img
                 src={afrivateWatermark}
-                alt="Afrivate Watermark"
+                alt="AfriVate watermark"
                 className="w-full max-w-[140%] sm:max-w-[110%] md:max-w-[85%] object-contain opacity-[0.4] md:opacity-[0.7]"
               />
             </div>
@@ -635,59 +631,60 @@ const Landing = () => {
               {/* Item 1 */}
               <div className="flex flex-col items-start">
                 <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[12px] sm:rounded-[14px] bg-white flex items-center justify-center text-[#843A7F] mb-4 sm:mb-6 shadow-sm">
-                  <LogIn size={20} />
+                  <ShieldCheck size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Proven
+                  Verified
                   <br />
-                  Expertise
+                  experience
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  With years of experience, we deliver solutions that work.
+                  Engagements are attested by the organization you volunteered with.
                 </p>
               </div>
 
               {/* Item 2 */}
               <div className="flex flex-col items-start">
                 <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[12px] sm:rounded-[14px] bg-white flex items-center justify-center text-[#843A7F] mb-4 sm:mb-6 shadow-sm">
-                  <Sparkles size={20} />
+                  <HeartHandshake size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Customer-Centric
+                  Built for
                   <br />
-                  Approach
+                  volunteers
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  We prioritize your needs to create custom solutions.
+                  Find skills-based opportunities and keep a record of the work you do.
                 </p>
               </div>
 
               {/* Item 3 */}
               <div className="flex flex-col items-start">
                 <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[12px] sm:rounded-[14px] bg-white flex items-center justify-center text-[#843A7F] mb-4 sm:mb-6 shadow-sm">
-                  <Lock size={20} />
+                  <Building2 size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Innovative
+                  Trusted
                   <br />
-                  Solutions
+                  organizations
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  We stay ahead of the curve with the latest tech trends.
+                  Organizations move through a verification checklist before they attest hours.
                 </p>
               </div>
 
               {/* Item 4 */}
               <div className="flex flex-col items-start">
                 <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[12px] sm:rounded-[14px] bg-white flex items-center justify-center text-[#843A7F] mb-4 sm:mb-6 shadow-sm">
-                  <Plane size={20} />
+                  <Globe size={20} />
                 </div>
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-white leading-tight">
-                  Quality &<br />
-                  Reliability
+                  Opportunities
+                  <br />
+                  across Africa
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 mt-2 sm:mt-3 leading-relaxed">
-                  Our team is here for you every step of the way.
+                  Browse open volunteer roles and apply when you are ready.
                 </p>
               </div>
             </div>
@@ -711,8 +708,8 @@ const Landing = () => {
               A Community Built for Africa's Future
             </h2>
             <p className="mt-6 text-gray-500 leading-relaxed text-sm md:text-base max-w-md mx-auto md:mx-0">
-              Pathfinders and Enablers from 30+ African countries work together on AfriVate every
-              day — building careers, building organisations, and building the continent.
+              Volunteers and Enablers from 30+ African countries work together on AfriVate every
+              day — building careers, building organizations, and building the continent.
             </p>
             <button
               onClick={() =>
@@ -754,15 +751,14 @@ const Landing = () => {
                 <div className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[#843A7F] shrink-0">
                   <Phone size={18} />
                 </div>
-                <span className="text-sm font-semibold">+2348066446777</span>
+                <span className="text-sm font-semibold">+234 806 644 6777</span>
               </div>
               <div className="flex items-center gap-4 text-gray-700">
                 <div className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[#843A7F] shrink-0">
                   <MapPin size={18} />
                 </div>
                 <span className="text-sm font-semibold">
-                  {' '}
-                  413 The Fusion Olusegun Obasanjo way, Wuye, Abuja
+                  413 The Fusion, Olusegun Obasanjo Way, Wuye, Abuja
                 </span>
               </div>
             </div>

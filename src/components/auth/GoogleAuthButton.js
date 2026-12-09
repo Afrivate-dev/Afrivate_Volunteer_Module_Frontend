@@ -36,7 +36,7 @@ const GoogleIcon = () => (
 export function GoogleAuthButton({
   mode = 'login',
   role: signupRole = 'pathfinder',
-  buttonText = 'Login with Gmail',
+  buttonText = 'Sign in with Google',
   onError: onErrorProp,
   className = '',
   style = {},

@@ -4,8 +4,8 @@ import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import heroImage from "../../Assets/signup-hero.png";
-import globeImage from "../../Assets/signup-globe.png";
+import heroImage from "../../Assets/signup-hero.webp";
+import globeImage from "../../Assets/signup-globe.webp";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -259,7 +259,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  AS FREELANCER
+                  As VOLUNTEER
                 </button>
                 <button
                   type="button"

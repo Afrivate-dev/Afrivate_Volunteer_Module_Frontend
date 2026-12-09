@@ -4,9 +4,9 @@ import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
-import heroImage from "../../Assets/login-man-new.png";
-import fallbackHeroImage from "../../Assets/login-hero.png";
-import globeImage from "../../Assets/signup-globe.png";
+import heroImage from "../../Assets/login-man-new.webp";
+import fallbackHeroImage from "../../Assets/login-hero.webp";
+import globeImage from "../../Assets/signup-globe.webp";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -163,7 +163,7 @@ const Login = () => {
 
         if (!role) {
           setServerError(
-            "Signed in, but we could not tell if this account is Freelancer or Enabler. Try again or contact support."
+            "Signed in, but we could not tell if this account is Volunteer or Enabler. Try again or contact support."
           );
           setLoading(false);
           return;
@@ -282,7 +282,7 @@ const Login = () => {
               <GoogleAuthButton
                 mode="login"
                 role={formData.userType}
-                buttonText="Login with Gmail"
+                buttonText="Sign in with Google"
                 onError={setServerError}
                 className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
               />
@@ -309,7 +309,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  AS FREELANCER
+                  As VOLUNTEER
                 </button>
                 <button
                   type="button"

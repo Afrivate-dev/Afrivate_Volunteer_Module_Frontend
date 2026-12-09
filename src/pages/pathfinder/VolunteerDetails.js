@@ -198,7 +198,7 @@ const VolunteerDetails = () => {
   const displayDeadline = jobData?._raw?.deadline || jobData?._raw?.application_deadline || "";
   const isOpen = jobData?.is_open ?? jobData?._raw?.is_open ?? true;
   const jobId = jobData?.id;
-  // Scraped listings have no Afrivate owner: users apply on the original site.
+  // Scraped listings have no AfriVate owner: users apply on the original site.
   const isExternal = !!jobData?._raw?.is_external;
   const externalSourceLabel = getExternalSourceLabel(jobData?._raw?.source);
   const externalApplyUrl = isExternal ? getSafeExternalUrl(jobData?.link || jobData?._raw?.link) : null;
@@ -437,7 +437,7 @@ const VolunteerDetails = () => {
                   </button>
                 )}
                 <p className="text-xs text-gray-400 text-center -mt-2">
-                  Found on {externalSourceLabel}. You'll apply on their site, not through Afrivate.
+                  Found on {externalSourceLabel}. You'll apply on their site, not through AfriVate.
                 </p>
               </>
             ) : !!parsedDescription.description && (
@@ -491,7 +491,7 @@ const VolunteerDetails = () => {
               </button>
             </div>
 
-            {/* Have questions? (scraped listings have no Afrivate recruiter to message) */}
+            {/* Have questions? (scraped listings have no AfriVate recruiter to message) */}
             {!isExternal && (
             <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="rounded-2xl p-5">
               <p className="font-bold text-white mb-1">Have questions?</p>

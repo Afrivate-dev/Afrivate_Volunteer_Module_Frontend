@@ -14,7 +14,7 @@ const PathfinderProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => { document.title = "Pathfinder Profile - AfriVate"; }, []);
+  useEffect(() => { document.title = "Volunteer profile - AfriVate"; }, []);
 
   const checkBookmarkStatus = useCallback(async (pathfinderUserId) => {
     try {
@@ -42,7 +42,7 @@ const PathfinderProfile = () => {
         }
         if (data) {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Pathfinder";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
           const skills = Array.isArray(data.skills) ? data.skills.map((s) => (typeof s === "string" ? s : s?.name || s?.skill || "")).filter(Boolean) : [];
           const educations = Array.isArray(data.educations) ? data.educations.map((e) => (typeof e === "string" ? e : e?.name || e?.institution || e?.degree || "")).filter(Boolean) : [];
           const certifications = Array.isArray(data.certifications) ? data.certifications.map((c) => (typeof c === "string" ? c : c?.name || c?.title || c?.certificate || "")).filter(Boolean) : [];
@@ -61,7 +61,7 @@ const PathfinderProfile = () => {
         } else { setPathfinder(null); }
       } catch (err) {
         console.error("Error loading pathfinder profile:", err);
-        setError("Could not load pathfinder profile.");
+        setError("Could not load this volunteer profile.");
         setPathfinder(null);
       } finally { setLoading(false); }
     };
@@ -98,7 +98,7 @@ const PathfinderProfile = () => {
       <div className="min-h-screen bg-[#FAFAFA]">
         <EnablerNavbar />
         <div className="pt-20 text-center">
-          <p className="text-gray-500 mb-4">{error || "No pathfinder profile found."}</p>
+          <p className="text-gray-500 mb-4">{error || "No volunteer profile found."}</p>
           <button onClick={() => navigate("/enabler/recommendations")} className="text-[#8D4087] font-semibold hover:underline">Back to recommendations</button>
         </div>
       </div>

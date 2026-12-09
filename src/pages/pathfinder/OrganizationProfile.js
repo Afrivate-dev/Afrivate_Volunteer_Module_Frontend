@@ -47,7 +47,7 @@ const OrganizationProfile = () => {
   const handleBookmark = async () => {
     const enablerPk = id;
     if (enablerPk == null || !getAccessToken() || getRole() !== "pathfinder") {
-      setToast({ isOpen: true, message: "Sign in as a pathfinder to bookmark organizations.", type: "error" }); return;
+      setToast({ isOpen: true, message: "Sign in as a volunteer to bookmark organizations.", type: "error" }); return;
     }
     if (isBookmarked) {
       try {

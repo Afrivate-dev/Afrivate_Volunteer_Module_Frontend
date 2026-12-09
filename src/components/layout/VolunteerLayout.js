@@ -20,6 +20,7 @@ import { useUser } from "../../context/UserContext";
 import { profile } from "../../services/api";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 import NotificationModal from "./NotificationModal";
+import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -34,6 +35,7 @@ export default function VolunteerLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const unreadCount = useUnreadNotifications();
 
   useEffect(() => {
     let isMounted = true;
@@ -261,12 +263,14 @@ export default function VolunteerLayout({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Notifications"
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
               onClick={() => setNotificationsOpen(true)}
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
+              {unreadCount > 0 && (
+                <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
+              )}
             </button>
           </div>
         </header>

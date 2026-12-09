@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
-import heroImage from "../../Assets/forgot-password-hero.png";
-import globeImage from "../../Assets/signup-globe.png";
+import heroImage from "../../Assets/forgot-password-hero.webp";
+import globeImage from "../../Assets/signup-globe.webp";
 
 const BRAND_PURPLE = "#843A7F";
 

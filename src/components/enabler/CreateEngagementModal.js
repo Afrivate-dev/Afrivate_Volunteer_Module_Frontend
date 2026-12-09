@@ -15,6 +15,8 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
     responsibilities: "",
   });
 
+  const [fieldErrors, setFieldErrors] = useState({});
+
   const [attestorOptions, setAttestorOptions] = useState([
     "Authorized Attestor",
   ]);
@@ -60,9 +62,16 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
   if (!isOpen) return null;
 
   const handleSubmit = (isDraft = false) => {
-    if (!isDraft && (!formData.volunteerName.trim() || !formData.engagementTitle.trim())) {
-      alert("Please enter the volunteer name and engagement title.");
-      return;
+    if (!isDraft) {
+      const errors = {};
+      if (!formData.volunteerName.trim()) errors.volunteerName = "Enter the volunteer name or account ID.";
+      if (!formData.engagementTitle.trim()) errors.engagementTitle = "Enter an engagement title.";
+      if (!formData.volunteerRole.trim()) errors.volunteerRole = "Enter the volunteer role.";
+      if (!formData.responsibilities.trim()) errors.responsibilities = "Describe the responsibilities and contribution.";
+      setFieldErrors(errors);
+      if (Object.keys(errors).length > 0) return;
+    } else {
+      setFieldErrors({});
     }
 
     const name = formData.volunteerName.trim() || "New Volunteer";
@@ -87,9 +96,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
         ? "bg-gray-100 text-gray-600 border-gray-200/60"
         : "bg-amber-50 text-amber-700 border-amber-200/60",
       dotCls: isDraft ? "bg-gray-400" : "bg-amber-500",
-      endDate: formData.endDate || "14 Jun 2025",
+      endDate: formData.endDate || "—",
       filterGroup: isDraft ? "all" : "attention",
-      project: formData.projectName || "Healthy Lagos 2025",
+      project: formData.projectName || "—",
       responsibilities: formData.responsibilities,
     };
 
@@ -125,6 +134,13 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
 
         {/* Form Body */}
         <div className="space-y-4">
+          {Object.keys(fieldErrors).length > 0 && (
+            <ul className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 space-y-1 list-disc list-inside">
+              {Object.values(fieldErrors).map((msg) => (
+                <li key={msg}>{msg}</li>
+              ))}
+            </ul>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Volunteer name or account ID */}
             <div>
@@ -185,7 +201,7 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                 onChange={(e) =>
                   setFormData({ ...formData, projectName: e.target.value })
                 }
-                placeholder="Healthy Lagos 2025"
+                placeholder="Project or programme name"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
               />
             </div>

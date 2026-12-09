@@ -19,7 +19,7 @@ const renderWithRouter = (component) => {
 describe('Landing', () => {
   test('renders main heading', () => {
     renderWithRouter(<Landing />);
-    const headingElement = screen.getByText(/Volunteer Your Skills/i);
+    const headingElement = screen.getByRole("heading", { name: /Volunteer Your Skills/i });
     expect(headingElement).toBeInTheDocument();
   });
 
