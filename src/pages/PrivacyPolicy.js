@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="Afrivate" className="h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
           </Link>
           <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
             <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
 
         <section className="mb-10">
           <p className="text-gray-700 leading-relaxed mb-4">
-            Afrivate Technologies Limited (&quot;Afrivate,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates the Afrivate volunteer platform (RC: 9210092). We are committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use it, who we share it with, and your rights regarding that data. By using our website and services, you agree to this policy.
+            AfriVate Technologies Limited (&quot;AfriVate,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates the AfriVate volunteer platform (RC: 9210092). We are committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use it, who we share it with, and your rights regarding that data. By using our website and services, you agree to this policy.
           </p>
         </section>
 
@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">3. How Information is Used</h2>
           <p className="text-gray-700 mb-2">We use your information to:</p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>Provide and operate the Afrivate platform (connecting pathfinders with enablers and volunteering opportunities).</li>
+            <li>Provide and operate the AfriVate platform (connecting pathfinders with enablers and volunteering opportunities).</li>
             <li>Manage your account, profile, bookmarks, and applications.</li>
             <li>Improve our services and user experience (including via analytics).</li>
             <li>Communicate with you about opportunities, support, or platform updates.</li>
@@ -129,7 +129,7 @@ export default function PrivacyPolicy() {
         <section className="mb-10">
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">9. International Users</h2>
           <p className="text-gray-700">
-            Afrivate operates primarily in Africa and may process data in various jurisdictions. If you access our platform from outside your country, your data may be transferred to and processed in those locations. We take steps to ensure adequate protection in line with applicable laws (e.g., GDPR, CCPA, PIPEDA).
+            AfriVate operates primarily in Africa and may process data in various jurisdictions. If you access our platform from outside your country, your data may be transferred to and processed in those locations. We take steps to ensure adequate protection in line with applicable laws (e.g., GDPR, CCPA, PIPEDA).
           </p>
         </section>
 
@@ -146,8 +146,8 @@ export default function PrivacyPolicy() {
             For questions about this Privacy Policy or your personal data:
           </p>
           <p className="text-gray-700">
-            <strong>Afrivate Technologies Limited</strong><br />
-            Email: <a href="mailto:contact@afrivate.org" className="text-[#8D4087] font-semibold hover:underline">contact@afrivate.org</a>
+            <strong>AfriVate Technologies Limited</strong><br />
+            Email: <a href="mailto:contact@afrivate.africa" className="text-[#8D4087] font-semibold hover:underline">contact@afrivate.africa</a>
           </p>
         </section>
       </main>
@@ -156,12 +156,12 @@ export default function PrivacyPolicy() {
       <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-6 mt-16">
         <div className="flex items-center justify-between max-w-6xl mx-auto flex-wrap gap-3">
           <div className="flex items-center">
-            <img src={logoImg} alt="Afrivate Logo" className="h-7 md:h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
           </div>
           <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© Afrivate 2026 — Elevating Life in Africa</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
         </div>
       </footer>
     </div>

@@ -44,19 +44,23 @@ export function ChatbotAvatar({ className = "w-10 h-10", size = 22 }) {
   );
 }
 
+function PublicShell({ children }) {
+  return <div className="min-h-screen bg-[#F9FAFB]">{children}</div>;
+}
+
 export default function Support() {
   const location = useLocation();
-  const { user } = useUser();
+  const { user, loading: userLoading } = useUser();
   const fileInputRef = useRef(null);
   const messagesEndRef = useRef(null);
 
-  // Role detection: Organization vs Volunteer
-  const isOrg =
-    user?.role === "enabler" ||
-    user?.role === "organization" ||
-    user?.user_type === "enabler" ||
-    user?.user_type === "organization";
-  const Layout = isOrg ? OrganizationLayout : VolunteerLayout;
+  useEffect(() => {
+    document.title = "Help Centre - AfriVate";
+  }, []);
+
+  const role = (user?.role || "").toLowerCase();
+  const isOrg = role === "enabler" || role === "organization";
+  const Layout = userLoading || !user ? PublicShell : isOrg ? OrganizationLayout : VolunteerLayout;
 
   // View state: 'help-centre' (Help Centre form & FAQs) or 'chatbot' (AI Support Chatbot screen)
   const [activeTab, setActiveTab] = useState(
@@ -78,6 +82,7 @@ export default function Support() {
   const [contactIsMisleading, setContactIsMisleading] = useState(false);
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   // Accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
@@ -88,21 +93,7 @@ export default function Support() {
   const [loading, setLoading] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState([]);
 
-  // Default messages matching the design screenshot
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      sender: "user",
-      text: "Good morning, i will like to change the color of the logo to blue",
-      time: "9:24 am",
-    },
-    {
-      id: 2,
-      sender: "chatbot",
-      text: "Okay... we will change it.",
-      time: "9:27 am",
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
 
   // Assistant popup conversation state
   const [assistantInput, setAssistantInput] = useState("");
@@ -172,6 +163,7 @@ export default function Support() {
     if (!contactMessage.trim()) return;
 
     setContactSubmitting(true);
+    setContactError("");
     try {
       await api.support.feedbackCreate({
         topic: contactTopic || "general",
@@ -184,8 +176,7 @@ export default function Support() {
       setContactMessage("");
     } catch (err) {
       console.error("Failed to submit feedback:", err);
-      setContactSubmitted(true);
-      setContactMessage("");
+      setContactError("We could not send that message. Please try again, or email support@afrivate.africa.");
     } finally {
       setContactSubmitting(false);
     }
@@ -237,20 +228,15 @@ export default function Support() {
           },
         ]);
       } else {
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: Date.now() + 1,
-              sender: "chatbot",
-              text:
-                "Thank you for contacting AfriVate support! Our assistant is actively processing your request. You can also explore our Help Centre guides or contact our team directly.",
-              time: currentTime,
-            },
-          ]);
-          setLoading(false);
-        }, 600);
-        return;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            sender: "chatbot",
+            text: "Chat is unavailable right now. Use the contact form, or email support@afrivate.africa.",
+            time: currentTime,
+          },
+        ]);
       }
     } catch (err) {
       console.error(err);
@@ -259,8 +245,7 @@ export default function Support() {
         {
           id: Date.now() + 1,
           sender: "chatbot",
-          text:
-            "Thank you! We have received your note. A member of our support team will follow up if further assistance is needed.",
+          text: "That message did not send. Please try again, or email support@afrivate.africa.",
           time: currentTime,
         },
       ]);
@@ -285,7 +270,7 @@ export default function Support() {
         "AfriVate trust tiers: Tier 1 is Self-Attested; Tier 2 is Community-Referenced with referee verification; Tier 3 is Registered & Verified by official documents (CAC).";
     } else if (chipText.includes("person")) {
       reply =
-        "Our human support agents are available Mon-Fri 9:00-17:00 WAT. You can submit the 'Tell us what happened' form on the Help Centre or email support@afrivate.org.";
+        "Our human support agents are available Mon-Fri 9:00-17:00 WAT. You can submit the 'Tell us what happened' form on the Help Centre or email support@afrivate.africa.";
     } else {
       reply =
         "You can switch to the full AI Support Chatbot screen anytime for a continuous conversation.";
@@ -415,6 +400,9 @@ export default function Support() {
                       </div>
                     ) : (
                       <form onSubmit={handleContactSubmit} className="space-y-4">
+                        {contactError ? (
+                          <p className="text-sm text-red-600" role="alert">{contactError}</p>
+                        ) : null}
                         <div>
                           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                             What can we help with?
@@ -609,6 +597,9 @@ export default function Support() {
                     </div>
                   ) : (
                     <form onSubmit={handleContactSubmit} className="space-y-3">
+                      {contactError ? (
+                        <p className="text-sm text-red-600" role="alert">{contactError}</p>
+                      ) : null}
                       <div>
                         <label className="block text-[11px] font-bold text-gray-800 mb-1">
                           What can we help with?

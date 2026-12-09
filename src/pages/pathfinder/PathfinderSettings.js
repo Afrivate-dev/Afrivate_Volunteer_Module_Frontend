@@ -16,7 +16,7 @@ const PathfinderSettings = () => {
   const loadedBaseDetailsIdRef = useRef(null);
   const loadedProfileIdRef = useRef(null);
 
-  useEffect(() => { document.title = "Pathfinder Settings - AfriVate"; }, []);
+  useEffect(() => { document.title = "Volunteer Settings - AfriVate"; }, []);
 
   const [formData, setFormData] = useState({
     first_name: "", last_name: "", other_name: "", title: "", about: "", work_experience: "",
@@ -99,29 +99,24 @@ const PathfinderSettings = () => {
     }
   };
 
-  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Pathfinder";
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAFAFA]">
-        <NavBar />
-        <div className="pt-20 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
-      </div>
-    );
-  }
+  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Volunteer";
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
       <NavBar />
       <div className="pt-16">
-        {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-3xl mx-auto">
             <h1 className="text-3xl font-bold text-white mb-1">Settings</h1>
             <p className="text-purple-200 text-sm">Manage your account settings and preferences</p>
           </div>
         </div>
-
+        {loading ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 space-y-4">
+            <div className="h-24 rounded-2xl bg-gray-200 animate-pulse" />
+            <div className="h-40 rounded-2xl bg-gray-200 animate-pulse" />
+          </div>
+        ) : (
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-4">
           {/* Profile summary */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
@@ -136,7 +131,7 @@ const PathfinderSettings = () => {
               <p className="font-bold text-gray-900">{displayName}</p>
               {formData.title && <p className="text-sm text-gray-500">{formData.title}</p>}
             </div>
-            <Link to="/profile" className="text-[#8D4087] text-sm font-semibold hover:underline shrink-0">
+            <Link to="/pathfinder/profile-setup" state={{ mode: "edit" }} className="text-[#8D4087] text-sm font-semibold hover:underline shrink-0">
               Edit profile
             </Link>
           </div>
@@ -167,11 +162,11 @@ const PathfinderSettings = () => {
 
           {/* Set password for Google users */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="font-bold text-gray-900 mb-1">Legacy Authentication</h2>
-            <p className="text-sm text-gray-500 mb-4">Signed in with Google? Add a password so you can sign in with email too.</p>
+            <h2 className="font-bold text-gray-900 mb-1">Email and password sign-in</h2>
+            <p className="text-sm text-gray-500 mb-4">Signed in with Google? Add a password so you can also sign in with your email.</p>
             <div className="border border-dashed border-[#8D4087]/40 rounded-xl p-4 bg-purple-50/50">
               <Link to="/set-password" className="text-[#8D4087] font-semibold text-sm hover:underline">
-                Set integration password →
+                Set a password →
               </Link>
             </div>
           </div>
@@ -186,6 +181,7 @@ const PathfinderSettings = () => {
             </button>
           </div>
         </div>
+        )}
       </div>
 
       <Modal

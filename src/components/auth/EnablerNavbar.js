@@ -63,7 +63,7 @@ const EnablerNavbar = () => {
         </div>
 
         <div className="flex-1 flex justify-center mx-2 md:mx-4">
-          <img src={logoImg} alt="Afrivate" className="h-8 md:h-9 w-auto object-contain" />
+          <img src={logoImg} alt="AfriVate" className="h-8 md:h-9 w-auto object-contain" />
         </div>
 
         <div className="flex items-center">
@@ -144,14 +144,14 @@ const EnablerNavbar = () => {
               </li>
             </Link>
 
-            <Link to="/enabler/attestations" onClick={() => setIsOpen(false)}>
+            <Link to="/enabler/credentials" onClick={() => setIsOpen(false)}>
               <li className={`py-3 px-4 rounded-lg flex items-center gap-3 transition-colors ${
-                isActive('/enabler/attestations')
+                isActive('/enabler/credentials')
                   ? 'bg-[#E0C6FF] text-black'
                   : 'bg-transparent text-black hover:bg-gray-200'
               }`}>
                 <i className="fas fa-certificate"></i>
-                <span className="font-medium">Attestations</span>
+                <span className="font-medium">Credentials</span>
               </li>
             </Link>
             

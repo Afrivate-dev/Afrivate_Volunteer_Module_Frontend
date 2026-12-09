@@ -1,5 +1,5 @@
 /**
- * Afrivate Backend API client. Paths use the /api prefix (e.g. /api/auth/register/).
+ * AfriVate Backend API client. Paths use the /api prefix (e.g. /api/auth/register/).
  * Override base URL with REACT_APP_API_BASE_URL; prefix with REACT_APP_API_PREFIX.
  *
  * Auth and profile endpoints follow the product specs (Bearer JWT, JSON bodies unless multipart).

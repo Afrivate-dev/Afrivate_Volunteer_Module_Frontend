@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
-  ArrowUpRight,
-  ArrowDownRight,
   Users,
   Package,
   Clock,
@@ -232,43 +230,35 @@ export default function EnablerDashboard() {
     "Organization";
 
   // Tier representation mapping
-  const tier = org?.tier || "tier_2";
+  const tier = org?.tier || null;
   const tierConfig = {
     tier_1: {
       tierNumber: "Tier 1",
       title: "Registered & Verified",
       desc: "Your formal registration and representative identity have been verified.",
-      progress: "100%",
-      completedReqs: "6 of 6 verification requirements completed",
-      nextStepTitle: "Verification Complete",
+      nextStepTitle: "Verification complete",
       nextStepSub: "Your organization is at the highest trust tier.",
     },
     tier_2: {
       tierNumber: "Tier 2",
       title: "Community-Referenced",
       desc: "Your activity evidence has been accepted. Add formal registration documents to progress to Tier 1.",
-      progress: "72%",
-      completedReqs: "4 of 6 verification requirements completed",
-      nextStepTitle: "Submit CAC registration evidence",
+      nextStepTitle: "Submit registration evidence",
       nextStepSub: "This can unlock Registered & Verified status.",
     },
     tier_3: {
       tierNumber: "Tier 3",
       title: "Self-Declared / Pending",
       desc: "Organization registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
-      progress: "33%",
-      completedReqs: "2 of 6 verification requirements completed",
-      nextStepTitle: "Complete verification profile",
+      nextStepTitle: "Complete your verification profile",
       nextStepSub: "Upload documents to unlock community verification.",
     },
   }[tier] || {
-    tierNumber: "Tier 2",
-    title: "Community-Referenced",
-    desc: "Your activity evidence has been accepted. Add formal registration documents to progress to Tier 1.",
-    progress: "72%",
-    completedReqs: "4 of 6 verification requirements completed",
-    nextStepTitle: "Submit CAC registration evidence",
-    nextStepSub: "This can unlock Registered & Verified status.",
+    tierNumber: "Not started",
+    title: "Verification not started",
+    desc: "Open the Verification Center to see which requirements are still outstanding.",
+    nextStepTitle: "Start verification",
+    nextStepSub: "Your checklist is based on documents you have actually submitted.",
   };
 
   // Values for display (strictly from backend)
@@ -382,25 +372,11 @@ export default function EnablerDashboard() {
             </p>
 
             {/* Progress bar */}
-            <div className="max-w-md">
-              <div className="flex items-center gap-3">
-                <div className="flex-1 bg-white/20 h-2 rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: tierConfig.progress,
-                      backgroundColor: "#38EF7D",
-                    }}
-                  />
-                </div>
-                <span className="text-xs font-bold text-white shrink-0">
-                  {tierConfig.progress}
-                </span>
-              </div>
-              <p className="text-[11px] text-white/80 mt-1.5 font-medium">
-                {tierConfig.completedReqs}
-              </p>
-            </div>
+            <p className="text-[11px] text-white/80 mt-1.5 font-medium">
+              <button type="button" onClick={() => navigate("/enabler/verification-status")} className="underline">
+                See your live checklist in the Verification Center
+              </button>
+            </p>
           </div>
 
           {/* Right Recommended Step box */}
@@ -443,10 +419,6 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {totalEngagementsDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>11.5% Up from yesterday</span>
-            </p>
           </div>
         </div>
 
@@ -463,10 +435,6 @@ export default function EnablerDashboard() {
           <div>
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {activeVolunteersDisplay}
-            </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>1.3% Up from past week</span>
             </p>
           </div>
         </div>
@@ -485,10 +453,6 @@ export default function EnablerDashboard() {
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {credentialsIssuedDisplay}
             </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-rose-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowDownRight size={13} className="shrink-0" />
-              <span>4.3% Down from yesterday</span>
-            </p>
           </div>
         </div>
 
@@ -505,10 +469,6 @@ export default function EnablerDashboard() {
           <div>
             <p className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">
               {pendingConfirmationsDisplay}
-            </p>
-            <p className="text-[10px] sm:text-xs font-semibold text-emerald-600 flex items-center gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 truncate">
-              <ArrowUpRight size={13} className="shrink-0" />
-              <span>1.8% Up from yesterday</span>
             </p>
           </div>
         </div>

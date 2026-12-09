@@ -1,71 +1,78 @@
-import React, { useEffect, Component } from 'react';
+import React, { useEffect, Component, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import CookieConsent from './components/CookieConsent';
 import { getConsent } from './utils/cookieConsent';
 import { loadGtagScript } from './utils/gtag';
 import { UserProvider, useUser } from './context/UserContext';
-import Navbar from './components/auth/Navbar';
 import RequireAuth from './components/auth/RequireAuth';
-import Login from './pages/auth/Login';
-import SignUp from './pages/auth/SignUp';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import VerifyOTP from './pages/auth/VerifyOTP';
-import ResetPassword from './pages/auth/ResetPassword';
-import SetPassword from './pages/auth/SetPassword';
-import CreateOpportunity from './pages/enabler/CreateOpportunity';
-import Recommendations from './pages/enabler/Recommendations';
-import EnablerProfile from './pages/enabler/EnablerProfile';
-import OpportunityDetails from './pages/enabler/OpportunityDetails';
-import EditOpportunity from './pages/enabler/EditOpportunity';
-import EditProfile from './pages/enabler/EditProfile';
-import OpportunitiesPosted from './pages/enabler/OpportunitiesPosted';
-import Settings from './pages/enabler/Settings';
-import PathfinderProfile from './pages/enabler/PathfinderProfile';
-import ContactPathfinder from './pages/enabler/ContactPathfinder';
-import Applicants from './pages/enabler/Applicants';
-import EnablerProfileSetup from './pages/enabler/EnablerProfileSetup';
-import EnablerPathfinderBookmarks from './pages/enabler/EnablerPathfinderBookmarks';
-import Landing from './pages/Landing';
-import LandingPathfinder from './pages/LandingPathfinder';
-import Landingenabler from './pages/Landingenabler';
-import EnablerDashboard from './pages/enabler/EnablerDashboard';
-import Pathf from './pages/pathfinder/PathfinderDashboard';
-import VolunteerDetails from './pages/pathfinder/VolunteerDetails';
-import MyApplications from './pages/pathfinder/MyApplications';
-import OrganizationProfile from './pages/pathfinder/OrganizationProfile';
-import ApplyApplication from './pages/pathfinder/ApplyApplication';
-import Bookmarks from './pages/pathfinder/Bookmarks';
-import EditNewProfile from './pages/pathfinder/EditNewProfile';
-import AvailableOpportunities from './pages/pathfinder/AvailableOpportunities';
-import EnablerProfileView from './pages/pathfinder/EnablerProfileView';
-import Road from './pages/Roadmap';
-import KYCForm from './components/forms/KYCForm';
-import DeepPayInfo from './pages/DeepPayInfo';
-import AboutUs from './pages/AboutUs';
-import ContactUs from './pages/ContactUs';
-import Support from './pages/Support';
-import Notifications from './pages/Notifications';
-// eslint-disable-next-line no-unused-vars -- used in Route element
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import NotFound from './pages/NotFound';
-import PathfinderSettings from './pages/pathfinder/PathfinderSettings';
-import Registration from './pages/enabler/Registration';
-import ShowWork from './pages/enabler/ShowWork';
-import Congratulations from './pages/enabler/Congratulations';
-import OnlinePresence from './pages/enabler/OnlinePresence';
-import VerificationStatus from './pages/enabler/VerificationStatus';
-import Submitted from './pages/enabler/Submitted';
-import MyExperience from './pages/pathfinder/MyExperience';
 import SupportButton from './components/common/SupportButton';
-import Credentials from './pages/enabler/Credentials';
-import TeamMembers from './pages/enabler/TeamMembers';
-import VerifyCertificate from './pages/VerifyCertificate';
-import VolunteerOverview from './pages/volunteer/VolunteerOverview';
-import VolunteerHome from './pages/volunteer/VolunteerHome';
-import VolunteerEngagements from './pages/volunteer/VolunteerEngagements';
-import VolunteerCredentials from './pages/volunteer/VolunteerCredentials';
-import VolunteerAchievements from './pages/volunteer/VolunteerAchievements';
-import VolunteerSkillsPortfolio from './pages/volunteer/VolunteerSkillsPortfolio';
+
+const Navbar = lazy(() => import('./components/auth/Navbar'));
+const Login = lazy(() => import('./pages/auth/Login'));
+const SignUp = lazy(() => import('./pages/auth/SignUp'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const VerifyOTP = lazy(() => import('./pages/auth/VerifyOTP'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
+const SetPassword = lazy(() => import('./pages/auth/SetPassword'));
+const CreateOpportunity = lazy(() => import('./pages/enabler/CreateOpportunity'));
+const Recommendations = lazy(() => import('./pages/enabler/Recommendations'));
+const EnablerProfile = lazy(() => import('./pages/enabler/EnablerProfile'));
+const OpportunityDetails = lazy(() => import('./pages/enabler/OpportunityDetails'));
+const EditOpportunity = lazy(() => import('./pages/enabler/EditOpportunity'));
+const EditProfile = lazy(() => import('./pages/enabler/EditProfile'));
+const OpportunitiesPosted = lazy(() => import('./pages/enabler/OpportunitiesPosted'));
+const Settings = lazy(() => import('./pages/enabler/Settings'));
+const PathfinderProfile = lazy(() => import('./pages/enabler/PathfinderProfile'));
+const ContactPathfinder = lazy(() => import('./pages/enabler/ContactPathfinder'));
+const Applicants = lazy(() => import('./pages/enabler/Applicants'));
+const EnablerProfileSetup = lazy(() => import('./pages/enabler/EnablerProfileSetup'));
+const EnablerPathfinderBookmarks = lazy(() => import('./pages/enabler/EnablerPathfinderBookmarks'));
+const Landing = lazy(() => import('./pages/Landing'));
+const LandingPathfinder = lazy(() => import('./pages/LandingPathfinder'));
+const Landingenabler = lazy(() => import('./pages/Landingenabler'));
+const EnablerDashboard = lazy(() => import('./pages/enabler/EnablerDashboard'));
+const VolunteerDetails = lazy(() => import('./pages/pathfinder/VolunteerDetails'));
+const MyApplications = lazy(() => import('./pages/pathfinder/MyApplications'));
+const OrganizationProfile = lazy(() => import('./pages/pathfinder/OrganizationProfile'));
+const ApplyApplication = lazy(() => import('./pages/pathfinder/ApplyApplication'));
+const Bookmarks = lazy(() => import('./pages/pathfinder/Bookmarks'));
+const EditNewProfile = lazy(() => import('./pages/pathfinder/EditNewProfile'));
+const AvailableOpportunities = lazy(() => import('./pages/pathfinder/AvailableOpportunities'));
+const EnablerProfileView = lazy(() => import('./pages/pathfinder/EnablerProfileView'));
+const Road = lazy(() => import('./pages/Roadmap'));
+const KYCForm = lazy(() => import('./components/forms/KYCForm'));
+const DeepPayInfo = lazy(() => import('./pages/DeepPayInfo'));
+const AboutUs = lazy(() => import('./pages/AboutUs'));
+const ContactUs = lazy(() => import('./pages/ContactUs'));
+const Support = lazy(() => import('./pages/Support'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const PathfinderSettings = lazy(() => import('./pages/pathfinder/PathfinderSettings'));
+const Registration = lazy(() => import('./pages/enabler/Registration'));
+const ShowWork = lazy(() => import('./pages/enabler/ShowWork'));
+const Congratulations = lazy(() => import('./pages/enabler/Congratulations'));
+const OnlinePresence = lazy(() => import('./pages/enabler/OnlinePresence'));
+const VerificationStatus = lazy(() => import('./pages/enabler/VerificationStatus'));
+const Submitted = lazy(() => import('./pages/enabler/Submitted'));
+const MyExperience = lazy(() => import('./pages/pathfinder/MyExperience'));
+const Credentials = lazy(() => import('./pages/enabler/Credentials'));
+const TeamMembers = lazy(() => import('./pages/enabler/TeamMembers'));
+const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
+const VolunteerOverview = lazy(() => import('./pages/volunteer/VolunteerOverview'));
+const VolunteerHome = lazy(() => import('./pages/volunteer/VolunteerHome'));
+const VolunteerEngagements = lazy(() => import('./pages/volunteer/VolunteerEngagements'));
+const VolunteerCredentials = lazy(() => import('./pages/volunteer/VolunteerCredentials'));
+const VolunteerAchievements = lazy(() => import('./pages/volunteer/VolunteerAchievements'));
+const VolunteerSkillsPortfolio = lazy(() => import('./pages/volunteer/VolunteerSkillsPortfolio'));
+
+function PageFallback() {
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-600 border-t-transparent" />
+    </div>
+  );
+}
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -101,7 +108,7 @@ class ErrorBoundary extends Component {
 
 // Used on legacy routes (/dashboard, /profile without role context) to send the user
 // to their role-appropriate destination after UserContext resolves.
-function RoleRedirect({ pathfinder, enabler }) {
+function RoleRedirect({ pathfinder, enabler, pathfinderState }) {
   const { user, loading } = useUser();
   if (loading) {
     return (
@@ -112,8 +119,8 @@ function RoleRedirect({ pathfinder, enabler }) {
   }
   const role = (user?.role || '').toLowerCase();
   if (role === 'pathfinder') {
-    if (user?.hasProfile === false) return <Navigate to="/pathfinder/profile-setup" replace />;
-    return <Navigate to={pathfinder} replace />;
+    if (user?.hasProfile === false) return <Navigate to="/pathfinder/profile-setup" state={pathfinderState} replace />;
+    return <Navigate to={pathfinder} state={pathfinderState} replace />;
   }
   if (role === 'enabler') {
     if (user?.hasProfile === false) return <Navigate to="/enabler/profile-setup" replace />;
@@ -145,19 +152,13 @@ function App() {
     <ErrorBoundary>
       <UserProvider>
         <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<Landing />} />
             <Route path="/landingpathfinder" element={<LandingPathfinder />} />
             <Route path="/landingenabler" element={<Landingenabler />} />
-            <Route
-              path="/dashf"
-              element={
-                <RequireAuth role="pathfinder">
-                  <Pathf />
-                </RequireAuth>
-              }
-            />
+            <Route path="/dashf" element={<Navigate to="/volunteer/dashboard" replace />} />
             <Route
               path="/enabler/dashboard"
               element={
@@ -168,7 +169,7 @@ function App() {
             />
             <Route path="/emppro" element={<Navigate to="/enabler/dashboard" replace />} />
             <Route path="/dash-employer" element={<Navigate to="/enabler/dashboard" replace />} />
-            <Route path="/dash-freelance" element={<Navigate to="/pathf" replace />} />
+            <Route path="/dash-freelance" element={<Navigate to="/volunteer/dashboard" replace />} />
             <Route
               path="/opportunity"
               element={<Navigate to="/available-opportunities" replace />}
@@ -223,7 +224,7 @@ function App() {
               path="/pathf"
               element={
                 <RequireAuth role="pathfinder">
-                  <Pathf />
+                  <Navigate to="/volunteer/dashboard" replace />
                 </RequireAuth>
               }
             />
@@ -569,7 +570,7 @@ function App() {
               path="/enabler/attestations"
               element={
                 <RequireAuth role="enabler">
-                  <Credentials />
+                  <Navigate to="/enabler/credentials" replace />
                 </RequireAuth>
               }
             />
@@ -682,7 +683,7 @@ function App() {
               path="/dashboard"
               element={
                 <RequireAuth>
-                  <RoleRedirect pathfinder="/pathf" enabler="/enabler/dashboard" />
+                  <RoleRedirect pathfinder="/volunteer/dashboard" enabler="/enabler/dashboard" />
                 </RequireAuth>
               }
             />
@@ -690,7 +691,7 @@ function App() {
               path="/profile"
               element={
                 <RequireAuth>
-                  <RoleRedirect pathfinder="/pathfinder/profile-setup" enabler="/enabler/profile" />
+                  <RoleRedirect pathfinder="/pathfinder/profile-setup" enabler="/enabler/profile" pathfinderState={{ mode: "edit" }} />
                 </RequireAuth>
               }
             />
@@ -705,6 +706,7 @@ function App() {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           <SupportButton />
           <CookieConsent />
         </div>

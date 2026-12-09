@@ -92,13 +92,14 @@ export default function VolunteerOverview() {
         if (pfData && Array.isArray(pfData.skills)) {
           pfData.skills.forEach((s) => {
             const name = typeof s === "string" ? s : s?.name;
-            if (name && !skillCounts[name]) skillCounts[name] = 1;
+            if (name && skillCounts[name] == null) skillCounts[name] = 0;
           });
         }
         const derivedSkills = Object.entries(skillCounts).map(([name, count]) => ({
           name,
           count,
-          percentage: Math.min(100, Math.max(30, count * 25)),
+          percentage: count === 0 ? 8 : Math.min(100, count * 25),
+          attested: count > 0,
         }));
         setSkillsList(derivedSkills.slice(0, 5));
 
@@ -286,7 +287,7 @@ export default function VolunteerOverview() {
                         </div>
                       </div>
                       <span className="text-gray-400 text-[11px] shrink-0">
-                        {skill.count} {skill.count === 1 ? "engagement" : "engagements"}
+                        {skill.count === 0 ? "Not yet attested" : `${skill.count} ${skill.count === 1 ? "engagement" : "engagements"}`}
                       </span>
                     </div>
                   </div>

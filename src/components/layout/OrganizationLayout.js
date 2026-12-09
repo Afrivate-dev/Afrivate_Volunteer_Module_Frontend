@@ -15,11 +15,15 @@ import {
   Menu,
   X,
   MoreHorizontal,
+  Settings,
+  Bookmark,
+  Sparkles,
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 import { organization, profile } from "../../services/api";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 import NotificationModal from "./NotificationModal";
+import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -33,8 +37,10 @@ export default function OrganizationLayout({
   const { user, logout } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [org, setOrg] = useState(null);
+  const [orgLoaded, setOrgLoaded] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const unreadCount = useUnreadNotifications();
 
   useEffect(() => {
     let isMounted = true;
@@ -45,7 +51,10 @@ export default function OrganizationLayout({
           setOrg(orgs[0]);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (isMounted) setOrgLoaded(true);
+      });
 
     profile
       .pictureGet()
@@ -61,12 +70,13 @@ export default function OrganizationLayout({
     };
   }, []);
 
-  const orgName =
-    org?.name ||
-    user?.organization_name ||
-    user?.raw?.name ||
-    user?.name ||
-    "Organization";
+  const orgName = !orgLoaded
+    ? ""
+    : org?.name ||
+      user?.organization_name ||
+      user?.raw?.name ||
+      user?.name ||
+      "Your organization";
 
   const displayName =
     user?.name ||
@@ -88,6 +98,9 @@ export default function OrganizationLayout({
     { name: "Volunteer Engagements", path: "/enabler/opportunities-posted", icon: Award },
     { name: "Credentials", path: "/enabler/credentials", icon: FileText },
     { name: "Team Members", path: "/enabler/team-members", icon: Users },
+    { name: "Recommendations", path: "/enabler/recommendations", icon: Sparkles },
+    { name: "Bookmarks", path: "/enabler/bookmarked-pathfinders", icon: Bookmark },
+    { name: "Settings", path: "/enabler/settings", icon: Settings },
   ];
 
   const handleLogout = () => {
@@ -120,6 +133,11 @@ export default function OrganizationLayout({
     location.pathname === "/enabler/settings" ||
     location.pathname === "/enabler/credentials" ||
     location.pathname === "/enabler/team-members" ||
+    location.pathname === "/enabler/recommendations" ||
+    location.pathname === "/enabler/bookmarked-pathfinders" ||
+    location.pathname === "/enabler/settings" ||
+    location.pathname === "/enabler/registration" ||
+    location.pathname === "/enabler/upgrade" ||
     location.pathname === "/support";
 
   return (
@@ -229,7 +247,7 @@ export default function OrganizationLayout({
             <div className="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between text-white text-xs font-semibold cursor-pointer hover:bg-white/15 transition-colors">
               <div className="flex items-center gap-2 truncate pr-2">
                 <Building2 size={14} className="text-white/80 shrink-0" />
-                <span className="truncate">{orgName}</span>
+                <span className="truncate">{orgLoaded ? orgName : <span className="inline-block h-3 w-24 bg-white/30 rounded animate-pulse" />}</span>
               </div>
               <ChevronDown size={14} className="text-white/70 shrink-0" />
             </div>
@@ -307,12 +325,14 @@ export default function OrganizationLayout({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Notifications"
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
               onClick={() => setNotificationsOpen(true)}
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
+              {unreadCount > 0 && (
+                <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
+              )}
             </button>
           </div>
         </header>

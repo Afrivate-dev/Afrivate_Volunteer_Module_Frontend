@@ -12,7 +12,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { organization } from "../../services/api";
+import { organization, profile as profileApi } from "../../services/api";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -22,6 +22,7 @@ export default function VerificationStatus() {
 
   const [loading, setLoading] = useState(true);
   const [org, setOrg] = useState(null);
+  const [enablerName, setEnablerName] = useState("");
   const [documents, setDocuments] = useState([]);
   const [representatives, setRepresentatives] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -39,6 +40,12 @@ export default function VerificationStatus() {
       const orgs = await organization.mine();
       const currentOrg = Array.isArray(orgs) && orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
+      try {
+        const enabler = await profileApi.enablerGet();
+        setEnablerName(enabler?.name || "");
+      } catch {
+        setEnablerName("");
+      }
 
       if (currentOrg && currentOrg.id) {
         try {
@@ -85,7 +92,7 @@ export default function VerificationStatus() {
   };
 
   // Derive dynamic tier information
-  const tierKey = org?.tier || "tier_2";
+  const tierKey = org?.tier || null;
   const tierDisplay = {
     tier_1: {
       number: "Tier 1",
@@ -103,9 +110,9 @@ export default function VerificationStatus() {
       desc: "Registered on AfriVate, awaiting review of evidence for higher trust tier.",
     },
   }[tierKey] || {
-    number: "Tier 2",
-    title: "Community-Referenced",
-    desc: "Your organization has been community-referenced based on activity evidence and two independent references.",
+    number: "Not started",
+    title: "Verification not started",
+    desc: "Complete your organization profile. Checklist items update from your documents and representatives, not from a placeholder tier.",
   };
 
   const hasCacDoc = documents.some(
@@ -115,11 +122,14 @@ export default function VerificationStatus() {
       d.document_type?.toLowerCase().includes("cac")
   );
 
-  const hasProfile = Boolean(org?.name);
-  const hasRep = representatives.length > 0 || Boolean(org?.email);
-  const hasEvidence = documents.length > 0 || tierKey === "tier_1" || tierKey === "tier_2";
-  const hasReferences = tierKey === "tier_1" || tierKey === "tier_2";
-  const hasIdentityCheck = tierKey === "tier_1";
+  const hasProfile = Boolean(org?.name || enablerName);
+  const hasRep = representatives.length > 0;
+  const hasEvidence = documents.some((d) => {
+    const kind = (d.document_type || "").toLowerCase();
+    return kind && !kind.includes("cac");
+  });
+  const hasReferences = representatives.filter((r) => r.verification_status === "verified").length >= 2;
+  const hasIdentityCheck = representatives.some((r) => r.verification_status === "verified");
 
   const checklistItems = [
     { label: "Organization profile completed", completed: hasProfile },
@@ -151,7 +161,7 @@ export default function VerificationStatus() {
         month: "short",
         year: "numeric",
       })
-    : "18 May 2025";
+    : "Not reviewed yet";
 
   return (
     <OrganizationLayout activeItem="Verification Center">
@@ -281,15 +291,15 @@ export default function VerificationStatus() {
 
                 <ul className="space-y-2.5 text-xs text-gray-600">
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>CAC registration evidence</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Representative identity check</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Optional SCUML trust signal</span>
                   </li>
                 </ul>
@@ -341,15 +351,15 @@ export default function VerificationStatus() {
 
                 <ul className="space-y-2.5 text-xs text-gray-600">
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Documented activity evidence</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Public presence and references</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Representative identity check</span>
                   </li>
                 </ul>
@@ -395,7 +405,7 @@ export default function VerificationStatus() {
 
                 <ul className="space-y-2.5 text-xs text-gray-600">
                   <li className="flex items-center gap-2">
-                    <Check size={14} className="text-teal-600 stroke-[3] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
                     <span>Organization account created</span>
                   </li>
                   <li className="flex items-center gap-2 text-gray-400">

@@ -23,6 +23,7 @@ const EnablerProfileSetup = () => {
   const [formData, setFormData] = useState({
     name: "",
     bio: "",
+    contact_name: "",
     contact_email: "",
     phone_number: "",
     address: "",
@@ -48,6 +49,7 @@ const EnablerProfileSetup = () => {
             name: data.name || prev.name,
             bio: base.bio || prev.bio,
             contact_email: base.contact_email || prev.contact_email,
+            contact_name: data.contact_name || prev.contact_name,
             phone_number: base.phone_number || prev.phone_number,
             address: base.address || prev.address,
             state: base.state || prev.state,
@@ -116,6 +118,7 @@ const EnablerProfileSetup = () => {
         name: (formData.name || "Enabler").trim(),
         employees,
         role: formData.role || null,
+        contact_name: formData.contact_name || "",
         base_details: baseDetails,
         social_links: Array.isArray(formData.social_links) ? formData.social_links : [],
       };
@@ -176,12 +179,24 @@ const EnablerProfileSetup = () => {
     }
   };
 
-  const canProceed = () => {
-    if (currentStep === 1) return formData.name.trim() !== "" && formData.bio.trim() !== "";
-    if (currentStep === 2) return formData.contact_email.trim() !== "" && formData.country.trim() !== "" && formData.state.trim() !== "" && formData.address.trim() !== "";
-    if (currentStep === 3) return formData.employees.trim() !== "" && formData.role.trim() !== "";
-    return false;
+  const missingFields = () => {
+    const missing = [];
+    if (currentStep === 1) {
+      if (!formData.name.trim()) missing.push("organization name");
+      if (!formData.bio.trim()) missing.push("bio");
+    } else if (currentStep === 2) {
+      if (!formData.contact_email.trim()) missing.push("contact email");
+      if (!formData.country.trim()) missing.push("country");
+      if (!formData.state.trim()) missing.push("state");
+      if (!formData.address.trim()) missing.push("address");
+    } else if (currentStep === 3) {
+      if (!formData.employees.trim()) missing.push("number of employees");
+      if (!formData.role.trim()) missing.push("your role");
+    }
+    return missing;
   };
+
+  const canProceed = () => missingFields().length === 0;
 
   const stepLabels = ["Profile Info", "Contact", "Business"];
 
@@ -254,7 +269,7 @@ const EnablerProfileSetup = () => {
         {currentStep === 1 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold text-gray-900 mb-0.5">Setup your Profile</h2>
+              <h2 className="text-base font-bold text-gray-900 mb-0.5">Set up your profile</h2>
               <p className="text-gray-500 text-xs">Tell pathfinders about your organization</p>
             </div>
 
@@ -271,6 +286,9 @@ const EnablerProfileSetup = () => {
                 rows="4" className={inputCls + " resize-none"} required />
             </div>
 
+            {missingFields().length > 0 && (
+              <p className="text-xs text-amber-700">Still needed: {missingFields().join(", ")}.</p>
+            )}
             <div className="flex justify-end pt-2">
               <button onClick={handleProceed} disabled={!canProceed() || loading}
                 className="px-6 py-2.5 rounded-xl font-semibold text-white text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
@@ -293,6 +311,12 @@ const EnablerProfileSetup = () => {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Contact Email *</label>
               <input type="email" name="contact_email" value={formData.contact_email} onChange={handleInputChange}
                 placeholder="contact@organization.com" className={inputCls} required />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Contact person</label>
+              <input type="text" name="contact_name" value={formData.contact_name} onChange={handleInputChange}
+                placeholder="Name of the person volunteers should ask for" className={inputCls} />
             </div>
 
             <div>
@@ -328,6 +352,9 @@ const EnablerProfileSetup = () => {
                 placeholder="Full address" className={inputCls} required />
             </div>
 
+            {missingFields().length > 0 && (
+              <p className="text-xs text-amber-700">Still needed: {missingFields().join(", ")}.</p>
+            )}
             <div className="flex justify-between pt-2">
               <button onClick={() => setCurrentStep(1)}
                 className="px-6 py-2.5 rounded-xl font-semibold text-[#8D4087] text-sm border border-[#8D4087] hover:bg-purple-50 transition-colors">
@@ -404,6 +431,9 @@ const EnablerProfileSetup = () => {
               )}
             </div>
 
+            {missingFields().length > 0 && (
+              <p className="text-xs text-amber-700">Still needed: {missingFields().join(", ")}.</p>
+            )}
             <div className="flex justify-between pt-2">
               <button onClick={() => setCurrentStep(2)}
                 className="px-6 py-2.5 rounded-xl font-semibold text-[#8D4087] text-sm border border-[#8D4087] hover:bg-purple-50 transition-colors">

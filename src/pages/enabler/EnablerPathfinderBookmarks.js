@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
+import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { bookmarks } from "../../services/api";
 
 const avatarBg = (name = "") => {
@@ -52,13 +52,12 @@ const EnablerPathfinderBookmarks = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-      <div className="pt-16">
+    <OrganizationLayout activeItem="Bookmarks" fullWidth>
+      <div>
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-bold text-white mb-1">Bookmarked Pathfinders</h1>
-            <p className="text-purple-200 text-sm">Pathfinders you have saved. View their profiles or contact them.</p>
+            <h1 className="text-3xl font-bold text-white mb-1">Bookmarked volunteers</h1>
+            <p className="text-purple-200 text-sm">Volunteers you have saved. View their profiles or contact them.</p>
           </div>
         </div>
 
@@ -112,7 +111,7 @@ const EnablerPathfinderBookmarks = () => {
           )}
         </div>
       </div>
-    </div>
+    </OrganizationLayout>
   );
 };
 

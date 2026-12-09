@@ -105,8 +105,17 @@ const AvailableOpportunities = () => {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savedIds, setSavedIds] = useState(new Set());
-  const [setSaveBusy] = useState({});
-  // const [saveBusy] = useState({});
+  const [, setSaveBusy] = useState({});
+
+  useEffect(() => {
+    const fromHero = sessionStorage.getItem("discoverQuery");
+    if (fromHero) {
+      setSearch(fromHero);
+      sessionStorage.removeItem("discoverQuery");
+    } else if (location.state?.search) {
+      setSearch(location.state.search);
+    }
+  }, [location.state]);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadOpportunities = useCallback(async () => {
@@ -160,7 +169,11 @@ const AvailableOpportunities = () => {
 
   // Filter + sort
   let filtered = list.filter((o) => {
-    const matchesSearch = !search || o.title.toLowerCase().includes(search.toLowerCase()) || o.company.toLowerCase().includes(search.toLowerCase());
+    const haystack = [o.title, o.company, o.description, o.type, o.location, o._raw?.description]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const matchesSearch = !search || haystack.includes(search.toLowerCase());
     const matchesType = filterType === "All" || o.type.toLowerCase().includes(filterType.toLowerCase().split(" ")[0]);
     const matchesMode = filterMode === "All" || o.workMode.toLowerCase() === filterMode.toLowerCase();
     return matchesSearch && matchesType && matchesMode;

@@ -181,11 +181,11 @@ export default function TeamMembers() {
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition whitespace-normal"
                 >
-                  <option value="attestor">Authorized Attestor (Can review & issue credentials)</option>
-                  <option value="admin">Administrator (Full organization access)</option>
-                  <option value="member">Team Member (View only)</option>
+                  <option value="attestor">Authorized Attestor</option>
+                  <option value="admin">Administrator</option>
+                  <option value="member">Team Member</option>
                 </select>
               </div>
 
