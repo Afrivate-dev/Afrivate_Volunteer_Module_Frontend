@@ -712,9 +712,8 @@ const Landing = () => {
               day — building careers, building organizations, and building the continent.
             </p>
             <button
-              onClick={() =>
-                window.open('https://chat.whatsapp.com/FMHF97ul4k18alJNwieFxB', '_blank')
-              }
+              type="button"
+              onClick={() => navigate("/signup")}
               className="mt-8 rounded-[15px] bg-[#843A7F] text-white font-bold px-8 py-3.5 hover:bg-[#6f3069] transition shadow-md text-sm"
             >
               Join Us

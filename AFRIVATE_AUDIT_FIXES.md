@@ -76,7 +76,7 @@ Test accounts: afrivatehr+volunteertest@gmail.com (freelancer), afrivatehr+enabl
 - [x] The homepage "How It Works" mockup says "Sign up with Gmail" and "AS EMPLOYER". The real page says "Sign up with Google" and "As ENABLER". Update the mockup.
 - [x] Header shows "Pathfinder", and the avatar letter is "P" or "A" until the profile loads. Show a skeleton instead.
 - [x] Team Members header shows "Organization" while loading.
-- [ ] "Join Us" opens a WhatsApp group invite, not sign-up. Confirm that's intended. *(Left as the WhatsApp invite.)*
+- [x] "Join Us" opens a WhatsApp group invite, not sign-up. Confirm that's intended. *(Join Us now opens the sign-up page.)*
 
 ## P2: Performance
 
