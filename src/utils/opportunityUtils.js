@@ -4,8 +4,57 @@
 export function getOrgName(item) {
   const n = item?.created_by_name;
   if (!n || typeof n !== "string") return "Organization";
-  if (n.startsWith("http") || n.includes(".com")) return "Organization";
-  return n.trim() || "Organization";
+  const trimmed = n.trim();
+  if (!trimmed) return "Organization";
+  // Only hide URL-shaped names, not legitimate org names that happen to contain ".com".
+  if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
+    return "Organization";
+  }
+  return trimmed;
+}
+
+const EXTERNAL_SOURCE_LABELS = {
+  myjobmag: "MyJobMag",
+  reliefweb: "ReliefWeb",
+  telegram: "Telegram",
+};
+
+/** Display name of the site a scraped (external) opportunity was found on. */
+export function getExternalSourceLabel(source) {
+  return EXTERNAL_SOURCE_LABELS[source] || source || "the original site";
+}
+
+// A scraped link is untrusted input: only ever render http(s) addresses
+// (a `javascript:` URL in an href would run script in our origin).
+export function getSafeExternalUrl(url) {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  // Same-origin relative paths (uploads) are fine; reject protocol-relative //.
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+/** Safe mailto: only plain emails (no javascript: tricks). */
+export function getSafeMailto(email) {
+  if (typeof email !== "string") return null;
+  const trimmed = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+  return `mailto:${trimmed}`;
+}
+
+/** Safe tel: digits and common phone punctuation only. */
+export function getSafeTel(phone) {
+  if (typeof phone !== "string") return null;
+  const trimmed = phone.trim();
+  if (!/^[\d\s+().-]{5,30}$/.test(trimmed)) return null;
+  return `tel:${trimmed.replace(/[^\d+]/g, "")}`;
 }
 
 // Always use this instead of navigate("/volunteer-details", { state: { job } }) directly.
@@ -28,9 +77,14 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
     _raw: data,
   });
 
+  const detailsPath = (id) =>
+    id != null && String(id).trim() !== ""
+      ? `/volunteer-details?id=${encodeURIComponent(String(id))}`
+      : "/volunteer-details";
+
   try {
     const data = await (await import("../services/api")).opportunities.get(opportunityId);
-    navigate("/volunteer-details", {
+    navigate(detailsPath(data.id), {
       state: {
         job: safeJob(data),
         existingApplication,
@@ -43,7 +97,7 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
       (typeof opportunityId !== "undefined"
         ? { id: opportunityId, title: "Opportunity", company: "Organization", location: "", _raw: {} }
         : { id: null, title: "Opportunity", company: "Organization", location: "", _raw: {} });
-    navigate("/volunteer-details", {
+    navigate(detailsPath(job.id), {
       state: {
         job,
         existingApplication,

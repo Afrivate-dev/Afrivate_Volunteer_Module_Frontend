@@ -132,7 +132,7 @@ const MyApplications = () => {
             </div>
           ) : filtered.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-              <p className="text-gray-400 mb-3">No {activeTab.toLowerCase()} applications yet.</p>
+              <p className="text-gray-400 mb-3">{activeTab === "All" ? "No applications yet." : `No ${activeTab.toLowerCase()} applications yet.`}</p>
               <button onClick={() => navigate("/available-opportunities")}
                 className="text-[#8D4087] font-semibold text-sm hover:underline">Browse opportunities →</button>
             </div>

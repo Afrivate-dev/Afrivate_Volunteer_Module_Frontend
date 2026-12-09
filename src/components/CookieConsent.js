@@ -7,7 +7,8 @@ const CookieConsent = () => {
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [preferences, setPreferences] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
+  const [preferences, setPreferences] = useState(false);
 
   useEffect(() => {
     if (!hasConsent() && location.pathname === '/') {
@@ -24,7 +25,7 @@ const CookieConsent = () => {
   };
 
   const handleAcceptSelection = () => {
-    const consent = saveConsent({ necessary: true, analytics: true, preferences });
+    const consent = saveConsent({ necessary: true, analytics, preferences });
     if (consent.analytics) loadGtagScript();
     setVisible(false);
   };
@@ -34,8 +35,7 @@ const CookieConsent = () => {
   };
 
   const handleRejectOptional = () => {
-    const consent = saveConsent({ necessary: true, analytics: true, preferences: false });
-    if (consent.analytics) loadGtagScript();
+    saveConsent({ necessary: true, analytics: false, preferences: false });
     setVisible(false);
   };
 
@@ -43,7 +43,7 @@ const CookieConsent = () => {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[9999] p-4 sm:p-6"
+      className="fixed bottom-4 left-4 right-4 z-[60] sm:left-auto sm:right-6 sm:max-w-md"
       role="dialog"
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-desc"
@@ -54,7 +54,7 @@ const CookieConsent = () => {
             Cookie preferences
           </h2>
           <p id="cookie-consent-desc" className="text-sm text-gray-600 mb-4">
-            We use cookies to provide our services and improve your experience. Google Analytics is required to help us understand how visitors use our site.
+            We use essential cookies to run the site. Analytics and preference cookies stay off unless you turn them on.
           </p>
 
           {showDetails ? (
@@ -75,12 +75,12 @@ const CookieConsent = () => {
                 <input
                   type="checkbox"
                   id="cookie-analytics"
-                  checked
-                  disabled
-                  className="mt-1 h-4 w-4 rounded border-gray-300 text-[#8D4087]"
+                  checked={analytics}
+                  onChange={(e) => setAnalytics(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-gray-300 text-[#8D4087] focus:ring-[#8D4087]"
                 />
                 <label htmlFor="cookie-analytics" className="text-sm text-gray-700">
-                  <span className="font-semibold">Google Analytics</span> – Required to measure site usage and improve our service.
+                  <span className="font-semibold">Google Analytics</span> – Helps us understand how the site is used. Off until you opt in.
                 </label>
               </div>
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">

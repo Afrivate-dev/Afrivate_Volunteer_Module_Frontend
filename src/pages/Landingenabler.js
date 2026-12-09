@@ -9,7 +9,7 @@ import how from '../Assets/How It Works.png';
 import ppl2 from '../Assets/lets-icons_group-fill.png';
 import health from '../Assets/healthicons_justice-outline-24px.png';
 import shield from '../Assets/zondicons_shield.png';
-import brandLogo from '../Assets/afrivate-logo.svg';
+import brandLogo from '../Assets/AfriVate_logo_long_white_on_navy.png';
 
 const Landingenabler = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,7 +19,7 @@ const Landingenabler = () => {
 
   const handleSearch = () => {
     if (searchQuery.trim()) sessionStorage.setItem('discoverQuery', searchQuery.trim());
-    navigate('/opportunity');
+    navigate('/available-opportunities');
   };
 
   return (
@@ -41,7 +41,7 @@ const Landingenabler = () => {
           ></i>
           <img
             src={logoImg}
-            alt="Afrivate"
+            alt="AfriVate"
             className="sm:h-8 h-8 filter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)] sm:pl-10"
           />
           <span className="ml-3 sm:text-4xl lg:text-2xl font-poppins font-bold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-100 to-purple-300 text-glow-white">
@@ -157,7 +157,7 @@ const Landingenabler = () => {
             Create meaningful volunteering opportunities <br className='hidden md:block'/> and connect with committed young Africans.
           </h1>
           <p className="md:text-lg text-xs text-start md:text-center font-montserrat mb-8 sm:mb-10 text-gray-100/90 mx-auto px-1  tracking-wide   ">
-            Afrivate helps organizations across Africa connect with skilled youth volunteers, create and manage<br className='hidden md:block'/> meaningful volunteering opportunities, and track impact — all in one simple, trusted platform.
+            AfriVate helps organizations across Africa connect with skilled youth volunteers, create and manage<br className='hidden md:block'/> meaningful volunteering opportunities, and track impact — all in one simple, trusted platform.
           </p>
           <div className="w-full max-w-4xl mx-auto bg-white/10 backdrop-blur-sm border border-white/10 rounded-full px-3 md:py-3 py-1 flex items-center shadow-lg mb-10">
             <i className="fa-solid fa-magnifying-glass text-lg md:ml-[3%]"></i>
@@ -172,12 +172,12 @@ const Landingenabler = () => {
         <img alt='blob1' src={blob2} className='absolute right-0 top-0 md:w-auto w-[150%] max-w-none'/>
         <img alt='blob1' src={blob1}  className='absolute left-0 bottom-0 md:w-auto w-[170%] max-w-none'/>
         <h2 className="md:relative relative text-[#8D4087] font-montserrat font-extrabold md:text-3xl text-2xl top-0 md:mt-[0px] md:top-0 ml-[2%]">Who is this for?</h2>
-        <h2 className="relative md:relative text-[#8D4087] font-montserrat md:text-md text-sm  ml-[2%] top-0 md:mt-[0px] hidden md:block  ">Designed especially for organizations making a real different in their communities.</h2>
+        <h2 className="relative md:relative text-[#8D4087] font-montserrat md:text-md text-sm  ml-[2%] top-0 md:mt-[0px] hidden md:block  ">Designed especially for organizations making a real difference in their communities.</h2>
         <div className='md:flex gap-14 md:mt-[100px] mt-[30px] ml-[3%]'>
           <div className='md:w-[21%] w-[90%] md:ml-0 ml-[5%] md:h-[230px] h-[230px] rounded-2xl bg-[#8D40871A] backdrop-blur-md border border-white/20 flex justify-center items-center'><div className=' px-2'><p className='text-black font-sans font-bold md:text-lg sm:text-xl text-center'>NGOs</p><p className='text-black md:text-sm text-sm font-montserrat'>Registered non-profits looking for consistent volunteer support.</p></div></div>
           <div className='md:w-[21%] w-[90%] md:ml-0 ml-[5%] md:h-[230px] h-[230px] rounded-2xl bg-[#8D40871A] backdrop-blur-md border border-white/20 md:mt-0 mt-[30px] flex justify-center items-center'><div className=' px-2'><p className='text-black font-sans font-bold md:text-lg sm:text-xl text-center'>Community  Orgs</p><p className='text-black md:text-sm text-sm font-montserrat'>Local grassroots groups driving neighborhood change.</p></div></div>
           <div className='md:w-[21%] w-[90%] md:ml-0 ml-[5%] md:h-[230px] h-[230px] rounded-2xl bg-[#8D40871A] backdrop-blur-md border border-white/20 md:mt-0 mt-[30px] flex justify-center items-center'><div className=' px-2'><p className='text-black font-sans font-bold md:text-lg sm:text-xl text-center'>Social Enterprise</p><p className='text-black md:text-sm text-sm font-montserrat'>Businesses with the core missions to improve society.</p></div></div>
-          <div className='md:w-[21%] w-[90%] md:ml-0 ml-[5%] md:h-[230px] h-[230px] rounded-2xl bg-[#8D40871A] backdrop-blur-md border border-white/20 md:mt-0 mt-[30px] flex justify-center items-center'><div className=' px-2'><p className='text-black font-sans font-bold md:text-lg sm:text-xl text-center'>Youth Programs</p><p className='text-black md:text-sm text-sm font-montserrat'>Development programs offerings mentorships and growth.</p></div></div>
+          <div className='md:w-[21%] w-[90%] md:ml-0 ml-[5%] md:h-[230px] h-[230px] rounded-2xl bg-[#8D40871A] backdrop-blur-md border border-white/20 md:mt-0 mt-[30px] flex justify-center items-center'><div className=' px-2'><p className='text-black font-sans font-bold md:text-lg sm:text-xl text-center'>Youth Programs</p><p className='text-black md:text-sm text-sm font-montserrat'>Development programs, mentorships, and growth.</p></div></div>
         </div>
       </div>
 
@@ -196,7 +196,7 @@ const Landingenabler = () => {
             </div>
           ))}
         </div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-[#8D4087] mb-8 text-center">Why Partners choose Afrivate</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#8D4087] mb-8 text-center">Why Partners choose AfriVate</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-14 max-w-6xl">
           <div className="flex gap-4">
             <div className="flex flex-col items-center">
@@ -224,14 +224,14 @@ const Landingenabler = () => {
 
       <div className=" relative h-100 bg-gradient-to-br from-[#8500DE] via-[#1F0133] via-[#8D4087] to-[#000000] rounded-[40PX] md:w-[54%] w-[95%] ml-[2.5%]  md:ml-[23%] mt-20   font-montserrat md:p-14 p-5 text-center">
         <p className='text-2xl sm:text-3xl font-extrabold text-white'>Ready to Make an Impact?</p>
-        <p className='md:text-xl text-xs font-base text-white md:mt-4 mt-5'>Join Hundreds of Organizations in<br className='hidden md:block'/> finding their next generation of<br className='hidden md:block'/> leaders on Afrivate </p>
+        <p className='md:text-xl text-xs font-base text-white md:mt-4 mt-5'>Join Hundreds of Organizations in<br className='hidden md:block'/> finding their next generation of<br className='hidden md:block'/> leaders on AfriVate </p>
         <Link to="/create-opportunity"><button className="md:px-[100px] px-4 md:mt-10 mt-5 py-3 font-montserrat rounded-2xl border-[2px] border-white text-[#8D4087] text-lg sm:text-xl font-extrabold bg-white   font-bold  transition">Post an Opportunity</button></Link>
       </div>
 
       <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-4 md:py-6 mt-[200px] md:mt-16">
         <div className="flex items-center justify-between lg:flex-row flex-col gap-3 md:gap-6">
           <div className="flex items-center justify-start">
-            <img src={brandLogo} alt="Afrivate Logo" className="h-7 md:h-8 w-auto object-contain" />
+            <img src={brandLogo} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
           </div>
           <nav className="flex flex-wrap md:gap-8 gap-x-4 gap-y-2 text-[#8D4087] text-xs md:text-sm font-extrabold">
             <Link to="/" className="hover:underline"> <p>Home</p></Link>
@@ -241,11 +241,11 @@ const Landingenabler = () => {
           </nav>
         </div>
         <div className="flex items-center justify-between md:mt-20 mt-4 lg:flex-row flex-col gap-3 md:gap-6 text-center">
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© Afrivate 2026 — Elevating Life in Africa</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
           <div className="flex items-center gap-4 md:gap-7 text-[#8D4087] text-base md:text-2xl">
-            <a href="https://x.com/Afrivate_tech?t=qyFrRGry9MgLvriCOLlaCw&s=09" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
+            <a href="https://x.com/Afrivate" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
             <a href="https://www.linkedin.com/company/afrivate/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a>
-            <a href="https://www.instagram.com/afrivate_tech?igsh=MzJtMTg3anhoeXZ5" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
+            <a href="https://www.instagram.com/afrivate_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
           </div>
         </div>
       </footer>

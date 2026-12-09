@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { User, Camera, Edit2, BookOpen, Award, FileText } from "lucide-react";
 import NavBar from "../../components/auth/Navbar";
+import Toast from "../../components/common/Toast";
 import { useUser } from "../../context/UserContext";
 import { profile, getApiErrorMessage } from "../../services/api";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
@@ -10,11 +11,13 @@ import {
   buildPathfinderProfileBody,
   normalizeSocialLink,
 } from "../../utils/pathfinderProfilePayload";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 
 const EditNewProfile = () => {
   const navigate = useNavigate();
-  const { refetchUser } = useUser();
+  const location = useLocation();
+  const { refetchUser, user } = useUser();
   const photoInputRef = useRef(null);
   const documentInputRef = useRef(null);
   // Snapshot of social links as loaded from the server; used as "previous" state
@@ -62,12 +65,35 @@ const EditNewProfile = () => {
   const [documentFile, setDocumentFile] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [docUploadError, setDocUploadError] = useState(null);
-  const [isPreviewMode, setIsPreviewMode] = useState(true);
+  const [isPreviewMode, setIsPreviewMode] = useState(location.state?.mode !== "edit");
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [redirectCountdown, setRedirectCountdown] = useState(null);
 
   const loadProfile = useCallback(async () => {
-    setLoading(true);
+    const cached = user?.raw;
+    if (!cached) setLoading(true);
+    else setLoading(false);
     setError(null);
+    if (cached) {
+      const base = cached.base_details || {};
+      setFormData({
+        first_name: cached.first_name || "",
+        last_name: cached.last_name || "",
+        other_name: cached.other_name || "",
+        title: cached.title || "",
+        about: cached.about || "",
+        work_experience: cached.work_experience || "",
+        languages: cached.languages || "",
+        gmail: cached.gmail || "",
+        bio: base.bio || "",
+        contact_email: base.contact_email || "",
+        phone_number: base.phone_number || "",
+        address: base.address || "",
+        state: base.state || "",
+        country: base.country || "",
+        website: base.website || "",
+      });
+    }
     try {
       const data = await profile.pathfinderGet();
       if (data) {
@@ -120,7 +146,7 @@ const EditNewProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     loadProfile();
@@ -129,7 +155,7 @@ const EditNewProfile = () => {
   useEffect(() => {
     if (redirectCountdown === null) return;
     if (redirectCountdown <= 0) {
-      navigate("/pathf");
+      navigate("/volunteer/dashboard");
       return;
     }
     const t = setTimeout(() => setRedirectCountdown((c) => c - 1), 1000);
@@ -285,6 +311,7 @@ const EditNewProfile = () => {
       isFirstSaveRef.current = false;
       setError(null);
       setSuccessMessage("Profile saved successfully.");
+      setToast({ isOpen: true, message: "Profile saved successfully.", type: "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
       // Only start the countdown after the very first profile save so returning
@@ -393,7 +420,7 @@ const EditNewProfile = () => {
 
   if (isPreviewMode) {
     const displayName = [formData.first_name, formData.last_name, formData.other_name]
-      .filter(Boolean).join(" ") || "Pathfinder";
+      .filter(Boolean).join(" ") || "Volunteer";
     const PreviewSection = ({ title, children }) => (
       <div className="mb-6">
         <h2 className="text-base font-bold text-[#8D4087] uppercase tracking-wide mb-3 pb-1 border-b border-gray-200">
@@ -412,6 +439,12 @@ const EditNewProfile = () => {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
         <NavBar />
+        <Toast
+          isOpen={toast.isOpen}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast((prev) => ({ ...prev, isOpen: false }))}
+        />
         <div className="pt-16">
 
           {/* Notifications */}
@@ -483,7 +516,7 @@ const EditNewProfile = () => {
               {(formData.about || formData.work_experience) && (
                 <PreviewSection title="About">
                   <div className="space-y-4">
-                    <PreviewField label="About" value={formData.about} />
+                    <PreviewField label="Summary" value={formData.about} />
                     <PreviewField label="Work Experience" value={formData.work_experience} />
                   </div>
                 </PreviewSection>
@@ -526,8 +559,8 @@ const EditNewProfile = () => {
               {socialLinks.filter(l => l.platform_url).length > 0 && (
                 <PreviewSection title="Social Links">
                   <div className="flex flex-wrap gap-2">
-                    {socialLinks.filter(l => l.platform_url).map((l, i) => (
-                      <a key={i} href={l.platform_url} target="_blank" rel="noopener noreferrer"
+                    {socialLinks.filter(l => getSafeExternalUrl(l.platform_url)).map((l, i) => (
+                      <a key={i} href={getSafeExternalUrl(l.platform_url)} target="_blank" rel="noopener noreferrer"
                         className="bg-purple-50 text-[#8D4087] px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-100 transition-colors">
                         {l.platform_name || l.platform_url}
                       </a>
@@ -536,11 +569,11 @@ const EditNewProfile = () => {
                 </PreviewSection>
               )}
 
-              {credentials.filter(c => c.document).length > 0 && (
+              {credentials.filter(c => getSafeExternalUrl(c.document)).length > 0 && (
                 <PreviewSection title="Documents">
                   <div className="flex flex-wrap gap-2">
-                    {credentials.filter(c => c.document).map((cred) => (
-                      <a key={cred.id} href={cred.document} target="_blank" rel="noopener noreferrer"
+                    {credentials.filter(c => getSafeExternalUrl(c.document)).map((cred) => (
+                      <a key={cred.id} href={getSafeExternalUrl(cred.document)} target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 bg-purple-100 text-[#651F5F] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-purple-200 transition-colors">
                         <FileText size={14} className="shrink-0" /> {cred.document_name || cred.name || "Document"}
                       </a>
@@ -567,7 +600,7 @@ const EditNewProfile = () => {
         {/* Purple header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-2xl font-bold text-white mb-0.5">Pathfinder Profile Setup</h1>
+            <h1 className="text-2xl font-bold text-white mb-0.5">Volunteer profile</h1>
             <p className="text-purple-200 text-sm">Complete your profile to get started on your volunteering journey.</p>
           </div>
         </div>
@@ -811,8 +844,8 @@ const EditNewProfile = () => {
                         onChange={(e) => setCredentials((prev) => prev.map((c) => c.id === cred.id ? { ...c, document_name: e.target.value } : c))}
                         className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#8D4087]" placeholder="Document name" />
                       <div className="flex items-center gap-3 shrink-0">
-                        {cred.document && (
-                          <a href={cred.document} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] text-sm hover:underline">View</a>
+                        {getSafeExternalUrl(cred.document) && (
+                          <a href={getSafeExternalUrl(cred.document)} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] text-sm hover:underline">View</a>
                         )}
                         <button type="button" onClick={() => handleDeleteCredential(cred.id)} className="text-red-400 hover:text-red-600 text-sm">Remove</button>
                       </div>

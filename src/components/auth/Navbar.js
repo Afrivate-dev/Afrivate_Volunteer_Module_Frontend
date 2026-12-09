@@ -2,12 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
 import { profile, getRole, notifications } from '../../services/api';
-import logoImg from '../../Assets/afrivate-logo.svg';
+import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [profilePic, setProfilePic] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -39,7 +39,7 @@ const NavBar = () => {
 
   const profileInfo = useMemo(() => {
     const raw = user?.raw;
-    let name = user?.name || 'Pathfinder';
+    let name = userLoading ? "" : (user?.name || "Volunteer");
     let title = '';
     if (raw) {
       if (raw.first_name || raw.last_name) {
@@ -51,7 +51,7 @@ const NavBar = () => {
       else if (raw.about) title = raw.about.split('\n')[0];
     }
     return { name, title };
-  }, [user]);
+  }, [user, userLoading]);
 
   const role = getRole();
 
@@ -75,7 +75,7 @@ const NavBar = () => {
         </div>
 
         <div className="flex-1 flex justify-center mx-2 md:mx-4">
-          <img src={logoImg} alt="Afrivate" className="h-8 md:h-9 w-auto object-contain" />
+          <img src={logoImg} alt="AfriVate" className="h-8 md:h-9 w-auto object-contain" />
         </div>
 
         {/* Right side - Bell icon */}
@@ -105,17 +105,19 @@ const NavBar = () => {
                 alt={profileInfo.name}
                 className="w-[50px] h-[50px] mx-auto rounded-full object-cover border-2 border-[#8D4087]"
               />
+            ) : userLoading ? (
+              <div className="w-[50px] h-[50px] bg-gray-200 animate-pulse mx-auto rounded-full" />
             ) : (
               <div className="w-[50px] h-[50px] bg-gray-300 mx-auto rounded-full flex items-center justify-center text-[#8D4087] font-bold text-lg">
-                {profileInfo.name ? profileInfo.name.charAt(0).toUpperCase() : 'P'}
+                {(profileInfo.name || "V").charAt(0).toUpperCase()}
               </div>
             )}
-            <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{profileInfo.name}</p>
-            <p className="font-sans text-sm text-[#797979] truncate px-2">{profileInfo.title || 'Pathfinder'}</p>
+            <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{userLoading ? " " : profileInfo.name}</p>
+            <p className="font-sans text-sm text-[#797979] truncate px-2">{userLoading ? " " : (profileInfo.title || "Volunteer")}</p>
           </div>
 
           <ul className="p-4 space-y-5 text-sm text-black font-medium font-sans">
-            <Link to={role === 'pathfinder' ? '/pathf' : '/'}>
+            <Link to={role === 'pathfinder' ? '/volunteer/dashboard' : '/enabler/dashboard'}>
               <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                 <i className="fas fa-house"></i> Home
               </li>
@@ -127,7 +129,7 @@ const NavBar = () => {
                 </li>
               </Link>
             ) : (
-              <Link to="/pathf">
+              <Link to="/enabler/dashboard">
                 <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                   <i className="fas fa-chart-line"></i> Dashboard
                 </li>
@@ -140,22 +142,26 @@ const NavBar = () => {
                 </li>
               </Link>
             )}
-            <Link to="/available-opportunities" onClick={() => setIsOpen(false)}>
-              <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
-                <i className="fas fa-hands-helping"></i> Volunteer
-              </li>
-            </Link>
-            <Link to="/pathfinder/experience" onClick={() => setIsOpen(false)}>
-              <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
-                <i className="fas fa-award"></i> My Experience
-              </li>
-            </Link>
+            {role === 'pathfinder' && (
+              <Link to="/volunteer/home" onClick={() => setIsOpen(false)}>
+                <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
+                  <i className="fas fa-hands-helping"></i> Volunteer
+                </li>
+              </Link>
+            )}
+            {role === 'pathfinder' && (
+              <Link to="/pathfinder/experience" onClick={() => setIsOpen(false)}>
+                <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
+                  <i className="fas fa-award"></i> My Experience
+                </li>
+              </Link>
+            )}
             <Link to="/bookmarks">
               <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                 <i className="fas fa-bookmark"></i> Bookmarks
               </li>
             </Link>
-            <Link to="/profile">
+            <Link to={role === "enabler" ? "/enabler/profile" : "/profile"} onClick={() => setIsOpen(false)}>
               <li className="bg-white py-2 px-3 rounded-xl hover:bg-gray-300 flex items-center gap-3 m-2">
                 <i className="fas fa-user"></i> Profile
               </li>

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import EnablerNavbar from '../../components/auth/EnablerNavbar';
+import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Toast from '../../components/common/Toast';
 import { organization, profile, getApiErrorMessage } from '../../services/api';
 import { getDraftOrgId, setDraftOrgId } from '../../utils/orgDraft';
@@ -204,12 +204,11 @@ export default function Registration() {
 
   if (initialLoading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <EnablerNavbar />
-        <div className="pt-16 flex justify-center items-center min-h-[60vh]">
+      <OrganizationLayout activeItem="Verification Center" fullWidth>
+        <div className="flex justify-center items-center min-h-[60vh]">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
-      </div>
+      </OrganizationLayout>
     );
   }
 
@@ -232,10 +231,8 @@ export default function Registration() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-
-      <div className="pt-16">
+    <OrganizationLayout activeItem="Verification Center" fullWidth>
+      <div>
         {/* Purple gradient header */}
         <div
           style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
@@ -623,6 +620,6 @@ export default function Registration() {
         type={toast.type}
         onClose={() => setToast((prev) => ({ ...prev, isOpen: false }))}
       />
-    </div>
+    </OrganizationLayout>
   );
 }

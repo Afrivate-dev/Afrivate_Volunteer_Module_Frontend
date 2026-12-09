@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { HashRouter } from 'react-router-dom';
 import Landing from './Landing';
 
+jest.mock('../services/api', () => ({
+  opportunities: {
+    list: jest.fn().mockResolvedValue([]),
+  },
+}));
+
 const renderWithRouter = (component) => {
   return render(
     <HashRouter>
@@ -13,7 +19,7 @@ const renderWithRouter = (component) => {
 describe('Landing', () => {
   test('renders main heading', () => {
     renderWithRouter(<Landing />);
-    const headingElement = screen.getByText(/Volunteer Your Skills/i);
+    const headingElement = screen.getByRole("heading", { name: /Volunteer Your Skills/i });
     expect(headingElement).toBeInTheDocument();
   });
 
@@ -31,6 +37,6 @@ describe('Landing', () => {
     expect(volunteeringLinks.length).toBeGreaterThan(0);
     const volunteeringLink = volunteeringLinks[0];
     expect(volunteeringLink).toBeInTheDocument();
-    expect(volunteeringLink.getAttribute('href')).toBe('#/opportunity');
+    expect(volunteeringLink.getAttribute('href')).toBe('#/available-opportunities');
   });
 }); 

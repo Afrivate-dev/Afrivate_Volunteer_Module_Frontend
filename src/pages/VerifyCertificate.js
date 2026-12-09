@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { engagements as apiEngagements } from '../services/api';
-import logoImg from '../Assets/afrivate-logo.svg';
+import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import { Download, FileText, Loader, ShieldCheck } from 'lucide-react';
 
 export default function VerifyCertificate() {
@@ -80,7 +80,7 @@ export default function VerifyCertificate() {
             {/* Logo & Title */}
             <div className="flex flex-col">
               <div className="flex items-center gap-3 mb-6">
-                <img src={logoImg} alt="Afrivate" className="h-10 sm:h-12 object-contain filter" style={{ filter: 'brightness(0) saturate(100%) invert(31%) sepia(43%) saturate(1637%) hue-rotate(272deg) brightness(87%) contrast(92%)' }} />
+                <img src={logoImg} alt="AfriVate" className="h-10 sm:h-12 object-contain filter" style={{ filter: 'brightness(0) saturate(100%) invert(31%) sepia(43%) saturate(1637%) hue-rotate(272deg) brightness(87%) contrast(92%)' }} />
               </div>
               <h1 className="text-4xl sm:text-6xl font-black text-[#8D4087] leading-tight tracking-tight uppercase">
                 Certificate

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
-import { bookmarks, profile, getRole } from "../../services/api";
+import { bookmarks, profile, getRole, getAccessToken } from "../../services/api";
 import { normalizeBookmarkList, findEnablerBookmarkRow } from "../../utils/bookmarkHelpers";
+import { getSafeExternalUrl, getSafeMailto, getSafeTel } from "../../utils/opportunityUtils";
 
 const EnablerProfileView = () => {
   const navigate = useNavigate();
@@ -136,34 +137,40 @@ const EnablerProfileView = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="font-bold text-gray-900 mb-4">Contact Information</h2>
             <div className="space-y-4">
-              {enabler.email && (
+              {getAccessToken() && getSafeMailto(enabler.email) && (
                 <div className="flex items-start gap-3">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                   <div>
                     <p className="text-xs text-gray-400 mb-0.5">Email</p>
-                    <a href={`mailto:${enabler.email}`} className="text-gray-800 hover:text-[#8D4087] text-sm break-all">{enabler.email}</a>
+                    <a href={getSafeMailto(enabler.email)} className="text-gray-800 hover:text-[#8D4087] text-sm break-all">{enabler.email}</a>
                   </div>
                 </div>
               )}
-              {enabler.phone && (
+              {getAccessToken() && getSafeTel(enabler.phone) && (
                 <div className="flex items-start gap-3">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.45 2 2 0 0 1 3.57 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                   <div>
                     <p className="text-xs text-gray-400 mb-0.5">Phone</p>
-                    <a href={`tel:${enabler.phone}`} className="text-gray-800 hover:text-[#8D4087] text-sm">{enabler.phone}</a>
+                    <a href={getSafeTel(enabler.phone)} className="text-gray-800 hover:text-[#8D4087] text-sm">{enabler.phone}</a>
                   </div>
                 </div>
               )}
-              {enabler.website && (
+              {getSafeExternalUrl(enabler.website) && (
                 <div className="flex items-start gap-3">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                   <div>
                     <p className="text-xs text-gray-400 mb-0.5">Website</p>
-                    <a href={enabler.website} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] hover:underline text-sm break-all">{enabler.website}</a>
+                    <a href={getSafeExternalUrl(enabler.website)} target="_blank" rel="noopener noreferrer" className="text-[#8D4087] hover:underline text-sm break-all">{enabler.website}</a>
                   </div>
                 </div>
               )}
-              {!enabler.email && !enabler.phone && !enabler.website && (
+              {!getAccessToken() && (enabler.email || enabler.phone) && (
+                <p className="text-gray-400 text-sm">Sign in to see email and phone.</p>
+              )}
+              {getAccessToken() && !enabler.email && !enabler.phone && !getSafeExternalUrl(enabler.website) && (
+                <p className="text-gray-400 text-sm">No contact information available</p>
+              )}
+              {!getAccessToken() && !enabler.email && !enabler.phone && !getSafeExternalUrl(enabler.website) && (
                 <p className="text-gray-400 text-sm">No contact information available</p>
               )}
             </div>

@@ -1,5 +1,5 @@
 /**
- * Afrivate Backend API client. Paths use the /api prefix (e.g. /api/auth/register/).
+ * AfriVate Backend API client. Paths use the /api prefix (e.g. /api/auth/register/).
  * Override base URL with REACT_APP_API_BASE_URL; prefix with REACT_APP_API_PREFIX.
  *
  * Auth and profile endpoints follow the product specs (Bearer JWT, JSON bodies unless multipart).
@@ -45,31 +45,58 @@ const ACCESS_KEY = "afrivate_access";
 const REFRESH_KEY = "afrivate_refresh";
 export const ROLE_KEY = "afrivate_role"; // "enabler" | "pathfinder"
 
+// Tokens live in localStorage when "Remember me" is on, otherwise in sessionStorage
+// (cleared when the browser tab closes).
 export function getAccessToken() {
-  return localStorage.getItem(ACCESS_KEY);
+  return localStorage.getItem(ACCESS_KEY) || sessionStorage.getItem(ACCESS_KEY);
 }
 
 export function getRefreshToken() {
-  return localStorage.getItem(REFRESH_KEY);
+  return localStorage.getItem(REFRESH_KEY) || sessionStorage.getItem(REFRESH_KEY);
 }
 
-export function setTokens(access, refresh) {
-  if (access) localStorage.setItem(ACCESS_KEY, access);
-  if (refresh) localStorage.setItem(REFRESH_KEY, refresh);
+/**
+ * Store a token pair. Pass `remember` (true/false) on sign-in and sign-up.
+ * When omitted (e.g. a silent token refresh), the pair stays where it already is.
+ */
+export function setTokens(access, refresh, remember) {
+  let store;
+  if (remember === true) store = localStorage;
+  else if (remember === false) store = sessionStorage;
+  else if (sessionStorage.getItem(REFRESH_KEY) !== null) store = sessionStorage;
+  else store = localStorage;
+  const other = store === localStorage ? sessionStorage : localStorage;
+  if (access) {
+    store.setItem(ACCESS_KEY, access);
+    other.removeItem(ACCESS_KEY);
+  }
+  if (refresh) {
+    store.setItem(REFRESH_KEY, refresh);
+    other.removeItem(REFRESH_KEY);
+  }
 }
 
 export function clearTokens() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(ACCESS_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(ROLE_KEY);
+  sessionStorage.removeItem(ROLE_KEY);
 }
 
+/** Keep role in the same storage as the refresh token (Remember me vs session). */
 export function setRole(role) {
-  if (role) localStorage.setItem(ROLE_KEY, role);
+  if (!role) return;
+  const store =
+    sessionStorage.getItem(REFRESH_KEY) !== null ? sessionStorage : localStorage;
+  const other = store === localStorage ? sessionStorage : localStorage;
+  store.setItem(ROLE_KEY, role);
+  other.removeItem(ROLE_KEY);
 }
 
 export function getRole() {
-  return localStorage.getItem(ROLE_KEY);
+  return localStorage.getItem(ROLE_KEY) || sessionStorage.getItem(ROLE_KEY);
 }
 
 // Module-level flag — a closure variable inside the retry block would reset on each call,
@@ -141,6 +168,9 @@ async function request(method, path, options = {}) {
       } finally {
         isRetryingAfter401 = false;
       }
+    } else if (!options.public) {
+      // Stale access token with no refresh — drop it so the UI stops looking signed in.
+      clearTokens();
     }
   }
 
@@ -158,31 +188,31 @@ async function request(method, path, options = {}) {
 
 export const auth = {
   register(body) {
-    return request("POST", "/auth/register/", { data: body });
+    return request("POST", "/auth/register/", { data: body, public: true });
   },
 
   verifyOtp(body) {
-    return request("POST", "/auth/verify-otp/", { data: body });
+    return request("POST", "/auth/verify-otp/", { data: body, public: true });
   },
 
   resendOtp(body) {
-    return request("POST", "/auth/resend-otp/", { data: body });
+    return request("POST", "/auth/resend-otp/", { data: body, public: true });
   },
 
   login(body) {
-    return request("POST", "/auth/login/", { data: body });
+    return request("POST", "/auth/login/", { data: body, public: true });
   },
 
   forgotPassword(body) {
-    return request("POST", "/auth/forgot-password/", { data: body });
+    return request("POST", "/auth/forgot-password/", { data: body, public: true });
   },
 
   verifyPasswordResetOtp(body) {
-    return request("POST", "/auth/verify-password-reset-otp/", { data: body });
+    return request("POST", "/auth/verify-password-reset-otp/", { data: body, public: true });
   },
 
   resetPassword(body) {
-    return request("POST", "/auth/reset-password/", { data: body });
+    return request("POST", "/auth/reset-password/", { data: body, public: true });
   },
 
   changePassword(body) {
@@ -200,11 +230,11 @@ export const auth = {
   },
 
   googlePathfinder(body) {
-    return request("POST", "/auth/google/pathfinder/", { data: body });
+    return request("POST", "/auth/google/pathfinder/", { data: body, public: true });
   },
 
   googleEnabler(body) {
-    return request("POST", "/auth/google/enabler/", { data: body });
+    return request("POST", "/auth/google/enabler/", { data: body, public: true });
   },
 
   setPassword(body) {
@@ -218,7 +248,7 @@ export const auth = {
 
 /**
  * Google: send `{ token: "<google_id_token>" }` from the SDK. Signup uses role-specific routes;
- * login tries pathfinder then enabler.
+ * login tries both role endpoints and keeps the first success (avoids enabler-only fail after pathfinder 400).
  */
 export async function googleAuthWithRole({ idToken, mode, role }) {
   const data = { token: idToken };
@@ -228,12 +258,21 @@ export async function googleAuthWithRole({ idToken, mode, role }) {
     }
     return auth.googlePathfinder(data);
   }
-  try {
-    return await auth.googlePathfinder(data);
-  } catch (e1) {
-    if (e1.status !== 400 && e1.status !== 404) throw e1;
-    return auth.googleEnabler(data);
+  const preferred = role === "enabler" ? "enabler" : "pathfinder";
+  const order =
+    preferred === "enabler"
+      ? [() => auth.googleEnabler(data), () => auth.googlePathfinder(data)]
+      : [() => auth.googlePathfinder(data), () => auth.googleEnabler(data)];
+  let lastErr;
+  for (const call of order) {
+    try {
+      return await call();
+    } catch (err) {
+      lastErr = err;
+      if (err.status !== 400 && err.status !== 404) throw err;
+    }
   }
+  throw lastErr || new Error("Google sign-in failed");
 }
 
 // --- Bookmarks ---
@@ -305,6 +344,10 @@ export const bookmarks = bookmark;
 export const notifications = {
   list() {
     return request("GET", "/notify/notifications/");
+  },
+
+  unreadCount() {
+    return request("GET", "/notify/notifications/unread-count/");
   },
 
   create(body) {
@@ -557,7 +600,8 @@ export const opportunities = {
    */
   list(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return request("GET", `/opportunities/${query ? `?${query}` : ""}`);
+    // Public browse endpoint — guests can list opportunities without a token.
+    return request("GET", `/opportunities/${query ? `?${query}` : ""}`, { public: true });
   },
 
   /**
@@ -779,6 +823,36 @@ export const organization = {
   },
 };
 
+// --- Support & Feedback ---
+
+export const support = {
+  feedbackCreate(body) {
+    if (body instanceof FormData) {
+      return request("POST", "/support/feedback/", { body, headers: {} });
+    }
+    return request("POST", "/support/feedback/", { data: body });
+  },
+
+  feedbackList() {
+    return request("GET", "/support/feedback/");
+  },
+
+  chatSessionCreate() {
+    return request("POST", "/support/chat/sessions/", { data: {} });
+  },
+
+  chatSessionGet(id) {
+    return request("GET", `/support/chat/sessions/${id}/`);
+  },
+
+  chatMessageCreate(sessionId, body) {
+    if (body instanceof FormData) {
+      return request("POST", `/support/chat/sessions/${sessionId}/messages/`, { body, headers: {} });
+    }
+    return request("POST", `/support/chat/sessions/${sessionId}/messages/`, { data: body });
+  }
+};
+
 const apiClient = {
   BASE_URL,
   getAccessToken,
@@ -799,6 +873,7 @@ const apiClient = {
   opportunities,
   engagements,
   organization,
+  support,
 };
 
 export default apiClient;

@@ -58,13 +58,15 @@ const SetPassword = () => {
     try {
       await api.auth.setPassword({ new_password: formData.newPassword, confirm_password: formData.confirmPassword });
       const r = getRole();
-      navigate(r === "enabler" ? "/enabler/settings" : "/profile", { replace: true });
+      navigate(r === "enabler" ? "/enabler/settings" : "/pathfinder/settings", { replace: true });
     } catch (err) {
       setServerError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
+
+  const skipTo = getRole() === "enabler" ? "/enabler/settings" : "/pathfinder/settings";
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center px-4">
@@ -85,7 +87,7 @@ const SetPassword = () => {
           </button>
         </form>
         <p className="mt-5 text-center text-sm text-gray-500">
-          <Link to={getRole() === "enabler" ? "/enabler/settings" : "/pathf"} className="text-[#8D4087] font-semibold hover:underline">
+          <Link to={skipTo} className="text-[#8D4087] font-semibold hover:underline">
             Skip for now
           </Link>
         </p>
