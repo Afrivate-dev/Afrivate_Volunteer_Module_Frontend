@@ -30,7 +30,7 @@ export default function Congratulations() {
           {/* Subtitle Message */}
           <p className="text-gray-500 text-xs sm:text-sm leading-relaxed max-w-[340px] mx-auto mb-7">
             Your professional information and documents have been successfully submitted.{' '}
-            <span className="text-[#8D4087] font-semibold">Afrivate</span> will review your credentials.
+            <span className="text-[#8D4087] font-semibold">AfriVate</span> will review your credentials.
           </p>
 
           {/* Verification Time Card */}
@@ -80,7 +80,7 @@ export default function Congratulations() {
               to="/support"
               className="text-[#70236A] hover:text-[#591B54] font-medium hover:underline cursor-pointer"
             >
-              Contact Afrivate Support
+              Contact AfriVate Support
             </Link>
           </div>
         </div>

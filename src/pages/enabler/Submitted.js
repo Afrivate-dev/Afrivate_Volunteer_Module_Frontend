@@ -20,7 +20,7 @@ export default function Submitted() {
 
           {/* Subtitle */}
           <p className="text-gray-500 text-xs sm:text-sm leading-relaxed max-w-[300px] mx-auto mb-7">
-            Your concerns has been submitted Successfully.{' '}
+            Your concern has been submitted successfully.{' '}
             It will be reviewed by our{' '}
             <span className="text-[#8D4087] font-semibold">Support Team.</span>
           </p>
@@ -56,7 +56,7 @@ export default function Submitted() {
               to="/support"
               className="text-[#70236A] hover:text-[#591B54] font-medium hover:underline cursor-pointer"
             >
-              Contact Afrivate Support
+              Contact AfriVate Support
             </Link>
           </div>
         </div>

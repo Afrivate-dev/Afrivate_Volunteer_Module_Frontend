@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
 import { profile, notifications } from '../../services/api';
-import logoImg from '../../Assets/afrivate-logo.svg';
+import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 
 const EnablerNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,7 +63,7 @@ const EnablerNavbar = () => {
         </div>
 
         <div className="flex-1 flex justify-center mx-2 md:mx-4">
-          <img src={logoImg} alt="Afrivate" className="h-8 md:h-9 w-auto object-contain" />
+          <img src={logoImg} alt="AfriVate" className="h-8 md:h-9 w-auto object-contain" />
         </div>
 
         <div className="flex items-center">
@@ -140,18 +140,18 @@ const EnablerNavbar = () => {
                   : 'bg-transparent text-black hover:bg-gray-200'
               }`}>
                 <i className="fas fa-bookmark"></i>
-                <span className="font-medium">Bookmarked Pathfinders</span>
+                <span className="font-medium">Bookmarked volunteers</span>
               </li>
             </Link>
 
-            <Link to="/enabler/attestations" onClick={() => setIsOpen(false)}>
+            <Link to="/enabler/credentials" onClick={() => setIsOpen(false)}>
               <li className={`py-3 px-4 rounded-lg flex items-center gap-3 transition-colors ${
-                isActive('/enabler/attestations')
+                isActive('/enabler/credentials')
                   ? 'bg-[#E0C6FF] text-black'
                   : 'bg-transparent text-black hover:bg-gray-200'
               }`}>
                 <i className="fas fa-certificate"></i>
-                <span className="font-medium">Attestations</span>
+                <span className="font-medium">Credentials</span>
               </li>
             </Link>
             

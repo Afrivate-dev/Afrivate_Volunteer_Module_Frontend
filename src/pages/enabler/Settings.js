@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Lock, User, FileText, Trash2, Upload } from "lucide-react";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
+import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
@@ -53,6 +53,7 @@ const Settings = () => {
           contact_email: base.contact_email || "", address: base.address || "",
           state: base.state || "", country: base.country || "",
           bio: base.bio || "", phone_number: base.phone_number || "", website: base.website || "",
+          industry: data.industry || "",
         }));
         const sl = Array.isArray(data.social_links) ? data.social_links : [];
         setSocialLinks(sl);
@@ -111,7 +112,13 @@ const Settings = () => {
         .map((l) => ({ id: l.id, platform_name: (l.platform_name || "").trim(), platform_url: (l.platform_url || "").trim() }))
         .filter((l) => l.platform_name || l.platform_url);
       const useRest = socialLinksHaveRestIds(initialSocialLinksRef.current) || socialLinksHaveRestIds(filteredLinks);
-      const updateData = { name: name.trim(), employees: Number.isNaN(employeesNum) ? null : employeesNum, role: formData.role.trim() || null, base_details };
+      const updateData = {
+        name: name.trim(),
+        employees: Number.isNaN(employeesNum) ? null : employeesNum,
+        role: formData.role.trim() || null,
+        industry: formData.industry || "",
+        base_details,
+      };
       if (!useRest) updateData.social_links = filteredLinks.map(({ platform_name, platform_url }) => ({ platform_name, platform_url }));
       await profile.enablerPatch(updateData);
       if (useRest) await syncSocialLinksRestApi(initialSocialLinksRef.current, filteredLinks);
@@ -195,20 +202,17 @@ const Settings = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 flex justify-center">
+      <OrganizationLayout activeItem="Settings" fullWidth>
+        <div className="flex justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
-      </div>
+      </OrganizationLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-
-      <div className="pt-16">
+    <OrganizationLayout activeItem="Settings" fullWidth>
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
           className="px-4 sm:px-8 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -233,11 +237,11 @@ const Settings = () => {
                     ? <img src={profilePhotoUrl} alt="Logo" className="w-full h-full object-cover" />
                     : <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>}
                 </div>
-                <button type="button" onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white">
+                <label htmlFor="org-logo-upload"
+                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white cursor-pointer">
                   <Camera size={12} />
-                </button>
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                </label>
+                <input id="org-logo-upload" ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="sr-only" />
               </div>
               <div>
                 <h2 className="font-bold text-gray-900">Organization Profile</h2>
@@ -247,7 +251,7 @@ const Settings = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs text-gray-500 mb-1.5">Company Name</label>
-                <input name="name" value={formData.name} onChange={handleInputChange} placeholder="Afrivate Global Solutions" className={inputCls} />
+                <input name="name" value={formData.name} onChange={handleInputChange} placeholder="Your organization name" className={inputCls} />
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-1.5">Industry</label>
@@ -264,8 +268,30 @@ const Settings = () => {
             <div className="mt-4">
               <label className="block text-xs text-gray-500 mb-1.5">Short Biography</label>
               <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3}
-                placeholder="Empowering African talent through meaningful career paths..."
+                placeholder="What your organization does and who it serves"
                 className={inputCls + " resize-none"} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Phone</label>
+                <input name="phone_number" value={formData.phone_number} onChange={handleInputChange} placeholder="+234 …" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Website</label>
+                <input name="website" value={formData.website} onChange={handleInputChange} placeholder="https://" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">Country</label>
+                <input name="country" value={formData.country} onChange={handleInputChange} placeholder="Country" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1.5">State</label>
+                <input name="state" value={formData.state} onChange={handleInputChange} placeholder="State" className={inputCls} />
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-xs text-gray-500 mb-1.5">Address</label>
+              <input name="address" value={formData.address} onChange={handleInputChange} placeholder="Street, city" className={inputCls} />
             </div>
           </div>
 
@@ -301,13 +327,13 @@ const Settings = () => {
             <div className="flex items-center gap-3 min-w-0">
               <User size={20} className="text-[#8D4087] shrink-0" />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-800">Legacy Authentication</p>
-                <p className="text-xs text-gray-500">Need to set a dedicated password for third-party integrations?</p>
+                <p className="text-sm font-semibold text-gray-800">Email and password sign-in</p>
+                <p className="text-xs text-gray-500">Signed in with Google? Add a password so you can also sign in with your email.</p>
               </div>
             </div>
             <button onClick={() => navigate("/set-password")}
               className="text-[#8D4087] text-sm font-semibold hover:underline whitespace-nowrap shrink-0 self-start sm:self-auto">
-              Set integration password
+              Set a password
             </button>
           </div>
 
@@ -322,7 +348,7 @@ const Settings = () => {
                     const f = e.target.files?.[0] || null;
                     setDocumentFile(f);
                     setDocumentName(f ? f.name.replace(/\.[^/.]+$/, "") : "");
-                  }} className="hidden" />
+                  }} className="sr-only" />
               </label>
             </div>
             {documentFile && (
@@ -388,7 +414,7 @@ const Settings = () => {
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
-    </div>
+    </OrganizationLayout>
   );
 };
 

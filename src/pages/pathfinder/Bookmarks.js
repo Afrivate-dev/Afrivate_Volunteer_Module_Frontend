@@ -208,8 +208,8 @@ const Bookmarks = () => {
                 <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
                 </div>
-                <p className="font-bold text-gray-800 mb-1">No saved organisations yet</p>
-                <p className="text-sm text-gray-400">Follow organisations to stay updated on their opportunities.</p>
+                <p className="font-bold text-gray-800 mb-1">No saved organizations yet</p>
+                <p className="text-sm text-gray-400">Follow organizations to stay updated on their opportunities.</p>
               </div>
             ) : (
               <div className="space-y-3">

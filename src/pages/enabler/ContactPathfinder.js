@@ -22,9 +22,9 @@ const ContactPathfinder = () => {
         const data = await profile.pathfinderGetById(id);
         if (data) {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Pathfinder";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
           const locationParts = [base.address, base.state, base.country].filter(Boolean);
-          setPathfinder({ id: data.id, name, role: data.title || "Pathfinder", location: locationParts.join(", ") });
+          setPathfinder({ id: data.id, name, role: data.title || "Volunteer", location: locationParts.join(", ") });
         }
       } catch (err) {
         console.error("Error loading pathfinder:", err);
@@ -50,7 +50,7 @@ const ContactPathfinder = () => {
         // creates from non-staff users).
         recipient: parseInt(id, 10),
       });
-      setToast({ isOpen: true, message: "Message sent successfully. The pathfinder will be notified.", type: "success" });
+      setToast({ isOpen: true, message: "Message sent successfully. The volunteer will be notified.", type: "success" });
       setSubject("");
       setMessage("");
     } catch (err) {
@@ -75,7 +75,7 @@ const ContactPathfinder = () => {
       <div className="min-h-screen bg-[#FAFAFA]">
         <EnablerNavbar />
         <div className="pt-20 text-center">
-          <p className="text-gray-500 mb-4">No pathfinder found.</p>
+          <p className="text-gray-500 mb-4">No volunteer found.</p>
           <button onClick={() => navigate(-1)} className="text-[#8D4087] font-semibold hover:underline">Go back</button>
         </div>
       </div>
@@ -93,7 +93,7 @@ const ContactPathfinder = () => {
               className="inline-flex items-center gap-1.5 bg-white/20 text-white px-3 py-1.5 rounded-lg text-sm mb-4 hover:bg-white/30 transition-colors">
               ← Back
             </button>
-            <h1 className="text-2xl font-bold text-white">Contact Pathfinder</h1>
+            <h1 className="text-2xl font-bold text-white">Contact volunteer</h1>
             <p className="text-purple-200 text-sm mt-1">
               Send a message to <span className="text-white font-semibold">{pathfinder.name}</span>
             </p>

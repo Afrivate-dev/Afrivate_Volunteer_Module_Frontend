@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import logoImg from '../Assets/afrivate-logo.svg';
+import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 
-const CONTACT_EMAIL = 'contact@afrivate.org';
+const CONTACT_EMAIL = 'support@afrivate.africa';
 
 const SOCIAL_LINKS = {
-  instagram: 'https://www.instagram.com/afrivate_tech?igsh=MzJtMTg3anhoeXZ5',
+  instagram: 'https://www.instagram.com/afrivate_/',
   linkedin: 'https://www.linkedin.com/company/afrivate/',
-  x: 'https://x.com/Afrivate_tech?t=qyFrRGry9MgLvriCOLlaCw&s=09',
+  x: 'https://x.com/Afrivate',
 };
 
 export default function ContactUs() {
@@ -17,7 +17,7 @@ export default function ContactUs() {
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="Afrivate" className="h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
           </Link>
           <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
             <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
@@ -33,7 +33,7 @@ export default function ContactUs() {
             Get in Touch
           </h1>
           <p className="text-lg text-gray-700">
-            Afrivate is elevating life in Africa — Watch out!!
+            AfriVate is elevating life in Africa through innovation, opportunity, and technology
           </p>
           <p className="mt-4 text-gray-600">
             Have questions about volunteering, partnerships, or how we can help you grow? We&apos;d love to hear from you.
@@ -58,7 +58,7 @@ export default function ContactUs() {
         <section className="bg-white rounded-2xl p-8 border border-[#E9E9E9] shadow-sm mb-12">
           <h2 className="text-xl font-bold text-[#8D4087] mb-6">Connect With Us</h2>
           <p className="text-gray-600 mb-6">
-            Follow us on social media for the latest opportunities, success stories, and updates from the Afrivate community.
+            Follow us on social media for the latest opportunities, success stories, and updates from the AfriVate community.
           </p>
           <div className="flex gap-6 justify-center">
             <a
@@ -104,12 +104,12 @@ export default function ContactUs() {
       <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-6 mt-16">
         <div className="flex items-center justify-between max-w-6xl mx-auto flex-wrap gap-3">
           <div className="flex items-center">
-            <img src={logoImg} alt="Afrivate Logo" className="h-7 md:h-8 w-auto object-contain" />
+            <img src={logoImg} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
           </div>
           <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© Afrivate 2026 — Elevating Life in Africa</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
         </div>
       </footer>
     </div>

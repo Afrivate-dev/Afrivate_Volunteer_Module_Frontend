@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import { bookmarks, profile, opportunities } from "../../services/api";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const PathfinderProfile = () => {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ const PathfinderProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => { document.title = "Pathfinder Profile - AfriVate"; }, []);
+  useEffect(() => { document.title = "Volunteer profile - AfriVate"; }, []);
 
   const checkBookmarkStatus = useCallback(async (pathfinderUserId) => {
     try {
@@ -41,7 +42,7 @@ const PathfinderProfile = () => {
         }
         if (data) {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Pathfinder";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
           const skills = Array.isArray(data.skills) ? data.skills.map((s) => (typeof s === "string" ? s : s?.name || s?.skill || "")).filter(Boolean) : [];
           const educations = Array.isArray(data.educations) ? data.educations.map((e) => (typeof e === "string" ? e : e?.name || e?.institution || e?.degree || "")).filter(Boolean) : [];
           const certifications = Array.isArray(data.certifications) ? data.certifications.map((c) => (typeof c === "string" ? c : c?.name || c?.title || c?.certificate || "")).filter(Boolean) : [];
@@ -60,7 +61,7 @@ const PathfinderProfile = () => {
         } else { setPathfinder(null); }
       } catch (err) {
         console.error("Error loading pathfinder profile:", err);
-        setError("Could not load pathfinder profile.");
+        setError("Could not load this volunteer profile.");
         setPathfinder(null);
       } finally { setLoading(false); }
     };
@@ -97,7 +98,7 @@ const PathfinderProfile = () => {
       <div className="min-h-screen bg-[#FAFAFA]">
         <EnablerNavbar />
         <div className="pt-20 text-center">
-          <p className="text-gray-500 mb-4">{error || "No pathfinder profile found."}</p>
+          <p className="text-gray-500 mb-4">{error || "No volunteer profile found."}</p>
           <button onClick={() => navigate("/enabler/recommendations")} className="text-[#8D4087] font-semibold hover:underline">Back to recommendations</button>
         </div>
       </div>
@@ -223,24 +224,32 @@ const PathfinderProfile = () => {
             {pathfinder.socialLinks.length > 0 && (
               <Section title="Social Links">
                 <div className="flex flex-wrap gap-2">
-                  {pathfinder.socialLinks.map((l, i) => (
-                    <a key={i} href={l.platform_url} target="_blank" rel="noopener noreferrer"
+                  {pathfinder.socialLinks.map((l, i) => {
+                    const safe = getSafeExternalUrl(l.platform_url);
+                    if (!safe) return null;
+                    return (
+                    <a key={i} href={safe} target="_blank" rel="noopener noreferrer"
                       className="bg-purple-50 text-[#8D4087] px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-100 transition-colors">
                       {l.platform_name || l.platform_url}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </Section>
             )}
             {pathfinder.documents.length > 0 && (
               <Section title="Documents">
                 <div className="flex flex-wrap gap-2">
-                  {pathfinder.documents.map((doc, i) => (
-                    <a key={doc.id ?? i} href={doc.document || doc.url} target="_blank" rel="noopener noreferrer"
+                  {pathfinder.documents.map((doc, i) => {
+                    const safe = getSafeExternalUrl(doc.document || doc.url);
+                    if (!safe) return null;
+                    return (
+                    <a key={doc.id ?? i} href={safe} target="_blank" rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 bg-purple-100 text-[#651F5F] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-purple-200 transition-colors">
                       {doc.document_name || doc.name || "Document"}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </Section>
             )}

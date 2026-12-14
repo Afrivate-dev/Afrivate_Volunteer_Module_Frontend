@@ -3,8 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import FormattedText from "../../components/common/FormattedText";
 import Toast from "../../components/common/Toast";
-import { bookmarks, opportunities, profile, applications } from "../../services/api";
-import { getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
+import { bookmarks, opportunities, profile, applications, getAccessToken } from "../../services/api";
+import { getExternalSourceLabel, getOrgName, getSafeExternalUrl, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
 
 const typeIcon = (type = "") => {
@@ -80,7 +80,7 @@ const VolunteerDetails = () => {
             }
           }
         } else {
-          navigate("/opportunity");
+          navigate("/available-opportunities");
         }
       }
       setLoading(false);
@@ -156,6 +156,17 @@ const VolunteerDetails = () => {
 
   const handleBookmarkToggle = async () => {
     if (bookmarkLoading) return;
+    if (!getAccessToken()) {
+      navigate("/login", {
+        state: {
+          from: {
+            pathname: "/volunteer-details",
+            search: jobData?.id != null ? `?id=${encodeURIComponent(String(jobData.id))}` : "",
+          },
+        },
+      });
+      return;
+    }
     setBookmarkLoading(true);
     try {
       const oppId = parseInt(jobData.id, 10);
@@ -187,6 +198,10 @@ const VolunteerDetails = () => {
   const displayDeadline = jobData?._raw?.deadline || jobData?._raw?.application_deadline || "";
   const isOpen = jobData?.is_open ?? jobData?._raw?.is_open ?? true;
   const jobId = jobData?.id;
+  // Scraped listings have no AfriVate owner: users apply on the original site.
+  const isExternal = !!jobData?._raw?.is_external;
+  const externalSourceLabel = getExternalSourceLabel(jobData?._raw?.source);
+  const externalApplyUrl = isExternal ? getSafeExternalUrl(jobData?.link || jobData?._raw?.link) : null;
 
   if (notFound) {
     return (
@@ -196,7 +211,7 @@ const VolunteerDetails = () => {
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
           <p className="text-xl font-bold text-gray-800 mb-2">This opportunity has been removed</p>
           <p className="text-gray-500 mb-6">The opportunity you're looking for no longer exists.</p>
-          <button onClick={() => navigate("/available-opportunities")}
+          <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
             className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
             Browse Available Opportunities
           </button>
@@ -409,20 +424,44 @@ const VolunteerDetails = () => {
             </div>
 
             {/* Apply Button */}
-            {isOpen ? (
-              <button
-                onClick={() =>
-                  navigate("/apply/" + jobId, {
-                    state: { job: jobData, existingApplication: existingApplication || undefined, isEdit: !!existingApplication },
-                  })
-                }
-                className="w-full bg-[#651F5F] text-white py-4 rounded-2xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
-                {existingApplication ? "View application" : "Apply now"}
-              </button>
-            ) : (
-              <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
-                Applications Closed
-              </button>
+            {isExternal ? (
+              <>
+                {isOpen && externalApplyUrl ? (
+                  <a href={externalApplyUrl} target="_blank" rel="noopener noreferrer"
+                    className="block w-full text-center bg-[#651F5F] text-white py-4 rounded-2xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
+                    Apply on {externalSourceLabel}
+                  </a>
+                ) : (
+                  <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
+                    {isOpen ? "Application link unavailable" : "Applications Closed"}
+                  </button>
+                )}
+                <p className="text-xs text-gray-400 text-center -mt-2">
+                  Found on {externalSourceLabel}. You'll apply on their site, not through AfriVate.
+                </p>
+              </>
+            ) : !!parsedDescription.description && (
+              isOpen ? (
+                <button
+                  onClick={() => {
+                    if (!getAccessToken()) {
+                      navigate("/login", {
+                        state: { from: { pathname: `/apply/${jobId}` } },
+                      });
+                      return;
+                    }
+                    navigate("/apply/" + jobId, {
+                      state: { job: jobData, existingApplication: existingApplication || undefined, isEdit: !!existingApplication },
+                    });
+                  }}
+                  className="w-full bg-[#651F5F] text-white py-4 rounded-2xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
+                  {existingApplication ? "View application" : getAccessToken() ? "Apply now" : "Sign in to apply"}
+                </button>
+              ) : (
+                <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
+                  Applications Closed
+                </button>
+              )
             )}
 
             {/* Save + Share */}
@@ -452,7 +491,8 @@ const VolunteerDetails = () => {
               </button>
             </div>
 
-            {/* Have questions? */}
+            {/* Have questions? (scraped listings have no AfriVate recruiter to message) */}
+            {!isExternal && (
             <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="rounded-2xl p-5">
               <p className="font-bold text-white mb-1">Have questions?</p>
               <p className="text-purple-200 text-xs mb-3">Reach out to the organisation directly for more information.</p>
@@ -460,6 +500,7 @@ const VolunteerDetails = () => {
                 Message recruiter →
               </button>
             </div>
+            )}
           </div>
         </div>
       </div>

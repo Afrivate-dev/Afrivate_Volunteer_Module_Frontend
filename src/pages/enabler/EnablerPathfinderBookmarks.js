@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
+import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { bookmarks } from "../../services/api";
 
 const avatarBg = (name = "") => {
@@ -14,7 +14,7 @@ const EnablerPathfinderBookmarks = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = "Bookmarked Pathfinders - AfriVate";
+    document.title = "Bookmarked volunteers - AfriVate";
     const loadBookmarks = async () => {
       setLoading(true);
       try {
@@ -25,8 +25,8 @@ const EnablerPathfinderBookmarks = () => {
           const baseDetails = details.base_details || {};
           const first = details.first_name || "";
           const last = details.last_name || "";
-          const name = [first, last].filter(Boolean).join(" ").trim() || "Pathfinder";
-          const role = details.title || "Pathfinder";
+          const name = [first, last].filter(Boolean).join(" ").trim() || "Volunteer";
+          const role = details.title || "Volunteer";
           const locationStr = [baseDetails.state, baseDetails.country].filter(Boolean).join(", ");
           const pathfinderUserId = row.pathfinder_user_id ?? null;
           return { bookmarkId: row.id, pathfinderUserId, name, role, location: locationStr };
@@ -52,13 +52,12 @@ const EnablerPathfinderBookmarks = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-      <div className="pt-16">
+    <OrganizationLayout activeItem="Bookmarks" fullWidth>
+      <div>
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-bold text-white mb-1">Bookmarked Pathfinders</h1>
-            <p className="text-purple-200 text-sm">Pathfinders you have saved. View their profiles or contact them.</p>
+            <h1 className="text-3xl font-bold text-white mb-1">Bookmarked volunteers</h1>
+            <p className="text-purple-200 text-sm">Volunteers you have saved. View their profiles or contact them.</p>
           </div>
         </div>
 
@@ -72,8 +71,8 @@ const EnablerPathfinderBookmarks = () => {
               <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               </div>
-              <p className="font-bold text-gray-800 mb-1">No bookmarked pathfinders yet</p>
-              <p className="text-sm text-gray-400 mb-5">Go to Recommendations and bookmark pathfinders to see them here.</p>
+              <p className="font-bold text-gray-800 mb-1">No bookmarked volunteers yet</p>
+              <p className="text-sm text-gray-400 mb-5">Go to Recommendations and bookmark volunteers to see them here.</p>
               <button onClick={() => navigate("/enabler/recommendations")}
                 className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-[#4a1647] transition-colors">
                 Browse Recommendations
@@ -112,7 +111,7 @@ const EnablerPathfinderBookmarks = () => {
           )}
         </div>
       </div>
-    </div>
+    </OrganizationLayout>
   );
 };
 

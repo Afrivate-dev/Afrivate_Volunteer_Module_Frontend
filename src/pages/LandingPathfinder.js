@@ -6,7 +6,7 @@ import logoImg from '../Assets/Vector (1).png';
 import pic1 from '../Assets/Picture 1.png';
 import blob1 from '../Assets/Blob 1.png';
 import blob2 from '../Assets/blob 2.png';
-import brandLogo from '../Assets/afrivate-logo.svg';
+import brandLogo from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import pic2 from '../Assets/Picture 2.png';
 import pic3 from '../Assets/Picture 3.png';
 import pic4 from '../Assets/Picture 4.png';
@@ -19,14 +19,14 @@ const LandingPathfinder = () => {
 
   const handleSearch = () => {
     if (searchQuery.trim()) sessionStorage.setItem('discoverQuery', searchQuery.trim());
-    navigate('/opportunity');
+    navigate('/available-opportunities');
   };
 
   const sections = [
     { title: "Hands-on Experience", text: `Gain experience that opens doors. Use volunteering to build practical skills, strengthen your CV, and get noticed by organizations looking for proven, committed talent across Africa and beyond.`, img: pic1 },
     { title: "Purpose-Driven Work", text: `Join impactful volunteer programs that build your skills, expand your network, and help you make a difference in your community.`, img: pic2 },
-    { title: "Gain Leadership Experience", text: `The Afrivate Volunteer Module helps Africans gain real, hands-on experience without being exploited, while preparing them for internships, jobs, and leadership opportunities. You don't just volunteer, you build skills, grow professionally, and create real impact that moves Africa forward.`, img: pic3 },
-    { title: "Building trust that follows you", text: `Earn verified experience, references, and a public contribution record that strengthens your profile and makes it easier to access future opportunities on Afrivate and beyond.`, img: pic4 },
+    { title: "Gain Leadership Experience", text: `The AfriVate Volunteer Module helps Africans gain real, hands-on experience without being exploited, while preparing them for internships, jobs, and leadership opportunities. You don't just volunteer, you build skills, grow professionally, and create real impact that moves Africa forward.`, img: pic3 },
+    { title: "Building trust that follows you", text: `Earn verified experience, references, and a public contribution record that strengthens your profile and makes it easier to access future opportunities on AfriVate and beyond.`, img: pic4 },
   ];
 
   const volunteerRoles = ["Graphic Design", "Video Editing", "UI/UX Design", "Web Development", "Content Writing", "Product Design"];
@@ -60,7 +60,7 @@ const LandingPathfinder = () => {
       </div>
 
       <div className="fixed top-0 left-[4%] z-30 w-[92%] bg-[#8D4087] text-white text-center py-2 text-xs font-montserrat rounded-t-full">
-        Afrivate is elevating Life in Africa - Watch out!
+        AfriVate is elevating Life in Africa - Watch out!
       </div>
 
 
@@ -75,7 +75,7 @@ const LandingPathfinder = () => {
           ></i>
           <img
             src={logoImg}
-            alt="Afrivate"
+            alt="AfriVate"
             className="sm:h-8 h-8 filter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)] sm:pl-10"
           />
           <span className="ml-3 sm:text-4xl lg:text-2xl font-poppins font-bold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-100 to-purple-300 text-glow-white">
@@ -195,14 +195,14 @@ const LandingPathfinder = () => {
             Volunteer with<br className='block md:hidden'/>purpose, gain real experience,<br className='hidden md:block'/>and make meaningful impact.<br className='hidden md:block'/>
           </h1>
           <p className="md:text-lg text-[10px] text-center font-montserrat mb-8 sm:mb-10 text-gray-100/90 mx-auto px-1  tracking-wide mt-4 md:mt-0 ">
-            Afrivate empowers young talents across Africa to discover meaningful volunteering opportunities that<br className='hidden md:block'/>build real skills, create impact, and open pathways to future jobs, internships, and leadership growth.<br className='hidden md:block'/>
+            AfriVate empowers young talents across Africa to discover meaningful volunteering opportunities that<br className='hidden md:block'/>build real skills, create impact, and open pathways to future jobs, internships, and leadership growth.<br className='hidden md:block'/>
           </p>
           <div className="w-full max-w-4xl mx-auto bg-white/10 backdrop-blur-sm border border-white/10 rounded-full px-3 md:py-3 py-1 flex items-center shadow-lg mb-10">
             <i className="fa-solid fa-magnifying-glass text-lg md:ml-[3%]"></i>
             <input type="text" className="ml-2 bg-transparent md:text-xl text-sm outline-none text-white placeholder-white w-full font-montserrat h-[30px] md:ml-[2%]" placeholder='Search for an Opportunity' value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
             <button type="button" onClick={handleSearch} className='md:w-[8%] w-[20%] h-[45px] md:h-[50px] rounded-full border border-white/30 bg-white/10 backdrop-blur-base shadow-[inset_0_0_6px_rgba(255,255,255,0.35) hover:shadow-lg hover:shadow-purple-500/40 transition-all duration-300'><i className="fa-solid fa-arrow-right text-white text-3xl"></i></button>
           </div>
-          <Link to="/opportunity"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find Opportunities</button></Link>
+          <Link to="/available-opportunities"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find Opportunities</button></Link>
         </div>
       </main>
 
@@ -217,7 +217,7 @@ const LandingPathfinder = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12 font-montserrat mt-10">
-        <h2 className="text-[#8D4087] font-extrabold text-2xl md:text-3xl mb-12 text-start md:text-left md:ml-[4%]">What Africans Stand to Benefit From Volunteering on Afrivate</h2>
+        <h2 className="text-[#8D4087] font-extrabold text-2xl md:text-3xl mb-12 text-start md:text-left md:ml-[4%]">What Africans Stand to Benefit From Volunteering on AfriVate</h2>
         <div className="space-y-12">
           {sections.map((section, index) => (
             <div key={index} className={`flex flex-col md:flex-row items-center gap-8 md:gap-12 ${index % 2 !== 0 ? "md:flex-row-reverse" : ""}`}>
@@ -260,7 +260,7 @@ const LandingPathfinder = () => {
             "
             >
               <p className=" text-xs md:text-base leading-relaxed">
-                “Afrivate helped me land a remote marketing<br className='hidden md:block'/>job with a Canadian
+                “AfriVate helped me land a remote marketing<br className='hidden md:block'/>job with a Canadian
                 company. Life-changing<br className='hidden md:block'/>platform!” 
                 <span className="text-purple-600 font-semibold"> – Komolafe O</span>
               </p>
@@ -273,7 +273,7 @@ const LandingPathfinder = () => {
             "
             >
               <p className="text-xs leading-relaxed">
-              "Afrivate connected me to a U.S. startup as a<br/>Product designer. My career has grown<br/>globally." 
+              "AfriVate connected me to a U.S. startup as a<br/>Product designer. My career has grown<br/>globally." 
                 <span className="text-purple-600 font-semibold"> – Don K</span>
               </p>
             </div>
@@ -289,8 +289,7 @@ const LandingPathfinder = () => {
 
 
       <div className="w-full flex justify-center md:justify-end md:px-[300px] gap-8 md:gap-16 md:mt-[170px] mt-8 font-sans">
-        <div className="text-center"><h2 className="text-base sm:text-xl md:text-2xl font-bold text-[#8D4087]">10,000+</h2><p className="text-[#191919] md:text-base text-[10px]">Happy Clients</p></div>
-        <div className="text-center"><h2 className="text-base sm:text-xl md:text-2xl font-bold text-[#8D4087]">1200+</h2><p className="text-[#191919] md:text-base text-[10px]">Reviews</p></div>
+        <p className="text-center text-sm text-[#191919] max-w-md">Volunteer and organization counts are published from live activity.</p>
       </div>
 
 
@@ -298,7 +297,7 @@ const LandingPathfinder = () => {
       <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-4 md:py-6 mt-16">
         <div className="flex items-center justify-between lg:flex-row flex-col gap-3 md:gap-6">
           <div className="flex items-center justify-start">
-            <img src={brandLogo} alt="Afrivate Logo" className="h-7 md:h-8 w-auto object-contain" />
+            <img src={brandLogo} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
           </div>
           <nav className="flex flex-wrap md:gap-8 gap-x-4 gap-y-2 text-[#8D4087] text-xs md:text-sm font-extrabold">
             <Link to="/" className="hover:underline"> <p>Home</p></Link>
@@ -308,11 +307,11 @@ const LandingPathfinder = () => {
           </nav>
         </div>
         <div className="flex items-center justify-between md:mt-20 mt-4 lg:flex-row flex-col gap-3 md:gap-6 text-center">
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© Afrivate 2026 — Elevating Life in Africa</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
           <div className="flex items-center gap-4 md:gap-7 text-[#8D4087] text-base md:text-2xl">
-            <a href="https://x.com/Afrivate_tech?t=qyFrRGry9MgLvriCOLlaCw&s=09" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
+            <a href="https://x.com/Afrivate" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
             <a href="https://www.linkedin.com/company/afrivate/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a>
-            <a href="https://www.instagram.com/afrivate_tech?igsh=MzJtMTg3anhoeXZ5" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
+            <a href="https://www.instagram.com/afrivate_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
           </div>
         </div>
       </footer>
