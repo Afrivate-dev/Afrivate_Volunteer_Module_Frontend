@@ -57,6 +57,7 @@ const EditNewProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
   const [successMessage, setSuccessMessage] = useState(null);
   const [loadedBaseDetailsId, setLoadedBaseDetailsId] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
@@ -131,15 +132,23 @@ const EditNewProfile = () => {
           initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
         }
       }
+      const notes = [];
       try {
         const picData = await profile.pictureGet();
         if (picData && picData.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-      } catch (_) {}
+      } catch (err) {
+        console.error("Error loading profile photo:", err);
+        notes.push("Your photo could not be loaded.");
+      }
       try {
         const credList = await profile.credentialsListAll();
         const credsArray = Array.isArray(credList) ? credList : credList?.results || [];
         setCredentials(credsArray);
-      } catch (_) {}
+      } catch (err) {
+        console.error("Error loading documents:", err);
+        notes.push("Your documents could not be loaded.");
+      }
+      setLoadNote(notes.join(" "));
     } catch (err) {
       console.error("Error loading profile:", err);
       setError(err.message || "Failed to load profile");
@@ -607,6 +616,11 @@ const EditNewProfile = () => {
 
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-8">
 
+            {loadNote && (
+              <div className="bg-amber-50 border border-amber-100 text-amber-900 px-4 py-3 rounded-xl mb-4 text-sm">
+                {loadNote}
+              </div>
+            )}
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
                 {error}

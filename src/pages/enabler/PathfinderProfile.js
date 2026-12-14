@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
+import Toast from "../../components/common/Toast";
 import { bookmarks, profile, opportunities } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
@@ -13,6 +14,7 @@ const PathfinderProfile = () => {
   const [pathfinder, setPathfinder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   useEffect(() => { document.title = "Volunteer profile - AfriVate"; }, []);
 
@@ -26,7 +28,10 @@ const PathfinderProfile = () => {
         return pid != null && String(pid) === idStr;
       });
       setIsBookmarked(found);
-    } catch (err) { console.error("Error checking bookmark status:", err); }
+    } catch (err) {
+      console.error("Error checking bookmark status:", err);
+      setToast({ isOpen: true, message: "Saved volunteers could not be loaded.", type: "error" });
+    }
   }, []);
 
   useEffect(() => {
@@ -80,7 +85,10 @@ const PathfinderProfile = () => {
         await bookmarks.applicantsSavedCreate(payload);
         setIsBookmarked(true);
       }
-    } catch (err) { console.error("Error toggling bookmark:", err); }
+    } catch (err) {
+      console.error("Error toggling bookmark:", err);
+      setToast({ isOpen: true, message: "Could not update this bookmark.", type: "error" });
+    }
   };
 
   if (loading) {
@@ -250,6 +258,7 @@ const PathfinderProfile = () => {
           </div>
         </div>
       </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast((current) => ({ ...current, isOpen: false }))} />
     </div>
   );
 };

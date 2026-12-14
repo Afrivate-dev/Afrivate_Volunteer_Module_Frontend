@@ -62,12 +62,18 @@ const Recommendations = () => {
   const [hasOpenOpportunity, setHasOpenOpportunity] = useState(false);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [bookmarkNote, setBookmarkNote] = useState("");
+  const [directoryNote, setDirectoryNote] = useState("");
 
   useEffect(() => { document.title = "Recommended volunteers - AfriVate"; }, []);
 
   useEffect(() => {
     const loadRecommendations = async () => {
       setLoading(true);
+      setLoadError("");
+      setBookmarkNote("");
+      setDirectoryNote("");
       try {
         const enablerOpportunities = await collectPages((page) => opportunities.mine(page === 1 ? {} : { page }));
         const openOpportunities = enablerOpportunities.filter((opp) => opp.is_open);
@@ -76,7 +82,10 @@ const Recommendations = () => {
         let bookmarkedPathfinders = [];
         try {
           bookmarkedPathfinders = await collectPages((page) => bookmarks.applicantsSavedList({ page, page_size: 50 }));
-        } catch (e) { console.error("Error loading bookmarks:", e); }
+        } catch (e) {
+          console.error("Error loading bookmarks:", e);
+          setBookmarkNote("Saved volunteers could not be loaded, so some saved people may be missing.");
+        }
 
         const pinnedIds = new Set();
         applicationsArray.forEach((application) => {
@@ -93,7 +102,10 @@ const Recommendations = () => {
           try {
             const directory = await loadVolunteerDirectory();
             directory.forEach((person) => { if (person?.user_id != null) byId.set(person.user_id, person); });
-          } catch (e) { console.error("Error loading volunteer directory:", e); }
+          } catch (e) {
+            console.error("Error loading volunteer directory:", e);
+            setDirectoryNote("The volunteer list could not be loaded.");
+          }
         }
         const missingIds = [...pinnedIds].filter((uid) => !byId.has(uid));
         if (missingIds.length > 0) {
@@ -113,11 +125,15 @@ const Recommendations = () => {
           const totalScore = openOpportunities.reduce((sum, opp) => sum + calculateMatchScore(profileForScore, opp), 0);
           const pinned = pinnedIds.has(uid);
           if (!pinned && totalScore < 1) return null;
-          return { id: uid, name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "Volunteering experience", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
+          return { id: uid, name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
         }).filter(Boolean);
         listWithScores.sort((a, b) => b.matchScore - a.matchScore);
         setAllMatches(listWithScores);
-      } catch (err) { console.error("Error loading recommendations:", err); } finally { setLoading(false); }
+      } catch (err) {
+        console.error("Error loading recommendations:", err);
+        setAllMatches([]);
+        setLoadError("Recommendations could not be loaded.");
+      } finally { setLoading(false); }
     };
     loadRecommendations();
   }, []);
@@ -152,9 +168,18 @@ const Recommendations = () => {
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+          {(bookmarkNote || directoryNote) && !loadError && (
+            <div className="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl px-4 py-3 mb-4 text-sm">
+              {[bookmarkNote, directoryNote].filter(Boolean).join(" ")}
+            </div>
+          )}
           {loading ? (
             <div className="flex justify-center py-16">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
+            </div>
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 p-12 text-center">
+              <p className="font-bold text-gray-800 mb-1">{loadError}</p>
             </div>
           ) : pagedAll.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">

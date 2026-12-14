@@ -43,17 +43,21 @@ const Applicants = () => {
   const [savedPathfinderIds, setSavedPathfinderIds] = useState(() => new Set());
   const [bookmarkBusy, setBookmarkBusy] = useState({});
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
+  const [titleNote, setTitleNote] = useState("");
 
   useEffect(() => {
     document.title = "Applicants - AfriVate";
     const loadData = async () => {
       setLoading(true);
       let titleFromOpp = "";
+      let titleFailed = false;
       try {
         try {
           const oppData = await opportunities.get(opportunityId);
           if (oppData?.title) { titleFromOpp = oppData.title; setOpportunityTitle(oppData.title); }
-        } catch {}
+        } catch {
+          titleFailed = true;
+        }
 
         let forOpp = [];
         try {
@@ -82,6 +86,8 @@ const Applicants = () => {
         setApplicationsList(mapped);
 
         if (mapped.length > 0 && !titleFromOpp) setOpportunityTitle(mapped[0].opportunityTitle);
+        const resolvedTitle = titleFromOpp || mapped.find((app) => app.opportunityTitle)?.opportunityTitle || "";
+        setTitleNote(titleFailed && !resolvedTitle ? "This role's title could not be loaded." : "");
 
         try {
           const savedRows = await collectPaged((page) => bookmarks.applicantsSavedList({ page, page_size: 50 }));
@@ -90,7 +96,9 @@ const Applicants = () => {
             return pid != null ? String(pid) : null;
           }).filter(Boolean));
           setSavedPathfinderIds(ids);
-        } catch {}
+        } catch {
+          setToast({ isOpen: true, message: "Saved applicants could not be loaded.", type: "error" });
+        }
       } catch (err) {
         console.error("Error loading applications:", err);
         setApplicationsList([]);
@@ -170,6 +178,7 @@ const Applicants = () => {
               <h1 className="text-2xl font-bold text-white">Applicants</h1>
             </div>
             {opportunityTitle && <p className="text-purple-200 text-sm">For: {opportunityTitle}</p>}
+            {titleNote && <p className="text-amber-100 text-sm mt-2">{titleNote}</p>}
           </div>
         </div>
 

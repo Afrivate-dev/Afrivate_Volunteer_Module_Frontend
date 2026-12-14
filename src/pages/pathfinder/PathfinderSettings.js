@@ -27,9 +27,11 @@ const PathfinderSettings = () => {
   const [deleteModal, setDeleteModal] = useState({ isOpen: false });
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
+    const notes = [];
     try {
       const data = await profile.pathfinderGet();
       if (data) {
@@ -48,11 +50,18 @@ const PathfinderSettings = () => {
           bio: base.bio || "",
         }));
       }
-    } catch (err) { console.error("Error loading pathfinder profile:", err); }
+    } catch (err) {
+      console.error("Error loading pathfinder profile:", err);
+      notes.push("Your profile could not be loaded.");
+    }
     try {
       const picData = await profile.pictureGet();
       if (picData && picData.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-    } catch (_) {}
+    } catch (err) {
+      console.error("Error loading profile photo:", err);
+      notes.push("Your photo could not be loaded.");
+    }
+    setLoadNote(notes.join(" "));
     setLoading(false);
   }, []);
 
@@ -127,6 +136,9 @@ const PathfinderSettings = () => {
           </div>
         ) : (
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-4">
+          {loadNote && (
+            <div className="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl px-4 py-3 text-sm">{loadNote}</div>
+          )}
           {/* Profile summary */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
             <div className="w-14 h-14 rounded-xl overflow-hidden bg-purple-100 flex items-center justify-center shrink-0">

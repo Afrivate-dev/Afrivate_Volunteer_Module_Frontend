@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
+import Toast from "../../components/common/Toast";
 import { bookmarks } from "../../services/api";
 
 const avatarBg = (name = "") => {
@@ -12,6 +13,8 @@ const EnablerPathfinderBookmarks = () => {
   const navigate = useNavigate();
   const [pathfinders, setPathfinders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   useEffect(() => {
     document.title = "Bookmarked volunteers - AfriVate";
@@ -37,9 +40,11 @@ const EnablerPathfinderBookmarks = () => {
           return { bookmarkId: row.id, pathfinderUserId, name, role, location: locationStr };
         }).filter((p) => p.pathfinderUserId != null);
         setPathfinders(list);
+        setLoadError("");
       } catch (err) {
         console.error("Error loading bookmarks:", err);
         setPathfinders([]);
+        setLoadError("Saved volunteers could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -53,6 +58,7 @@ const EnablerPathfinderBookmarks = () => {
       setPathfinders((prev) => prev.filter((p) => String(p.pathfinderUserId) !== String(pathfinderUserId)));
     } catch (err) {
       console.error("Error removing bookmark:", err);
+      setToast({ isOpen: true, message: "Could not remove this bookmark.", type: "error" });
     }
   };
 
@@ -70,6 +76,10 @@ const EnablerPathfinderBookmarks = () => {
           {loading ? (
             <div className="flex justify-center py-16">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
+            </div>
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 p-12 text-center">
+              <p className="font-bold text-gray-800 mb-1">{loadError}</p>
             </div>
           ) : pathfinders.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
@@ -116,6 +126,7 @@ const EnablerPathfinderBookmarks = () => {
           )}
         </div>
       </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast((current) => ({ ...current, isOpen: false }))} />
     </OrganizationLayout>
   );
 };

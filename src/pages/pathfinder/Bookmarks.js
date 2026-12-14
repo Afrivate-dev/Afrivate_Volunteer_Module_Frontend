@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
+import Toast from "../../components/common/Toast";
 import { bookmarks } from "../../services/api";
 import { getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 
@@ -13,7 +14,7 @@ function mapSavedToJob(s) {
   return {
     id: opportunityId,
     bookmarkId: s.id,
-    title: opp.title || s.title || "Opportunity",
+    title: opp.title || s.title || "Untitled role",
     company: getOrgName(opp),
     type: opp.opportunity_type || s.opportunity_type || "Volunteering",
     location: opp.location || s.location || "",
@@ -47,6 +48,9 @@ const Bookmarks = () => {
   const [loading, setLoading] = useState(true);
   const [orgsLoading, setOrgsLoading] = useState(true);
   const [removingId, setRemovingId] = useState(null);
+  const [jobsError, setJobsError] = useState("");
+  const [orgsError, setOrgsError] = useState("");
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadBookmarks = useCallback(async () => {
     setLoading(true);
@@ -59,9 +63,11 @@ const Bookmarks = () => {
         if (Array.isArray(data) || !data?.next || batch.length === 0) break;
       }
       setBookmarkedJobs(raw.map(mapSavedToJob).filter((j) => j.id != null));
+      setJobsError("");
     } catch (err) {
       console.error("Error loading bookmarks:", err);
       setBookmarkedJobs([]);
+      setJobsError("Saved opportunities could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -85,9 +91,11 @@ const Bookmarks = () => {
         const enablerUserId = row.enabler_user_id ?? row.enabler_id ?? row.enabler ?? null;
         return { enablerUserId, bookmarkId: row.id, name, location };
       }).filter((o) => o.enablerUserId != null));
+      setOrgsError("");
     } catch (err) {
       console.error("Error loading org bookmarks:", err);
       setBookmarkedOrgs([]);
+      setOrgsError("Saved organisations could not be loaded.");
     } finally {
       setOrgsLoading(false);
     }
@@ -106,6 +114,7 @@ const Bookmarks = () => {
       setBookmarkedJobs((prev) => prev.filter((j) => j.id !== job.id));
     } catch (err) {
       console.error("Error removing bookmark:", err);
+      setToast({ isOpen: true, message: "Could not remove this bookmark.", type: "error" });
     } finally {
       setRemovingId(null);
     }
@@ -118,6 +127,7 @@ const Bookmarks = () => {
       setBookmarkedOrgs((prev) => prev.filter((o) => o.enablerUserId !== org.enablerUserId));
     } catch (err) {
       console.error("Error removing org bookmark:", err);
+      setToast({ isOpen: true, message: "Could not remove this bookmark.", type: "error" });
     } finally {
       setRemovingId(null);
     }
@@ -152,6 +162,11 @@ const Bookmarks = () => {
             loading ? (
               <div className="flex justify-center py-12">
                 <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
+              </div>
+            ) : jobsError ? (
+              <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
+                <p className="font-bold text-gray-800 mb-1">{jobsError}</p>
+                <button onClick={loadBookmarks} className="mt-4 bg-[#8D4087] text-white px-6 py-2.5 rounded-xl text-sm font-semibold">Try again</button>
               </div>
             ) : bookmarkedJobs.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
@@ -213,6 +228,11 @@ const Bookmarks = () => {
               <div className="flex justify-center py-12">
                 <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
               </div>
+            ) : orgsError ? (
+              <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
+                <p className="font-bold text-gray-800 mb-1">{orgsError}</p>
+                <button onClick={loadOrgBookmarks} className="mt-4 bg-[#8D4087] text-white px-6 py-2.5 rounded-xl text-sm font-semibold">Try again</button>
+              </div>
             ) : bookmarkedOrgs.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
                 <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
@@ -248,6 +268,7 @@ const Bookmarks = () => {
           )}
         </div>
       </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast((current) => ({ ...current, isOpen: false }))} />
     </div>
   );
 };
