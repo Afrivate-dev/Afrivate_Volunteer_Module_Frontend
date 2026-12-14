@@ -51,8 +51,13 @@ const Bookmarks = () => {
   const loadBookmarks = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await bookmarks.opportunitiesSavedList();
-      const raw = Array.isArray(data) ? data : data?.results || [];
+      const raw = [];
+      for (let page = 1; page <= 10; page += 1) {
+        const data = await bookmarks.opportunitiesSavedList({ page, page_size: 50 });
+        const batch = Array.isArray(data) ? data : data?.results || [];
+        raw.push(...batch);
+        if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+      }
       setBookmarkedJobs(raw.map(mapSavedToJob).filter((j) => j.id != null));
     } catch (err) {
       console.error("Error loading bookmarks:", err);
@@ -65,8 +70,13 @@ const Bookmarks = () => {
   const loadOrgBookmarks = useCallback(async () => {
     setOrgsLoading(true);
     try {
-      const data = await bookmarks.enablersSavedList();
-      const raw = Array.isArray(data) ? data : data?.results || [];
+      const raw = [];
+      for (let page = 1; page <= 10; page += 1) {
+        const data = await bookmarks.enablersSavedList({ page, page_size: 50 });
+        const batch = Array.isArray(data) ? data : data?.results || [];
+        raw.push(...batch);
+        if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+      }
       setBookmarkedOrgs(raw.map((row) => {
         const details = row.enabler_details || {};
         const baseDetails = details.base_details || {};

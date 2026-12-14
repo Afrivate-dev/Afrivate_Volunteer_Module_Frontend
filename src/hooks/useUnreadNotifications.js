@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getAccessToken, notifications } from "../services/api";
+import { collectPaged, getAccessToken, notifications } from "../services/api";
 
 export function useUnreadNotifications() {
   const [count, setCount] = useState(0);
@@ -13,10 +13,8 @@ export function useUnreadNotifications() {
         if (!cancelled) setCount(Number(response?.count) || 0);
       })
       .catch(() =>
-        notifications
-          .list()
-          .then((response) => {
-            const raw = Array.isArray(response) ? response : response?.results || [];
+        collectPaged((page) => notifications.list({ page, page_size: 50 }))
+          .then((raw) => {
             const unread = raw.filter((item) => item.current_user_read === false).length;
             if (!cancelled) setCount(unread);
           })

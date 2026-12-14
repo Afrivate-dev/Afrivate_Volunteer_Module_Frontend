@@ -48,7 +48,7 @@ export default function TeamMembers() {
       let members = [];
 
       // Add current user as Lead / Owner
-      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "owner@afrivate.com";
+      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "";
       const ownerName =
         userProfile?.company_name ||
         userProfile?.user?.first_name
@@ -68,7 +68,7 @@ export default function TeamMembers() {
           const reps = await organization.representatives.list(currentOrg.id);
           if (Array.isArray(reps) && reps.length > 0) {
             reps.forEach((rep) => {
-              const repEmail = rep.work_email || rep.user?.email || "member@afrivate.com";
+              const repEmail = rep.work_email || rep.user?.email || "";
               const repName =
                 rep.name ||
                 (rep.user ? `${rep.user.first_name || ""} ${rep.user.last_name || ""}`.trim() : "") ||
@@ -322,6 +322,7 @@ export default function TeamMembers() {
                   </p>
 
                   {/* Email */}
+                  {member.email ? (
                   <a
                     href={`mailto:${member.email}`}
                     className="text-xs text-gray-400 hover:text-[#843A7F] transition-colors truncate block sm:inline-flex items-center gap-1 mt-0.5 sm:mt-1.5 group/email"
@@ -332,6 +333,9 @@ export default function TeamMembers() {
                     />
                     <span className="truncate">{member.email}</span>
                   </a>
+                  ) : (
+                    <p className="text-xs text-gray-400 mt-0.5 sm:mt-1.5">Email not added</p>
+                  )}
                 </div>
               </div>
             ))}

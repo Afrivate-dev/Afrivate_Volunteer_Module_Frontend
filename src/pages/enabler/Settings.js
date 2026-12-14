@@ -65,7 +65,7 @@ const Settings = () => {
       if (picData?.profile_pic) setProfilePhotoUrl(picData.profile_pic);
     } catch {}
     try {
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
     } catch {}
     setLoading(false);
@@ -163,7 +163,7 @@ const Settings = () => {
       fd.append("document_name", name);
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
       setDocumentFile(null);
       setDocumentName("");

@@ -300,8 +300,9 @@ export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth }) {
 // --- Bookmarks ---
 
 export const bookmark = {
-  opportunitiesSavedList() {
-    return request("GET", "/bookmark/opportunities/saved/");
+  opportunitiesSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/opportunities/saved/${query ? `?${query}` : ""}`);
   },
 
   opportunitiesSavedCreate(body) {
@@ -320,8 +321,9 @@ export const bookmark = {
   },
 
   /** Enabler: list saved pathfinder bookmarks. GET /api/bookmark/applicants/saved/ */
-  applicantsSavedList() {
-    return request("GET", "/bookmark/applicants/saved/");
+  applicantsSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/applicants/saved/${query ? `?${query}` : ""}`);
   },
 
   /** Enabler: bookmark a pathfinder (e.g. applicant). POST /api/bookmark/applicants/saved/ */
@@ -348,8 +350,9 @@ export const bookmark = {
   },
 
   /** Pathfinder: list bookmarked enablers. GET /api/bookmark/enablers/saved/ */
-  enablersSavedList() {
-    return request("GET", "/bookmark/enablers/saved/");
+  enablersSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/enablers/saved/${query ? `?${query}` : ""}`);
   },
 
   /** Pathfinder: remove an enabler bookmark. DELETE /api/bookmark/enablers/saved/{enabler_id}/ */
@@ -363,9 +366,21 @@ export const bookmarks = bookmark;
 
 // --- Notifications ---
 
+export async function collectPaged(fetchPage, maxPages = 10) {
+  const rows = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const data = await fetchPage(page);
+    const batch = Array.isArray(data) ? data : (data?.results || []);
+    rows.push(...batch);
+    if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+  }
+  return rows;
+}
+
 export const notifications = {
-  list() {
-    return request("GET", "/notify/notifications/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/notify/notifications/${query ? `?${query}` : ""}`);
   },
 
   unreadCount() {
@@ -425,6 +440,15 @@ export const profile = {
     return request("GET", `/profile/pathfinderprofile/user/${userId}/`);
   },
 
+  /**
+   * Volunteer list for a verified enabler. Contact details are not included.
+   * GET /profile/pathfinderprofile/directory/
+   */
+  pathfinderDirectory(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/profile/pathfinderprofile/directory/${query ? `?${query}` : ""}`);
+  },
+
   pathfinderCreate(body) {
     return request("PATCH", "/profile/pathfinderprofile/", { data: body });
   },
@@ -449,8 +473,15 @@ export const profile = {
   },
 
   /** Government Credentials / Documents: GET list, POST upload (multipart: document_name, document). */
-  credentialsList() {
-    return request("GET", "/profile/credentials/");
+  credentialsList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/profile/credentials/${query ? `?${query}` : ""}`);
+  },
+
+  credentialsListAll() {
+    return collectPaged((page) =>
+      request("GET", `/profile/credentials/?page=${page}&page_size=50`)
+    );
   },
 
   credentialsCreate(formData) {
@@ -527,8 +558,9 @@ export const applications = {
    * Pathfinder: returns all applications they submitted
    * Enabler: returns all applications received for their opportunities
    */
-  list() {
-    return request("GET", "/applications/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/applications/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -639,8 +671,9 @@ export const opportunities = {
    * Get my posted opportunities (Enabler only).
    * GET /api/opportunities/mine/
    */
-  mine() {
-    return request("GET", "/opportunities/mine/");
+  mine(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/opportunities/mine/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -679,8 +712,9 @@ export const opportunities = {
    * GET /api/opportunities/<id>/applicants/
    * Returns array of applicant objects with status, cover_letter, applied_at, resume
    */
-  applicantsList(opportunityId) {
-    return request("GET", `/opportunities/${opportunityId}/applicants/`);
+  applicantsList(opportunityId, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/opportunities/${opportunityId}/applicants/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -697,8 +731,9 @@ export const opportunities = {
 
 export const engagements = {
   // Common
-  list() {
-    return request("GET", "/engagements/engagements/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/engagements/engagements/${query ? `?${query}` : ""}`);
   },
   get(id) {
     return request("GET", `/engagements/engagements/${id}/`);

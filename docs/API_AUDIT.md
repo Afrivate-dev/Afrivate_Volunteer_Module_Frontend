@@ -1,7 +1,6 @@
 # API Audit – Call Sites & Correct Usage
 
-**Reference:** `DOCUMENTATION.md` §5, `WEBSITE_INDEX_AND_API_DOCS.md`, `src/services/api.js`  
-**Note:** The API PDFs in `src/Assets/api/` (Afrivate API.pdf, Afrivate Profile API Documentation.pdf) are binary; this audit uses the markdown docs above as the source of truth. Verify against the PDFs manually if needed.
+**Reference:** [INDEX.md](INDEX.md), [DOCUMENTATION.md](DOCUMENTATION.md), and `src/services/api.js`. The older website indexes were merged into INDEX.md.
 
 ---
 

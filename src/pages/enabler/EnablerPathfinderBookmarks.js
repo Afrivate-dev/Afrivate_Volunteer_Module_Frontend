@@ -18,8 +18,13 @@ const EnablerPathfinderBookmarks = () => {
     const loadBookmarks = async () => {
       setLoading(true);
       try {
-        const data = await bookmarks.applicantsSavedList();
-        const raw = Array.isArray(data) ? data : data?.results || [];
+        const raw = [];
+        for (let page = 1; page <= 10; page += 1) {
+          const data = await bookmarks.applicantsSavedList({ page, page_size: 50 });
+          const batch = Array.isArray(data) ? data : data?.results || [];
+          raw.push(...batch);
+          if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+        }
         const list = raw.map((row) => {
           const details = row.pathfinder_details || {};
           const baseDetails = details.base_details || {};

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { profile, getRole, notifications } from '../../services/api';
+import { profile, getRole, notifications, collectPaged } from '../../services/api';
 import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 
 const NavBar = () => {
@@ -25,9 +25,14 @@ const NavBar = () => {
   useEffect(() => {
     const loadUnreadCount = async () => {
       try {
-        const response = await notifications.list();
-        const raw = Array.isArray(response) ? response : response?.results || [];
-        const count = raw.filter(item => item.current_user_read === false).length;
+        let count = 0;
+        try {
+          const unread = await notifications.unreadCount();
+          count = Number(unread?.count) || 0;
+        } catch {
+          const raw = await collectPaged((page) => notifications.list({ page, page_size: 50 }));
+          count = raw.filter(item => item.current_user_read === false).length;
+        }
         setUnreadCount(count);
       } catch (err) {
         console.error('Error loading unread notifications:', err);

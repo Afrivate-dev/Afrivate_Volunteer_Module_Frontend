@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 
 export default function AboutUs() {
+  useEffect(() => {
+    document.title = 'About Us - AfriVate';
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
       {/* Header */}

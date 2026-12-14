@@ -368,7 +368,7 @@ The frontend should handle this automatically and invisibly:
 
 ## 6. Complete API Reference
 
-> **Base URL:** `https://afrivate-backend-production.up.railway.app`
+> **Base URL:** `https://afrivate-backend-0z4m.onrender.com`
 > **Format:** All requests and responses use **JSON** unless uploading files (multipart/form-data).
 > **Authentication:** Add header `Authorization: Bearer <access_token>` to all protected requests.
 
@@ -1498,8 +1498,8 @@ Map field-level errors to the correct input fields. Show `non_field_errors` as a
 ### API Documentation
 
 Live, interactive API documentation is available at:
-- **Swagger UI:** `https://afrivate-backend-production.up.railway.app/api/v1/docs/`
-- **ReDoc:** `https://afrivate-backend-production.up.railway.app/docs/`
+- **Swagger UI:** `https://afrivate-backend-0z4m.onrender.com/api/v1/docs/`
+- **ReDoc:** `https://afrivate-backend-0z4m.onrender.com/docs/`
 
 These tools let you test every endpoint directly in the browser.
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ExternalLink, Award, ShieldCheck, X } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { engagements, profile } from "../../services/api";
+import { collectPaged, engagements, profile } from "../../services/api";
 
 export default function Credentials() {
   const navigate = useNavigate();
@@ -19,8 +19,8 @@ export default function Credentials() {
     try {
       setLoading(true);
       const [engRes, profCredsRes] = await Promise.allSettled([
-        engagements.list(),
-        profile.credentialsList(),
+        collectPaged((page) => engagements.list({ page, page_size: 50 })),
+        profile.credentialsListAll(),
       ]);
 
       const engList = engRes.status === "fulfilled" && Array.isArray(engRes.value) ? engRes.value : [];
@@ -46,7 +46,7 @@ export default function Credentials() {
           .toUpperCase()
           .slice(0, 2);
 
-        const certCode = item.certificate_id || `AFR-2025-${item.id}-V`;
+        const certCode = item.certificate_id || "";
         const issuedDateStr = item.updated_at || item.created_at
           ? new Date(item.updated_at || item.created_at).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -68,9 +68,9 @@ export default function Credentials() {
           role: item.role || "Volunteer",
           organization: item.organization_name || "AfriVate Organization",
           issuedDate: issuedDateStr,
-          hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "48 hours verified",
+          hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Hours not recorded",
           verificationCode: certCode,
-          skills: Array.isArray(item.skills) && item.skills.length > 0 ? item.skills : ["Community outreach", "Facilitation", "Teamwork"],
+          skills: Array.isArray(item.skills) ? item.skills.filter(Boolean) : [],
         });
       });
 
@@ -92,14 +92,14 @@ export default function Credentials() {
             statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
             dotCls: "bg-emerald-500",
             type: "GOVERNMENT & ACADEMIC CREDENTIAL",
-            title: cred.document_name || "Verified Document",
+            title: cred.document_name || "Document",
             recipient: "Organization Representative",
-            role: "Verified Entity",
-            organization: "AfriVate Verified",
+            role: cred.is_verified ? "Verified" : "Uploaded",
+            organization: cred.is_verified ? "AfriVate" : "Not verified yet",
             issuedDate: issuedDateStr,
-            hours: "Verified Credential",
-            verificationCode: `AFR-DOC-${cred.id}`,
-            skills: ["Verified Entity", "Trust Signal"],
+            hours: cred.is_verified ? "Verified document" : "Uploaded, not verified",
+            verificationCode: "",
+            skills: [],
           });
         }
       });
@@ -223,6 +223,7 @@ export default function Credentials() {
                   />
                 </button>
 
+                {item.verificationCode && (
                 <button
                   onClick={() => navigate(`/verify/${item.verificationCode}`)}
                   className="text-gray-500 hover:text-gray-900 flex items-center gap-1.5 transition-colors"
@@ -230,6 +231,7 @@ export default function Credentials() {
                   <span>Public view</span>
                   <ExternalLink size={14} />
                 </button>
+                )}
               </div>
             </div>
           ))}
@@ -306,6 +308,7 @@ export default function Credentials() {
               </div>
             </div>
 
+            {selectedCredential.verificationCode && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">
                 <ShieldCheck size={16} />
@@ -320,6 +323,7 @@ export default function Credentials() {
                 <ExternalLink size={14} />
               </button>
             </div>
+            )}
           </div>
         </div>
       )}

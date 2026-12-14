@@ -3,21 +3,51 @@ import { useNavigate } from "react-router-dom";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Pagination from "../../components/common/Pagination";
 import { applications, profile, opportunities, bookmarks } from "../../services/api";
+import { opportunityMatchText, skillMatchesText } from "../../utils/skillMatch";
 
 const PAGE_SIZE = 6;
 
+function textList(items, pick) {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => (typeof item === "string" ? item : pick(item))).map((value) => (value || "").trim()).filter((value) => value.length >= 3);
+}
+
 function calculateMatchScore(pathfinder, opportunity) {
   let score = 0;
-  const pathfinderSkills = (Array.isArray(pathfinder.skills) ? pathfinder.skills.map(s => typeof s === "string" ? s.toLowerCase() : (s?.name || s?.skill || "").toLowerCase()).filter(Boolean) : []);
-  const pathfinderEducations = (Array.isArray(pathfinder.educations) ? pathfinder.educations.map(e => typeof e === "string" ? e.toLowerCase() : (e?.institution || e?.degree || "").toLowerCase()).filter(Boolean) : []);
-  const opportunityText = `${opportunity.title || ""} ${opportunity.description || ""}`.toLowerCase();
-  pathfinderSkills.forEach(skill => { if (opportunityText.includes(skill)) score += 5; });
+  const opportunityText = opportunityMatchText(opportunity);
+  textList(pathfinder.skills, (skill) => skill?.name || skill?.skill || "").forEach((skill) => {
+    if (skillMatchesText(skill, opportunityText)) score += 5;
+  });
   const pathfinderExperience = (pathfinder.work_experience || "").toLowerCase();
-  const experienceKeywords = ["volunteer", "experience", "project", "work", "lead", "develop", "manage"];
-  experienceKeywords.forEach(keyword => { if (pathfinderExperience.includes(keyword) && opportunityText.includes(keyword)) score += 2; });
-  pathfinderEducations.forEach(education => { if (opportunityText.includes(education)) score += 3; });
-  score += 1;
-  return Math.max(score, 1);
+  ["volunteer", "experience", "project", "work", "lead", "develop", "manage"].forEach((keyword) => {
+    if (pathfinderExperience.includes(keyword) && opportunityText.toLowerCase().includes(keyword)) score += 2;
+  });
+  textList(pathfinder.educations, (education) => education?.name || education?.institution || education?.degree || "").forEach((education) => {
+    if (skillMatchesText(education, opportunityText)) score += 3;
+  });
+  return score;
+}
+
+async function collectPages(fetchPage) {
+  const rows = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const data = await fetchPage(page);
+    const batch = Array.isArray(data) ? data : (data?.results || []);
+    rows.push(...batch);
+    if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+  }
+  return rows;
+}
+
+async function loadVolunteerDirectory() {
+  const people = [];
+  for (let page = 1; page <= 5; page += 1) {
+    const data = await profile.pathfinderDirectory({ page, page_size: 50 });
+    const batch = Array.isArray(data) ? data : (data?.results || []);
+    people.push(...batch);
+    if (!data?.next || batch.length === 0) break;
+  }
+  return people;
 }
 
 const avatarBg = (name = "") => {
@@ -29,6 +59,7 @@ const Recommendations = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [allMatches, setAllMatches] = useState([]);
+  const [hasOpenOpportunity, setHasOpenOpportunity] = useState(false);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
@@ -38,33 +69,51 @@ const Recommendations = () => {
     const loadRecommendations = async () => {
       setLoading(true);
       try {
-        const opportunitiesData = await opportunities.mine();
-        const enablerOpportunities = Array.isArray(opportunitiesData) ? opportunitiesData : (opportunitiesData?.results || []);
-        const appsData = await applications.list();
-        const applicationsArray = Array.isArray(appsData) ? appsData : (appsData?.results || []);
+        const enablerOpportunities = await collectPages((page) => opportunities.mine(page === 1 ? {} : { page }));
+        const openOpportunities = enablerOpportunities.filter((opp) => opp.is_open);
+        setHasOpenOpportunity(openOpportunities.length > 0);
+        const applicationsArray = await collectPages((page) => applications.list({ page, page_size: 50 }));
         let bookmarkedPathfinders = [];
         try {
-          const bookmarked = await bookmarks.applicantsSavedList();
-          bookmarkedPathfinders = Array.isArray(bookmarked) ? bookmarked : (bookmarked?.results || []);
+          bookmarkedPathfinders = await collectPages((page) => bookmarks.applicantsSavedList({ page, page_size: 50 }));
         } catch (e) { console.error("Error loading bookmarks:", e); }
 
-        const seenIds = new Set();
-        const userIds = [];
-        applicationsArray.forEach((a) => { const uid = a.applicant_id; if (uid != null && !seenIds.has(uid)) { seenIds.add(uid); userIds.push(uid); } });
-        bookmarkedPathfinders.forEach((b) => { const uid = b.pathfinder || b.pathfinder_id || b.pathfinder_user_id; if (uid != null && !seenIds.has(uid)) { seenIds.add(uid); userIds.push(uid); } });
+        const pinnedIds = new Set();
+        applicationsArray.forEach((application) => {
+          const uid = application.applicant_id ?? (typeof application.user === "object" ? application.user?.id : application.user);
+          if (uid != null) pinnedIds.add(uid);
+        });
+        bookmarkedPathfinders.forEach((bookmark) => {
+          const uid = bookmark.pathfinder_user_id;
+          if (uid != null) pinnedIds.add(uid);
+        });
 
-        const results = await Promise.allSettled(userIds.map((uid) => profile.pathfinderGetById(uid)));
-        const listWithScores = results.map((r, i) => {
-          if (r.status !== "fulfilled" || !r.value) return null;
-          const data = r.value;
+        const byId = new Map();
+        if (openOpportunities.length > 0) {
+          try {
+            const directory = await loadVolunteerDirectory();
+            directory.forEach((person) => { if (person?.user_id != null) byId.set(person.user_id, person); });
+          } catch (e) { console.error("Error loading volunteer directory:", e); }
+        }
+        const missingIds = [...pinnedIds].filter((uid) => !byId.has(uid));
+        if (missingIds.length > 0) {
+          const profiles = await Promise.allSettled(missingIds.map((uid) => profile.pathfinderGetById(uid)));
+          profiles.forEach((result, index) => {
+            if (result.status === "fulfilled" && result.value) byId.set(missingIds[index], { ...result.value, user_id: missingIds[index] });
+          });
+        }
+
+        const listWithScores = [...byId.entries()].map(([uid, data]) => {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
-          const skillsArr = Array.isArray(data.skills) ? data.skills.map((s) => (typeof s === "string" ? s : s?.name || s?.skill || "")).filter(Boolean) : [];
-          const educationsArr = Array.isArray(data.educations) ? data.educations.map((e) => (typeof e === "string" ? e : e?.institution || e?.degree || "")).filter(Boolean) : [];
-          const locationParts = [base.address, base.state, base.country].filter(Boolean);
-          let totalScore = 0;
-          enablerOpportunities.forEach(opp => { totalScore += calculateMatchScore({ ...data, skills: skillsArr, educations: educationsArr, work_experience: data.work_experience || data.about || "" }, opp); });
-          return { id: userIds[i], name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "Volunteering experience", skills: skillsArr.length ? skillsArr : [], educations: educationsArr.length ? educationsArr : [], location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: totalScore };
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || "Volunteer";
+          const skillsArr = Array.isArray(data.skills) ? data.skills.map((skill) => (typeof skill === "string" ? skill : skill?.name || skill?.skill || "")).filter(Boolean) : [];
+          const educationsArr = Array.isArray(data.educations) ? data.educations.map((education) => (typeof education === "string" ? education : education?.name || education?.institution || education?.degree || "")).filter(Boolean) : [];
+          const locationParts = [base.state, base.country].filter(Boolean);
+          const profileForScore = { ...data, skills: skillsArr, educations: educationsArr, work_experience: data.work_experience || data.about || "" };
+          const totalScore = openOpportunities.reduce((sum, opp) => sum + calculateMatchScore(profileForScore, opp), 0);
+          const pinned = pinnedIds.has(uid);
+          if (!pinned && totalScore < 1) return null;
+          return { id: uid, name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "Volunteering experience", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
         }).filter(Boolean);
         listWithScores.sort((a, b) => b.matchScore - a.matchScore);
         setAllMatches(listWithScores);
@@ -114,7 +163,11 @@ const Recommendations = () => {
               </div>
               <p className="font-bold text-gray-800 mb-1">No volunteers found</p>
               <p className="text-sm text-gray-400">
-                {search.trim() ? "Try a different search term." : "Publish an opportunity to see volunteer recommendations."}
+                {search.trim()
+                  ? "Try a different search term."
+                  : hasOpenOpportunity
+                    ? "No volunteers match your open opportunities yet. Applications and saved volunteers will appear here."
+                    : "Publish an opportunity to see volunteer recommendations."}
               </p>
             </div>
           ) : (

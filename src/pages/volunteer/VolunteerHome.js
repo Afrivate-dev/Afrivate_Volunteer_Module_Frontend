@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Heart,
@@ -8,15 +8,25 @@ import {
   X,
   ArrowRight,
   Menu,
-  CheckCircle2,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { opportunities as opportunitiesApi, applications as applicationsApi } from "../../services/api";
+import { opportunities as opportunitiesApi, bookmarks } from "../../services/api";
+import { parseDescription } from "../../utils/descriptionUtils";
+import { getOrgName } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 
 const BRAND_PURPLE = "#843A7F";
 
+function workModeLabel(value, description) {
+  const text = `${value || ""} ${description || ""}`.toLowerCase();
+  if (text.includes("hybrid")) return "Hybrid";
+  if (text.includes("remote")) return "Remote";
+  if (text.includes("on-site") || text.includes("onsite") || text.includes("in person") || text.includes("on site")) return "In person";
+  return "";
+}
+
 export default function VolunteerHome() {
+  const navigate = useNavigate();
   const [opportunitiesList, setOpportunitiesList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -29,8 +39,6 @@ export default function VolunteerHome() {
   const [sortOption, setSortOption] = useState("Default, relevant");
   const [bookmarkedIds, setBookmarkedIds] = useState(new Set());
   const [selectedOpp, setSelectedOpp] = useState(null);
-  const [isApplying, setIsApplying] = useState(false);
-  const [appliedSuccess, setAppliedSuccess] = useState(false);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -39,30 +47,38 @@ export default function VolunteerHome() {
     const fetchLiveOpps = async () => {
       setLoading(true);
       try {
-        const res = await opportunitiesApi.list({ is_open: true, page_size: 100 });
-        const liveResults = Array.isArray(res) ? res : res?.results || [];
-        const mapped = liveResults.map((item, idx) => ({
-          id: String(item.id || idx),
-          category: item.opportunity_type || "VOLUNTEERING",
-          featured: idx === 0,
+        const liveResults = [];
+        for (let page = 1; page <= 5; page += 1) {
+          const res = await opportunitiesApi.list({ is_open: true, page_size: 100, page });
+          const batch = Array.isArray(res) ? res : res?.results || [];
+          liveResults.push(...batch);
+          if (Array.isArray(res) || !res?.next || batch.length === 0) break;
+        }
+        const mapped = liveResults.map((item) => {
+          const parsed = parseDescription(item.description || "");
+          const org = getOrgName(item);
+          return {
+          id: String(item.id),
+          category: item.opportunity_type || "Volunteering",
+          featured: false,
           title: item.title || "Volunteer Opportunity",
-          description:
-            item.description?.slice(0, 160) ||
-            "Support community programs and verified social impact initiatives.",
-          org: item.organization_name || item.organization || "AfriVate Partner",
-          orgBadge: (item.organization_name || "AF")
+          description: (parsed.description || item.description || "").slice(0, 160),
+          org,
+          orgBadge: org
             .split(" ")
             .map((w) => w[0])
             .join("")
             .toUpperCase()
-            .slice(0, 2),
+            .slice(0, 2) || "AF",
           orgBg: "bg-teal-50 text-teal-800",
-          tier: item.tier || "Tier 2",
-          tierLabel: `${item.tier || "Tier 2"} - Verified`,
-          location: item.location || "Lagos, Nigeria",
-          commitment: item.time_commitment || "Flexible",
-          mode: item.work_mode || "In person",
-        }));
+          tier: item.organization_tier || "",
+          tierLabel: item.organization_tier || "",
+          location: parsed.location || "—",
+          commitment: parsed.timeCommitment || "—",
+          mode: workModeLabel(parsed.workModel, parsed.description || item.description),
+          postedAt: item.posted_at || "",
+          };
+        });
         setOpportunitiesList(mapped);
       } catch (err) {
         console.warn("Could not load backend opportunities", err);
@@ -75,14 +91,44 @@ export default function VolunteerHome() {
     fetchLiveOpps();
   }, []);
 
-  const toggleBookmark = (id, e) => {
+  useEffect(() => {
+    (async () => {
+      try {
+        const rows = [];
+        for (let page = 1; page <= 10; page += 1) {
+          const data = await bookmarks.opportunitiesSavedList({ page, page_size: 50 });
+          const batch = Array.isArray(data) ? data : (data?.results || []);
+          rows.push(...batch);
+          if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+        }
+        setBookmarkedIds(new Set(rows.map((row) => String(row.opportunity?.id || row.opportunity_id)).filter(Boolean)));
+      } catch (err) {
+        console.warn("Could not load saved opportunities", err);
+      }
+    })();
+  }, []);
+
+  const toggleBookmark = async (id, e) => {
     if (e) e.stopPropagation();
+    const alreadySaved = bookmarkedIds.has(String(id));
     setBookmarkedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (alreadySaved) next.delete(String(id));
+      else next.add(String(id));
       return next;
     });
+    try {
+      if (alreadySaved) await bookmarks.opportunitiesSavedDelete(id);
+      else await bookmarks.opportunitiesSavedCreate({ opportunity_id: id });
+    } catch (err) {
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (alreadySaved) next.add(String(id));
+        else next.delete(String(id));
+        return next;
+      });
+      console.warn("Could not update bookmark", err);
+    }
   };
 
   const toggleTier = (tierKey) => {
@@ -92,18 +138,22 @@ export default function VolunteerHome() {
     }));
   };
 
+  const hasTiers = opportunitiesList.some((item) => item.tier);
+  const narrowingTiers = Object.values(selectedTiers).some((checked) => !checked);
+
   // Filter logic
   const filteredOpps = opportunitiesList.filter((item) => {
     // Work mode filter
-    if (workModeFilter !== "All" && item.mode.toLowerCase() !== workModeFilter.toLowerCase()) {
+    if (workModeFilter === "Not specified") {
+      if (item.mode) return false;
+    } else if (workModeFilter !== "All" && item.mode.toLowerCase() !== workModeFilter.toLowerCase()) {
       return false;
     }
 
-    // Tier filter
-    const matchesTier = Object.entries(selectedTiers).some(
-      ([tier, isChecked]) => isChecked && item.tier.includes(tier)
-    );
-    if (!matchesTier) return false;
+    if (hasTiers) {
+      if (!item.tier && narrowingTiers) return false;
+      if (item.tier && !selectedTiers[item.tier]) return false;
+    }
 
     // Search query
     if (searchQuery.trim()) {
@@ -120,6 +170,12 @@ export default function VolunteerHome() {
     return true;
   });
 
+  const visibleOpps = [...filteredOpps].sort((a, b) => {
+    if (sortOption === "Organization A-Z") return a.org.localeCompare(b.org);
+    if (sortOption === "Latest") return String(b.postedAt).localeCompare(String(a.postedAt));
+    return 0;
+  });
+
   // Count breakdowns
   const inPersonCount = opportunitiesList.filter(
     (o) => o.mode.toLowerCase() === "in person"
@@ -130,34 +186,20 @@ export default function VolunteerHome() {
   const hybridCount = opportunitiesList.filter(
     (o) => o.mode.toLowerCase() === "hybrid"
   ).length;
+  const unspecifiedCount = opportunitiesList.filter((o) => !o.mode).length;
+  const workModes = [
+    { label: "All", count: opportunitiesList.length },
+    { label: "In person", count: inPersonCount },
+    { label: "Remote", count: remoteCount },
+    { label: "Hybrid", count: hybridCount },
+  ];
+  if (unspecifiedCount > 0) workModes.push({ label: "Not specified", count: unspecifiedCount });
 
-  const handleApply = async () => {
+  const handleApply = () => {
     if (!selectedOpp) return;
-    setIsApplying(true);
-    try {
-      const oppId = Number(selectedOpp.id);
-      if (!isNaN(oppId)) {
-        await applicationsApi.create({
-          opportunity: oppId,
-          cover_letter: "I am interested in this volunteer opportunity and would like to contribute.",
-        });
-      }
-      setAppliedSuccess(true);
-      setTimeout(() => {
-        setAppliedSuccess(false);
-        setSelectedOpp(null);
-      }, 2500);
-    } catch (err) {
-      console.warn("Application creation info:", err);
-      // If already applied or returned message
-      setAppliedSuccess(true);
-      setTimeout(() => {
-        setAppliedSuccess(false);
-        setSelectedOpp(null);
-      }, 2500);
-    } finally {
-      setIsApplying(false);
-    }
+    const opportunityId = selectedOpp.id;
+    setSelectedOpp(null);
+    navigate(`/apply/${opportunityId}`);
   };
 
   return (
@@ -261,7 +303,7 @@ export default function VolunteerHome() {
               Find a place to make a difference
             </h1>
             <p className="text-xs sm:text-sm text-purple-100/90 max-w-xl mx-auto leading-relaxed mb-6 sm:mb-8">
-              Explore real, verified opportunities with transparent trust profiles and clear contribution expectations.
+              Browse open roles and the details each organization has shared.
             </p>
           </div>
         </div>
@@ -308,12 +350,7 @@ export default function VolunteerHome() {
                   Work mode
                 </h3>
                 <div className="space-y-1 text-xs">
-                  {[
-                    { label: "All", count: opportunitiesList.length },
-                    { label: "In person", count: inPersonCount },
-                    { label: "Remote", count: remoteCount },
-                    { label: "Hybrid", count: hybridCount },
-                  ].map((mode) => {
+                  {workModes.map((mode) => {
                     const isActive = workModeFilter === mode.label;
                     return (
                       <button
@@ -342,7 +379,7 @@ export default function VolunteerHome() {
                 </div>
               </div>
 
-              {/* Filter 2: Organization Trust Checkboxes */}
+              {hasTiers && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <h3 className="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider">
                   Organization trust
@@ -370,8 +407,9 @@ export default function VolunteerHome() {
                   ))}
                 </div>
               </div>
+              )}
 
-              {/* Card 3: Transparent Trust Notice Box */}
+              {hasTiers && (
               <div className="bg-[#EFF6FF] border border-blue-100 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
                 <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#2563EB] flex items-center justify-center shrink-0 mt-0.5">
                   <Shield size={16} />
@@ -385,6 +423,7 @@ export default function VolunteerHome() {
                   </p>
                 </div>
               </div>
+              )}
             </div>
 
             {/* ──────────────────────────────────────────────────
@@ -398,7 +437,7 @@ export default function VolunteerHome() {
                     {filteredOpps.length} opportunities
                   </h2>
                   <p className="text-[11px] text-gray-400 mt-0.5">
-                    Across Nigeria • Updated today
+                    Open roles volunteers can apply for
                   </p>
                 </div>
 
@@ -434,7 +473,7 @@ export default function VolunteerHome() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                  {filteredOpps.map((opp) => {
+                  {visibleOpps.map((opp) => {
                     const isBookmarked = bookmarkedIds.has(opp.id);
                     return (
                       <div
@@ -557,10 +596,12 @@ export default function VolunteerHome() {
                 <p className="text-xs font-bold text-gray-800">
                   {selectedOpp.org}
                 </p>
+                {selectedOpp.tierLabel && (
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                   <ShieldCheck size={14} className="text-emerald-600" />
                   <span>{selectedOpp.tierLabel}</span>
                 </div>
+                )}
               </div>
 
               {/* Description */}
@@ -612,18 +653,6 @@ export default function VolunteerHome() {
               </div>
 
               {/* Application Confirmation State */}
-              {appliedSuccess ? (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-1.5" />
-                  <h4 className="text-xs font-bold text-emerald-900">
-                    Application submitted successfully!
-                  </h4>
-                  <p className="text-[11px] text-emerald-700 mt-0.5">
-                    The organization has received your profile and will review your verified volunteer credentials.
-                  </p>
-                </div>
-              ) : (
-                /* Modal Footer Buttons */
                 <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
                   <button
                     type="button"
@@ -634,14 +663,12 @@ export default function VolunteerHome() {
                   </button>
                   <button
                     type="button"
-                    disabled={isApplying}
                     onClick={handleApply}
                     className="bg-[#843A7F] hover:bg-[#70236A] active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer disabled:opacity-50"
                   >
-                    {isApplying ? "Submitting..." : "Apply for this opportunity"}
+                    Continue application
                   </button>
                 </div>
-              )}
             </div>
           </div>
         )}

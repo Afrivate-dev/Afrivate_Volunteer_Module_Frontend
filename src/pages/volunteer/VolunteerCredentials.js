@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Award } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements, profile } from "../../services/api";
+import { collectPaged, engagements, profile } from "../../services/api";
 
 export default function VolunteerCredentials() {
   const navigate = useNavigate();
@@ -25,8 +25,8 @@ export default function VolunteerCredentials() {
       setLoading(true);
       try {
         const [engRes, credRes] = await Promise.allSettled([
-          engagements.list(),
-          profile.credentialsList(),
+          collectPaged((page) => engagements.list({ page, page_size: 50 })),
+          profile.credentialsListAll(),
         ]);
 
         const engList =
@@ -75,9 +75,9 @@ export default function VolunteerCredentials() {
             title: item.title || item.role || item.opportunity_title || "Verified Engagement",
             issuer: orgName,
             issuedDate,
-            verificationCode: item.certificate_id || `AFR-2025-${item.id || "001"}-V`,
-            hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Verified hours",
-            skills: Array.isArray(item.skills) && item.skills.length > 0 ? item.skills : ["Community outreach", "Volunteer service"],
+            verificationCode: item.certificate_id || "",
+            hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Hours not recorded",
+            skills: Array.isArray(item.skills) ? item.skills.filter(Boolean) : [],
           };
         });
 
@@ -99,13 +99,13 @@ export default function VolunteerCredentials() {
             statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
             dotCls: "bg-emerald-500",
             isRevoked: false,
-            type: "VERIFIED DOCUMENT CREDENTIAL",
-            title: doc.document_name || "Verified Credential",
-            issuer: "Verified Credential Issuer",
+            type: doc.is_verified ? "VERIFIED DOCUMENT" : "UPLOADED DOCUMENT",
+            title: doc.document_name || "Document",
+            issuer: doc.is_verified ? "AfriVate" : "Not verified yet",
             issuedDate,
-            verificationCode: `AFR-DOC-${doc.id || idx}`,
-            hours: "Verified Credential",
-            skills: ["Verified Entity", "Trust Signal"],
+            verificationCode: "",
+            hours: doc.is_verified ? "Verified document" : "Uploaded, not verified",
+            skills: [],
           };
         });
 
@@ -256,6 +256,7 @@ export default function VolunteerCredentials() {
                     />
                   </button>
 
+                  {item.verificationCode && (
                   <button
                     onClick={() => navigate(`/verify/${item.verificationCode}`)}
                     className="text-gray-500 hover:text-gray-900 flex items-center gap-1.5 transition-colors"
@@ -263,6 +264,7 @@ export default function VolunteerCredentials() {
                     <span>Public view</span>
                     <ExternalLink size={14} />
                   </button>
+                  )}
                 </div>
               )}
             </div>
@@ -341,6 +343,7 @@ export default function VolunteerCredentials() {
               </div>
             </div>
 
+            {selectedCredential.verificationCode && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">
                 <ShieldCheck size={16} />
@@ -357,6 +360,7 @@ export default function VolunteerCredentials() {
                 <ExternalLink size={14} />
               </button>
             </div>
+            )}
           </div>
         </div>
       )}

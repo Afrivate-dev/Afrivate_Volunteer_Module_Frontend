@@ -35,8 +35,13 @@ const MyApplications = () => {
   const loadApplications = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await applications.list();
-      const raw = Array.isArray(data) ? data : data?.results || [];
+      const raw = [];
+      for (let page = 1; page <= 10; page += 1) {
+        const data = await applications.list({ page, page_size: 50 });
+        const batch = Array.isArray(data) ? data : data?.results || [];
+        raw.push(...batch);
+        if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+      }
       setApplicationsList(raw);
     } catch (err) {
       console.error("Error loading applications:", err);

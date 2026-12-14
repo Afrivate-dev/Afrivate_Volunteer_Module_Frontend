@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Menu } from "lucide-react";
 import { useUser } from "../context/UserContext";
-import { notifications } from "../services/api";
+import { collectPaged, notifications } from "../services/api";
+import { getSafeExternalUrl } from "../utils/opportunityUtils";
 import purpleLogo from "../Assets/newLogo.svg";
 
 const BRAND_PURPLE = "#843A7F";
@@ -25,8 +26,7 @@ export default function Notifications() {
     setLoading(true);
     setError(null);
     try {
-      const response = await notifications.list();
-      const raw = Array.isArray(response) ? response : response?.results || [];
+      const raw = await collectPaged((page) => notifications.list({ page, page_size: 50 }));
       setItems(raw);
     } catch (err) {
       console.error("Error loading notifications:", err);
@@ -230,7 +230,7 @@ export default function Notifications() {
 
                       {item.link && (
                         <div className="mt-2.5">
-                          {item.link.startsWith("/") ? (
+                          {item.link.startsWith("/") && !item.link.startsWith("//") ? (
                             <Link
                               to={item.link}
                               className="inline-flex items-center gap-1 text-[#0B7B69] text-xs font-semibold hover:underline"
@@ -238,9 +238,9 @@ export default function Notifications() {
                               <span>View details</span>
                               <span>→</span>
                             </Link>
-                          ) : (
+                          ) : getSafeExternalUrl(item.link) ? (
                             <a
-                              href={item.link}
+                              href={getSafeExternalUrl(item.link)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-[#0B7B69] text-xs font-semibold hover:underline"
@@ -248,7 +248,7 @@ export default function Notifications() {
                               <span>View details</span>
                               <span>→</span>
                             </a>
-                          )}
+                          ) : null}
                         </div>
                       )}
                     </div>

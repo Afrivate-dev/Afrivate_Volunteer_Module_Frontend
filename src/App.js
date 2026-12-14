@@ -294,7 +294,15 @@ function App() {
               path="/enabler/opportunity/:id"
               element={
                 <RequireAuth role="enabler">
-                  <OpportunityDetails />
+                  <OpportunityDetails mode="opportunity" />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/enabler/engagement/:id"
+              element={
+                <RequireAuth role="enabler">
+                  <OpportunityDetails mode="engagement" />
                 </RequireAuth>
               }
             />
