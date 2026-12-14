@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { engagements as apiEngagements } from '../services/api';
+import apiClient, { engagements as apiEngagements } from '../services/api';
 import { getSafeExternalUrl } from '../utils/opportunityUtils';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import { Download, FileText, Loader, ShieldCheck } from 'lucide-react';
@@ -10,6 +10,8 @@ export default function VerifyCertificate() {
   const [certificate, setCertificate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [pdfNote, setPdfNote] = useState("");
 
   useEffect(() => {
     const fetchCertificate = async () => {
@@ -162,27 +164,54 @@ export default function VerifyCertificate() {
 
       {/* Action Buttons Below Certificate */}
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-        {getSafeExternalUrl(typeof certificate.pdf_file === "string" ? certificate.pdf_file : certificate.pdf_file?.url) ? (
-        <a
-          href={getSafeExternalUrl(typeof certificate.pdf_file === "string" ? certificate.pdf_file : certificate.pdf_file?.url)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={async () => {
+            setPdfNote("");
+            const stored = getSafeExternalUrl(typeof certificate.pdf_file === "string" ? certificate.pdf_file : certificate.pdf_file?.url);
+            if (stored) {
+              window.open(stored, "_blank", "noopener,noreferrer");
+              return;
+            }
+            try {
+              const response = await fetch(`${apiClient.BASE_URL}/api/engagements/verify/${certificate.id}/pdf/`);
+              if (!response.ok) throw new Error("missing");
+              const type = response.headers.get("content-type") || "";
+              if (type.includes("application/json")) {
+                const data = await response.json();
+                const safe = getSafeExternalUrl(data.pdf_url);
+                if (!safe) throw new Error("missing");
+                window.open(safe, "_blank", "noopener,noreferrer");
+                return;
+              }
+              const blob = await response.blob();
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `afrivate-certificate-${certificate.id}.pdf`;
+              link.click();
+              URL.revokeObjectURL(url);
+            } catch {
+              setPdfNote("A PDF could not be created for this certificate.");
+            }
+          }}
           className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#8D4087] to-[#651F5F] hover:from-[#763371] hover:to-[#50174A] text-white rounded-xl font-bold transition shadow-lg shadow-[#8D4087]/20 flex items-center justify-center gap-2"
         >
           <Download className="w-5 h-5" /> Download PDF
-        </a>
-        ) : (
-          <p className="text-sm text-gray-500">A PDF has not been generated for this certificate yet.</p>
-        )}
+        </button>
         <button
           onClick={() => {
-            navigator.clipboard.writeText(window.location.href);
-            alert("Verification link copied!");
+            navigator.clipboard.writeText(window.location.href).then(() => {
+              setCopied(true);
+            }).catch(() => {
+              setCopied(false);
+            });
           }}
           className="w-full sm:w-auto px-8 py-3.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 rounded-xl font-bold transition shadow-md flex items-center justify-center gap-2"
         >
-          <FileText className="w-5 h-5" /> Copy Link
+          <FileText className="w-5 h-5" /> {copied ? "Link copied" : "Copy Link"}
         </button>
+        {pdfNote && <p className="w-full text-center text-sm text-red-600">{pdfNote}</p>}
       </div>
 
       <div className="mt-8 text-center">
