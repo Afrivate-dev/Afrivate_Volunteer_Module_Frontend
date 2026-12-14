@@ -10,7 +10,8 @@ import {
   Menu,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { opportunities as opportunitiesApi, bookmarks } from "../../services/api";
+import Toast from "../../components/common/Toast";
+import { opportunities as opportunitiesApi, bookmarks, collectPaged } from "../../services/api";
 import { parseDescription } from "../../utils/descriptionUtils";
 import { getOrgName } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
@@ -38,6 +39,9 @@ export default function VolunteerHome() {
   });
   const [sortOption, setSortOption] = useState("Default, relevant");
   const [bookmarkedIds, setBookmarkedIds] = useState(new Set());
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
+  const [loadError, setLoadError] = useState("");
+  const [listAttempt, setListAttempt] = useState(0);
   const [selectedOpp, setSelectedOpp] = useState(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
 
@@ -61,7 +65,7 @@ export default function VolunteerHome() {
           id: String(item.id),
           category: item.opportunity_type || "Volunteering",
           featured: false,
-          title: item.title || "Volunteer Opportunity",
+          title: (item.title || "").trim() || "Untitled role",
           description: (parsed.description || item.description || "").slice(0, 160),
           org,
           orgBadge: org
@@ -80,30 +84,27 @@ export default function VolunteerHome() {
           };
         });
         setOpportunitiesList(mapped);
+        setLoadError("");
       } catch (err) {
         console.warn("Could not load backend opportunities", err);
         setOpportunitiesList([]);
+        setLoadError("Opportunities could not be loaded.");
       } finally {
         setLoading(false);
       }
     };
 
     fetchLiveOpps();
-  }, []);
+  }, [listAttempt]);
 
   useEffect(() => {
     (async () => {
       try {
-        const rows = [];
-        for (let page = 1; page <= 10; page += 1) {
-          const data = await bookmarks.opportunitiesSavedList({ page, page_size: 50 });
-          const batch = Array.isArray(data) ? data : (data?.results || []);
-          rows.push(...batch);
-          if (Array.isArray(data) || !data?.next || batch.length === 0) break;
-        }
+        const rows = await collectPaged((page) => bookmarks.opportunitiesSavedList({ page, page_size: 50 }));
         setBookmarkedIds(new Set(rows.map((row) => String(row.opportunity?.id || row.opportunity_id)).filter(Boolean)));
       } catch (err) {
         console.warn("Could not load saved opportunities", err);
+        setToast({ isOpen: true, message: "Saved opportunities could not be loaded.", type: "error" });
       }
     })();
   }, []);
@@ -128,6 +129,7 @@ export default function VolunteerHome() {
         return next;
       });
       console.warn("Could not update bookmark", err);
+      setToast({ isOpen: true, message: "Could not update this bookmark.", type: "error" });
     }
   };
 
@@ -460,6 +462,17 @@ export default function VolunteerHome() {
                 <div className="py-20 flex justify-center items-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
                 </div>
+              ) : loadError ? (
+                <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center shadow-sm">
+                  <p className="text-sm font-bold text-gray-800">{loadError}</p>
+                  <button
+                    type="button"
+                    onClick={() => setListAttempt((attempt) => attempt + 1)}
+                    className="mt-4 bg-[#843A7F] text-white px-4 py-2 rounded-xl text-xs font-semibold"
+                  >
+                    Try again
+                  </button>
+                </div>
               ) : filteredOpps.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center shadow-sm">
                   <p className="text-sm font-bold text-gray-800">
@@ -672,6 +685,12 @@ export default function VolunteerHome() {
             </div>
           </div>
         )}
+        <Toast
+          isOpen={toast.isOpen}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast((current) => ({ ...current, isOpen: false }))}
+        />
       </div>
     </VolunteerLayout>
   );

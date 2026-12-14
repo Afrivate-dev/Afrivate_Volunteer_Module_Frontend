@@ -30,6 +30,7 @@ const MyApplications = () => {
   const navigate = useNavigate();
   const [applicationsList, setApplicationsList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [activeTab, setActiveTab] = useState("All");
 
   const loadApplications = useCallback(async () => {
@@ -43,9 +44,11 @@ const MyApplications = () => {
         if (Array.isArray(data) || !data?.next || batch.length === 0) break;
       }
       setApplicationsList(raw);
+      setLoadError("");
     } catch (err) {
       console.error("Error loading applications:", err);
       setApplicationsList([]);
+      setLoadError("Your applications could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -61,14 +64,14 @@ const MyApplications = () => {
     if (!oppId) return;
     await navigateToVolunteerDetails(navigate, oppId, {
       existingApplication: app,
-      fallbackJob: { id: oppId, title: app.opportunity_title || "Opportunity", company: "Organization", location: "", _raw: {} },
+      fallbackJob: { id: oppId, title: (app.opportunity_title || "").trim() || "Untitled role", company: (app.organization_name || "").trim(), location: "", _raw: {} },
     });
   };
 
   const handleViewApplication = (app) => {
     const oppId = app.opportunity ?? app.opportunity_id ?? app.id;
     navigate(`/apply/${oppId}`, {
-      state: { job: { id: oppId, title: app.opportunity_title || "Opportunity", company: "Organization", location: "", _raw: { created_by: oppId } }, existingApplication: app, isEdit: true },
+      state: { job: { id: oppId, title: (app.opportunity_title || "").trim() || "Untitled role", company: (app.organization_name || "").trim(), location: "", _raw: {} }, existingApplication: app, isEdit: true },
     });
   };
 
@@ -135,6 +138,11 @@ const MyApplications = () => {
             <div className="flex justify-center py-12">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
             </div>
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
+              <p className="font-bold text-gray-800 mb-1">{loadError}</p>
+              <button onClick={loadApplications} className="mt-4 bg-[#8D4087] text-white px-6 py-2.5 rounded-xl text-sm font-semibold">Try again</button>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
               <p className="text-gray-400 mb-3">{activeTab === "All" ? "No applications yet." : `No ${activeTab.toLowerCase()} applications yet.`}</p>
@@ -145,8 +153,8 @@ const MyApplications = () => {
             <div className="space-y-3">
               {filtered.map((app, i) => {
                 const oppId = app.opportunity ?? app.opportunity_id ?? app.id;
-                const title = app.opportunity_title || "Opportunity";
-                const company = app.organization_name || "Organisation";
+                const title = (app.opportunity_title || "").trim() || "Untitled role";
+                const company = (app.organization_name || "").trim();
                 const location = app.location || "";
                 const { label, cls } = statusStyle(app.status);
                 const date = app.applied_at || "";
@@ -163,9 +171,11 @@ const MyApplications = () => {
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-gray-900 truncate text-sm">{title}</h3>
+                        {(company || location) && (
                         <p className="text-xs text-gray-500 mb-2">
-                          {company}{location && ` • ${location}`}
+                          {company}{company && location ? ` • ${location}` : location}
                         </p>
+                        )}
                         <div className="flex items-center gap-2 flex-wrap mb-3">
                           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${cls}`}>{label}</span>
                           {date && (
