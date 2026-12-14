@@ -47,6 +47,7 @@ const ContactUs = lazy(() => import('./pages/ContactUs'));
 const Support = lazy(() => import('./pages/Support'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Terms = lazy(() => import('./pages/Terms'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const PathfinderSettings = lazy(() => import('./pages/pathfinder/PathfinderSettings'));
 const Registration = lazy(() => import('./pages/enabler/Registration'));
@@ -234,6 +235,7 @@ function App() {
             <Route path="/support" element={<Support />} />
             <Route path="/contact-support" element={<Support />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route
               path="/notifications"
               element={

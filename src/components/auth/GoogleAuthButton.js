@@ -36,6 +36,8 @@ const GoogleIcon = () => (
 export function GoogleAuthButton({
   mode = 'login',
   role: signupRole = 'pathfinder',
+  dateOfBirth = '',
+  acceptedTerms = false,
   buttonText = 'Sign in with Google',
   onError: onErrorProp,
   className = '',
@@ -62,11 +64,27 @@ export function GoogleAuthButton({
       if (onErrorProp) onErrorProp('No credential from Google');
       return;
     }
+    if (mode === 'signup' && (!acceptedTerms || !dateOfBirth)) {
+      if (onErrorProp) onErrorProp('Enter your date of birth and accept the terms before continuing.');
+      return;
+    }
+    if (mode === 'signup') {
+      const born = new Date(`${dateOfBirth}T00:00:00`);
+      const today = new Date();
+      let years = today.getFullYear() - born.getFullYear();
+      const month = today.getMonth() - born.getMonth();
+      if (month < 0 || (month === 0 && today.getDate() < born.getDate())) years -= 1;
+      if (Number.isNaN(born.getTime()) || years < 18) {
+        if (onErrorProp) onErrorProp('You must be 18 or older to create an account.');
+        return;
+      }
+    }
     try {
       const data = await api.googleAuthWithRole({
         idToken,
         mode,
         role: signupRole,
+        dateOfBirth: mode === 'signup' ? dateOfBirth : '',
       });
       if (data?.access) {
         // Session-only by default for Google (no Remember me control on this button).

@@ -854,6 +854,9 @@ const Landing = () => {
             <Link to="/privacy" className="hover:text-[#843A7F] transition">
               Privacy Policy
             </Link>
+            <Link to="/terms" className="hover:text-[#843A7F] transition">
+              Terms of Use
+            </Link>
           </nav>
         </div>
         <div className="mx-auto w-[min(1100px,94%)] border-t border-gray-50 py-8 flex items-center justify-center text-xs text-gray-400">

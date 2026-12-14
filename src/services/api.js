@@ -3,10 +3,14 @@
  * Override base URL with REACT_APP_API_BASE_URL; prefix with REACT_APP_API_PREFIX.
  *
  * Auth and profile endpoints follow the product specs (Bearer JWT, JSON bodies unless multipart).
+ *
+ * Tokens stay in browser storage while the site and the API are on different hosts.
+ * A cookie set by the API would be a third-party cookie on the Vercel site, and
+ * browsers drop those. Move to HttpOnly cookies once both sit on afrivate.africa.
  */
 
 const BASE_URL = (
-  process.env.REACT_APP_API_BASE_URL || "https://afrivate-backend.onrender.com"
+  process.env.REACT_APP_API_BASE_URL || "https://afrivate-backend-0z4m.onrender.com"
 ).replace(/\/$/, "");
 
 const API_PREFIX = process.env.REACT_APP_API_PREFIX ?? "/api";
@@ -244,14 +248,32 @@ export const auth = {
   deleteAccount() {
     return request("DELETE", "/auth/delete-account/");
   },
+
+  exportData() {
+    return request("GET", "/auth/export-data/");
+  },
 };
+
+export async function downloadAccountData() {
+  const data = await auth.exportData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "afrivate-account-data.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 /**
  * Google: send `{ token: "<google_id_token>" }` from the SDK. Signup uses role-specific routes;
  * login tries both role endpoints and keeps the first success (avoids enabler-only fail after pathfinder 400).
  */
-export async function googleAuthWithRole({ idToken, mode, role }) {
+export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth }) {
   const data = { token: idToken };
+  if (dateOfBirth) data.date_of_birth = dateOfBirth;
   if (mode === "signup") {
     if (role === "enabler") {
       return auth.googleEnabler(data);
