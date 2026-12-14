@@ -39,9 +39,11 @@ const Settings = () => {
   const [deleteModal, setDeleteModal] = useState({ isOpen: false });
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
+    const problems = [];
     try {
       const data = await profile.enablerGet();
       if (data) {
@@ -59,15 +61,22 @@ const Settings = () => {
         setSocialLinks(sl);
         initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
       }
-    } catch {}
+    } catch {
+      problems.push("Your organisation profile could not be loaded. You can still edit the fields and save.");
+    }
     try {
       const picData = await profile.pictureGet();
       if (picData?.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-    } catch {}
+    } catch {
+      problems.push("Your logo could not be loaded.");
+    }
     try {
       const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
-    } catch {}
+    } catch {
+      problems.push("Your documents could not be loaded.");
+    }
+    setLoadNote(problems.join(" "));
     setLoading(false);
   }, []);
 
@@ -236,6 +245,9 @@ const Settings = () => {
         </div>
 
         <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+          {loadNote && (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">{loadNote}</p>
+          )}
 
           {/* Organization Profile */}
           <div className={cardCls}>
