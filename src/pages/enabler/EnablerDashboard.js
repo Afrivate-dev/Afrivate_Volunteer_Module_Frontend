@@ -18,13 +18,30 @@ import {
   applications,
   engagements,
   notifications,
+  collectPaged,
 } from "../../services/api";
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
 
 const BRAND_PURPLE = "#843A7F";
 
+function activityWhen(value) {
+  if (!value) return "—";
+  const then = new Date(value);
+  if (Number.isNaN(then.getTime())) return "—";
+  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export default function EnablerDashboard() {
   const navigate = useNavigate();
+  const openActivity = (row) => {
+    if (row.kind === "engagement" && row.id != null) {
+      navigate(`/enabler/engagement/${row.id}`);
+      return;
+    }
+    if (row.kind === "application" && row.opportunityId != null) {
+      navigate(`/enabler/applicants/${row.opportunityId}`);
+    }
+  };
   const { user } = useUser();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [successToast, setSuccessToast] = useState("");
@@ -54,11 +71,11 @@ export default function EnablerDashboard() {
         const [orgsRes, oppsRes, appsRes, engsRes, pendingAttsRes, notifsRes] =
           await Promise.allSettled([
             organization.mine(),
-            opportunities.mine(),
-            applications.list(),
-            engagements.list(),
+            collectPaged((page) => opportunities.mine({ page, page_size: 50 })),
+            collectPaged((page) => applications.list({ page, page_size: 50 })),
+            collectPaged((page) => engagements.list({ page, page_size: 50 })),
             engagements.pendingAttestations(),
-            notifications.list(),
+            collectPaged((page) => notifications.list({ page, page_size: 50 })),
           ]);
 
         if (!isMounted) return;
@@ -118,16 +135,17 @@ export default function EnablerDashboard() {
             .toUpperCase() || "VO";
           formattedList.push({
             id: record.id,
+            kind: "engagement",
             name: vName,
             initials,
-            email: record.volunteer_email || "volunteer@afrivate.com",
+            email: record.volunteer_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
             engagement: record.role_title || "Volunteer Engagement",
             status: "Awaiting review",
             statusCls: "bg-amber-50 text-amber-700 border-amber-200/60",
             dotCls: "bg-amber-500",
             updated: "Requires review",
-            timeAgo: "2h ago",
+            timeAgo: record.updated_at || record.created_at || "",
           });
         });
 
@@ -145,6 +163,7 @@ export default function EnablerDashboard() {
           const isAttested = e.status === "attested" || e.certificate_id;
           formattedList.push({
             id: e.id,
+            kind: "engagement",
             name: vName,
             initials,
             email: e.volunteer_email || "",
@@ -155,8 +174,8 @@ export default function EnablerDashboard() {
               ? "bg-blue-50 text-blue-700 border-blue-200/60"
               : "bg-emerald-50 text-emerald-700 border-emerald-200/60",
             dotCls: isAttested ? "bg-blue-500" : "bg-emerald-500",
-            updated: e.updated_at ? "Recently" : "Active",
-            timeAgo: isAttested ? "4 days ago" : "Yesterday",
+            updated: e.updated_at || e.created_at || "",
+            timeAgo: e.updated_at || e.created_at || "",
           });
         });
 
@@ -172,9 +191,11 @@ export default function EnablerDashboard() {
             .toUpperCase() || "AP";
           formattedList.push({
             id: app.id,
+            kind: "application",
+            opportunityId: app.opportunity,
             name: vName,
             initials,
-            email: app.applicant_email || "",
+            email: app.email || app.applicant_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
             engagement: app.opportunity_title || "Volunteer Application",
             status:
@@ -188,8 +209,8 @@ export default function EnablerDashboard() {
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
                 : "bg-amber-50 text-amber-700 border-amber-200/60",
             dotCls: app.status === "accepted" ? "bg-emerald-500" : "bg-amber-500",
-            updated: "Application",
-            timeAgo: "3 days ago",
+            updated: app.applied_at || "",
+            timeAgo: app.applied_at || "",
           });
         });
 
@@ -311,7 +332,7 @@ export default function EnablerDashboard() {
               Overview
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Good morning, {organizationName}
+              {`${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}, ${organizationName}`}
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
               Here's how your organization's trust profile and volunteer programme are doing
@@ -512,8 +533,8 @@ export default function EnablerDashboard() {
               <div className="lg:hidden divide-y divide-gray-100">
                 {recentEngagements.slice(0, 4).map((row) => (
                   <div
-                    key={row.id}
-                    onClick={() => navigate(`/enabler/opportunity/${row.id}`)}
+                    key={`${row.kind}-${row.id}`}
+                    onClick={() => openActivity(row)}
                     className="py-3.5 first:pt-0 last:pb-0 cursor-pointer active:bg-gray-50/70 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -535,7 +556,7 @@ export default function EnablerDashboard() {
                         </div>
                       </div>
                       <span className="text-[10px] text-gray-400 shrink-0 font-medium">
-                        {row.timeAgo || "2h ago"}
+                        {activityWhen(row.timeAgo)}
                       </span>
                     </div>
 
@@ -568,8 +589,8 @@ export default function EnablerDashboard() {
                   <tbody className="divide-y divide-gray-50">
                     {recentEngagements.map((row) => (
                       <tr
-                        key={row.id}
-                        onClick={() => navigate(`/enabler/opportunity/${row.id}`)}
+                        key={`${row.kind}-${row.id}`}
+                        onClick={() => openActivity(row)}
                         className="hover:bg-gray-50/70 transition-colors cursor-pointer"
                       >
                         <td className="py-3.5 pr-3">
@@ -606,7 +627,7 @@ export default function EnablerDashboard() {
                         </td>
 
                         <td className="py-3.5 text-gray-500 font-medium">
-                          {row.updated}
+                          {activityWhen(row.updated)}
                         </td>
                       </tr>
                     ))}

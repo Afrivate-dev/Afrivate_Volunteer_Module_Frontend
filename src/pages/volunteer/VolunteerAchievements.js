@@ -9,7 +9,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements as engagementsApi } from "../../services/api";
+import { collectPaged, engagements as engagementsApi, profile as profileApi } from "../../services/api";
+import { describeGoal, goalFromProfile, loadPersonalGoal, savePersonalGoal } from "../../utils/personalGoal";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -27,23 +28,20 @@ export default function VolunteerAchievements() {
   const [showPublic, setShowPublic] = useState(false);
 
   // Active Goal State
-  const [activeGoal, setActiveGoal] = useState({
-    title: "Complete two verified engagements",
-    period: "Continuous tracking",
-    progress: 0,
-    progressText: "0 of 2 complete · Only organization-attested engagements count",
-  });
+  const [activeGoal, setActiveGoal] = useState(null);
 
   const [achievementsList, setAchievementsList] = useState([]);
 
   const handleSaveGoal = (e) => {
     e.preventDefault();
-    setActiveGoal({
+    const target = parseInt(targetValue, 10) || 2;
+    const goal = {
       title: `${goalType}: ${targetValue}`,
       period: targetDate ? `Goal period until ${targetDate}` : "Continuous tracking",
-      progress: Math.min(100, Math.round((verifiedCount / (parseInt(targetValue, 10) || 2)) * 100)),
-      progressText: `${Math.min(parseInt(targetValue, 10) || 2, verifiedCount)} of ${parseInt(targetValue, 10) || 2} complete · Only organization-attested engagements count`,
-    });
+      target,
+    };
+    savePersonalGoal(goal);
+    setActiveGoal(describeGoal(goal, verifiedCount));
     setIsModalOpen(false);
     setToastMessage("Personal volunteering goal saved!");
     setTimeout(() => setToastMessage(null), 4000);
@@ -55,8 +53,7 @@ export default function VolunteerAchievements() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const engs = await engagementsApi.list();
-        const list = Array.isArray(engs) ? engs : [];
+        const list = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
 
         const verified = list.filter(
           (e) =>
@@ -132,12 +129,13 @@ export default function VolunteerAchievements() {
         setAchievementsList(dynamicAchievements);
         setVerifiedCount(verifiedCount);
 
-        setActiveGoal({
-          title: "Complete two verified engagements",
-          period: "Continuous tracking",
-          progress: Math.min(100, Math.round((verifiedCount / 2) * 100)),
-          progressText: `${Math.min(2, verifiedCount)} of 2 complete · Only organization-attested engagements count`,
-        });
+        let stored = loadPersonalGoal();
+        try {
+          stored = goalFromProfile(await profileApi.pathfinderGet());
+        } catch (profileError) {
+          console.warn("Could not load the saved personal goal", profileError);
+        }
+        setActiveGoal(describeGoal(stored, verifiedCount));
       } catch (err) {
         console.warn("Could not load engagements for achievements", err);
       } finally {
@@ -507,6 +505,7 @@ export default function VolunteerAchievements() {
             </p>
 
             {/* Inner box */}
+            {activeGoal ? (
             <div className="bg-gray-50/60 rounded-xl p-3.5 border border-gray-100">
               <div className="flex items-start gap-2.5">
                 <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${activeGoal.progress >= 100 ? "bg-teal-100 text-teal-700" : "bg-gray-200 text-gray-400"}`}>
@@ -532,6 +531,9 @@ export default function VolunteerAchievements() {
                 </div>
               </div>
             </div>
+            ) : (
+              <p className="text-xs text-gray-500">No personal goal yet. Set one to track it here.</p>
+            )}
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import FormattedText from "../../components/common/FormattedText";
 import Toast from "../../components/common/Toast";
-import { bookmarks, opportunities, profile, applications, getAccessToken } from "../../services/api";
+import { bookmarks, opportunities, profile, applications, collectPaged, getAccessToken } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, getSafeExternalUrl, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
 
@@ -123,8 +123,7 @@ const VolunteerDetails = () => {
 
   const checkApplicationStatus = async (oppId) => {
     try {
-      const data = await applications.list();
-      const raw = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      const raw = await collectPaged((page) => applications.list({ page, page_size: 50 }));
       const found = raw.find(
         (a) =>
           (a.opportunity ?? a.opportunity_id) === parseInt(oppId) ||

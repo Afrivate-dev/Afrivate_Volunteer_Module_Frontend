@@ -1,8 +1,5 @@
 # Afrivate Volunteer Module — Frontend
 
-> **Full documentation:** [FRONTEND_CHANGES.md](FRONTEND_CHANGES.md)  
-> **Change log (light branch):** [LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md)
-
 Afrivate is a volunteer-matching platform connecting African volunteers (**Pathfinders**) with organisations that post opportunities (**Enablers**). This React SPA handles authentication, profile management, opportunity browsing, application submission, bookmarks, and notifications.
 
 ---
@@ -49,7 +46,7 @@ CI=true npm run build
 
 | Variable | Default |
 |---|---|
-| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-production.up.railway.app` |
+| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-0z4m.onrender.com` |
 | `REACT_APP_API_PREFIX` | `/api` |
 
 Create `.env.local` for local overrides. These are baked in at build time.
@@ -73,7 +70,7 @@ Create `.env.local` for local overrides. These are baked in at build time.
 
 | Role | Dashboard | Profile setup |
 |---|---|---|
-| **Pathfinder** (volunteer) | `/pathf` | `/pathfinder/profile-setup` or `/profile` |
+| **Pathfinder** (volunteer) | `/volunteer/dashboard` | `/pathfinder/profile-setup` or `/profile` |
 | **Enabler** (organisation) | `/enabler/dashboard` | `/enabler/profile-setup` |
 
 Auth tokens and role are stored in `localStorage` under keys `afrivate_access`, `afrivate_refresh`, `afrivate_role`.
@@ -82,6 +79,6 @@ Auth tokens and role are stored in `localStorage` under keys `afrivate_access`, 
 
 ## Documentation
 
-- **[FRONTEND_CHANGES.md](FRONTEND_CHANGES.md)** — comprehensive reference: all routes, API client, architecture, page-by-page guide, custom questions pattern, deployment
-- **[LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md)** — what changed vs the master branch
-- **[DOCUMENTATION.md](DOCUMENTATION.md)** — plain-English user-facing guide (see note at top for outdated sections)
+- **[docs/INDEX.md](docs/INDEX.md)** — current map of the site, API host, and routes. Older website indexes were merged into this file.
+- **[docs/FRONTEND_CHANGES.md](docs/FRONTEND_CHANGES.md)** — routes, API client, and page guide
+- **[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** — plain-English guide to the site

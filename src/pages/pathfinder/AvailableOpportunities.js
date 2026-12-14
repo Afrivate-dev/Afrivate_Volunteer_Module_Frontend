@@ -97,7 +97,8 @@ const AvailableOpportunities = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Search text carried over from the dashboard search bar, if any.
-  const [search, setSearch] = useState(location.state?.search || "");
+  const querySearch = new URLSearchParams(location.search).get("search") || "";
+  const [search, setSearch] = useState(location.state?.search || querySearch);
   const [filterType, setFilterType] = useState("All");
   const [filterMode, setFilterMode] = useState("All");
   const [sort, setSort] = useState("Latest First");
@@ -112,10 +113,12 @@ const AvailableOpportunities = () => {
     if (fromHero) {
       setSearch(fromHero);
       sessionStorage.removeItem("discoverQuery");
+    } else if (querySearch) {
+      setSearch(querySearch);
     } else if (location.state?.search) {
       setSearch(location.state.search);
     }
-  }, [location.state]);
+  }, [location.state, querySearch]);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadOpportunities = useCallback(async () => {

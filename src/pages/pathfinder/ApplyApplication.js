@@ -75,14 +75,20 @@ const ApplyApplication = () => {
     if (job) {
       setOpportunity({ id: job.id, title: job.title, company: job.company, location: job.location });
       const rawDesc = job._raw?.description || job.description || "";
-      if (rawDesc) {
-        const { customQuestions: qs } = parseDescription(rawDesc);
-        setCustomQuestions(Array.isArray(qs) ? qs : []);
-      }
+      const fromRecord = Array.isArray(job._raw?.custom_questions) ? job._raw.custom_questions : [];
+      const fromDescription = parseDescription(rawDesc).customQuestions || [];
+      const qs = fromRecord.length ? fromRecord : fromDescription;
+      setCustomQuestions((Array.isArray(qs) ? qs : []).map((question, index) => (
+        typeof question === "string" ? { id: `q-${index}`, question } : question
+      )));
     } else if (!job && opportunityId) {
       opportunities.get(opportunityId).then((data) => {
-        const { customQuestions: qs } = parseDescription(data.description || "");
-        setCustomQuestions(Array.isArray(qs) ? qs : []);
+        const fromRecord = Array.isArray(data.custom_questions) ? data.custom_questions : [];
+        const fromDescription = parseDescription(data.description || "").customQuestions || [];
+        const qs = fromRecord.length ? fromRecord : fromDescription;
+        setCustomQuestions((Array.isArray(qs) ? qs : []).map((question, index) => (
+          typeof question === "string" ? { id: `q-${index}`, question } : question
+        )));
         setOpportunity({
           id: data.id,
           title: data.title,
@@ -105,7 +111,7 @@ const ApplyApplication = () => {
         if (about) setFormData((p) => ({ ...p, aboutMe: p.aboutMe || about }));
       }
       try {
-        const credList = await apiClient.profile.credentialsList();
+        const credList = await apiClient.profile.credentialsListAll();
         const arr = Array.isArray(credList) ? credList : credList?.results || [];
         setCredentials(arr);
         // Pre-select the document that looks like a CV/résumé, if any.
@@ -148,7 +154,7 @@ const ApplyApplication = () => {
       fd.append("document_name", file.name.replace(/\.[^/.]+$/, "") || "CV");
       fd.append("document", file);
       await apiClient.profile.credentialsCreate(fd);
-      const newList = await apiClient.profile.credentialsList();
+      const newList = await apiClient.profile.credentialsListAll();
       const arr = Array.isArray(newList) ? newList : newList?.results || [];
       setCredentials(arr);
       setToast({ isOpen: true, message: "Saved to your profile documents.", type: "success" });

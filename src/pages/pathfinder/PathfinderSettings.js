@@ -4,7 +4,7 @@ import NavBar from "../../components/auth/Navbar";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import { profile, auth, getApiErrorMessage } from "../../services/api";
+import { profile, auth, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
@@ -95,7 +95,16 @@ const PathfinderSettings = () => {
       setToast({ isOpen: true, message: "Your account has been deleted.", type: "success" });
       navigate("/login", { replace: true });
     } catch (err) {
-      setToast({ isOpen: true, message: err.message || "Could not delete account. Try again or contact support.", type: "error" });
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not delete account. Try again or contact support.", type: "error" });
+    }
+  };
+
+  const handleDownloadData = async () => {
+    try {
+      await downloadAccountData();
+      setToast({ isOpen: true, message: "Your data download has started.", type: "success" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not download your data.", type: "error" });
     }
   };
 
@@ -173,6 +182,12 @@ const PathfinderSettings = () => {
 
           {/* Delete account */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <h2 className="font-bold text-gray-900 mb-1">Your data</h2>
+            <p className="text-sm text-gray-500 mb-4">Download a copy of your account, profile, applications, and saved opportunities.</p>
+            <button type="button" onClick={handleDownloadData}
+              className="border border-gray-200 text-gray-800 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors mb-6">
+              Download my data
+            </button>
             <h2 className="font-bold text-red-600 mb-1">Delete Account</h2>
             <p className="text-sm text-gray-500 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
             <button onClick={handleDeleteAccount}

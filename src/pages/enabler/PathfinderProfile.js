@@ -51,8 +51,7 @@ const PathfinderProfile = () => {
           const profilePic = data.profile_pic || base.profile_pic || null;
           setPathfinder({
             id: data.id, name, profilePic, title: data.title || "", bio: base.bio || "",
-            contactEmail: base.contact_email || data.gmail || "", phone: base.phone_number || "",
-            gmail: data.gmail || "", website: base.website || "", address: base.address || "",
+            website: base.website || "",
             state: base.state || "", country: base.country || "", languages: data.languages || "",
             about: data.about || base.bio || "", workExperience: data.work_experience || "",
             skills, educations, certifications, socialLinks, documents,
@@ -163,19 +162,14 @@ const PathfinderProfile = () => {
 
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            {(pathfinder.contactEmail || pathfinder.phone || pathfinder.website) && (
-              <Section title="Contact Information">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Email" value={pathfinder.contactEmail} />
-                  <Field label="Phone" value={pathfinder.phone} />
-                  <Field label="Website" value={pathfinder.website} />
-                </div>
+            {pathfinder.website && (
+              <Section title="Website">
+                <Field label="Website" value={pathfinder.website} />
               </Section>
             )}
-            {(pathfinder.address || pathfinder.state || pathfinder.country || pathfinder.languages) && (
+            {(pathfinder.state || pathfinder.country || pathfinder.languages) && (
               <Section title="Location">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Address" value={pathfinder.address} />
                   <Field label="State" value={pathfinder.state} />
                   <Field label="Country" value={pathfinder.country} />
                   <Field label="Languages" value={pathfinder.languages} />
@@ -204,7 +198,7 @@ const PathfinderProfile = () => {
                 <ul className="space-y-1">
                   {pathfinder.educations.map((e, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-gray-800">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2" class="mt-0.5 shrink-0"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> {e}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2" className="mt-0.5 shrink-0"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> {e}
                     </li>
                   ))}
                 </ul>
@@ -215,7 +209,7 @@ const PathfinderProfile = () => {
                 <ul className="space-y-1">
                   {pathfinder.certifications.map((c, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-gray-800">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2" class="mt-0.5 shrink-0"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg> {c}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2" className="mt-0.5 shrink-0"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg> {c}
                     </li>
                   ))}
                 </ul>

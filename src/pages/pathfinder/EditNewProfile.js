@@ -136,7 +136,7 @@ const EditNewProfile = () => {
         if (picData && picData.profile_pic) setProfilePhotoUrl(picData.profile_pic);
       } catch (_) {}
       try {
-        const credList = await profile.credentialsList();
+        const credList = await profile.credentialsListAll();
         const credsArray = Array.isArray(credList) ? credList : credList?.results || [];
         setCredentials(credsArray);
       } catch (_) {}
@@ -195,7 +195,7 @@ const EditNewProfile = () => {
       fd.append("document_name", documentFile.name || "Document");
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
       setDocumentFile(null);
       if (documentInputRef.current) documentInputRef.current.value = "";

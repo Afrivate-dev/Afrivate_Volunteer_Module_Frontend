@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
-import { applications, opportunities, bookmarks } from "../../services/api";
+import { applications, opportunities, bookmarks, collectPaged } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
@@ -57,11 +57,9 @@ const Applicants = () => {
 
         let forOpp = [];
         try {
-          const raw = await opportunities.applicantsList(opportunityId);
-          forOpp = Array.isArray(raw) ? raw : raw?.results || [];
+          forOpp = await collectPaged((page) => opportunities.applicantsList(opportunityId, { page, page_size: 50 }));
         } catch {
-          const appsData = await applications.list();
-          const all = Array.isArray(appsData) ? appsData : appsData?.results || [];
+          const all = await collectPaged((page) => applications.list({ page, page_size: 50 }));
           forOpp = all.filter((a) => String(a.opportunity) === String(opportunityId) || String(a.opportunity?.id) === String(opportunityId));
         }
 
@@ -86,8 +84,7 @@ const Applicants = () => {
         if (mapped.length > 0 && !titleFromOpp) setOpportunityTitle(mapped[0].opportunityTitle);
 
         try {
-          const saved = await bookmarks.applicantsSavedList();
-          const savedRows = Array.isArray(saved) ? saved : saved?.results || [];
+          const savedRows = await collectPaged((page) => bookmarks.applicantsSavedList({ page, page_size: 50 }));
           const ids = new Set(savedRows.map((r) => {
             const pid = r.pathfinder_user_id ?? r.pathfinder_id ?? r.pathfinder ?? r.pathfinder?.id;
             return pid != null ? String(pid) : null;

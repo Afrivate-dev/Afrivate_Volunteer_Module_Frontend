@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { engagements as apiEngagements } from '../services/api';
+import { getSafeExternalUrl } from '../utils/opportunityUtils';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import { Download, FileText, Loader, ShieldCheck } from 'lucide-react';
 
@@ -161,14 +162,18 @@ export default function VerifyCertificate() {
 
       {/* Action Buttons Below Certificate */}
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        {getSafeExternalUrl(typeof certificate.pdf_file === "string" ? certificate.pdf_file : certificate.pdf_file?.url) ? (
         <a
-          href={`/api/engagements/verify/${certificate.id}/pdf/`}
+          href={getSafeExternalUrl(typeof certificate.pdf_file === "string" ? certificate.pdf_file : certificate.pdf_file?.url)}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#8D4087] to-[#651F5F] hover:from-[#763371] hover:to-[#50174A] text-white rounded-xl font-bold transition shadow-lg shadow-[#8D4087]/20 flex items-center justify-center gap-2"
         >
           <Download className="w-5 h-5" /> Download PDF
         </a>
+        ) : (
+          <p className="text-sm text-gray-500">A PDF has not been generated for this certificate yet.</p>
+        )}
         <button
           onClick={() => {
             navigator.clipboard.writeText(window.location.href);

@@ -10,7 +10,7 @@ import {
   Lock,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements as engagementsApi, profile as profileApi } from "../../services/api";
+import { collectPaged, engagements as engagementsApi, profile as profileApi } from "../../services/api";
 
 export default function VolunteerSkillsPortfolio() {
   const [activeFilter, setActiveFilter] = useState("all");
@@ -41,7 +41,7 @@ export default function VolunteerSkillsPortfolio() {
       setLoading(true);
       try {
         const [engsRes, pfRes] = await Promise.allSettled([
-          engagementsApi.list(),
+          collectPaged((page) => engagementsApi.list({ page, page_size: 50 })),
           profileApi.pathfinderGet(),
         ]);
 

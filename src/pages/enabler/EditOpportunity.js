@@ -52,6 +52,8 @@ export default function EditOpportunity() {
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [opportunityFound, setOpportunityFound] = useState(false);
+  const [savedLink, setSavedLink] = useState("");
+  const [isOpen, setIsOpen] = useState(true);
 
   useEffect(() => {
     document.title = "Edit Opportunity - AfriVate";
@@ -75,13 +77,17 @@ export default function EditOpportunity() {
             targetApplicants:
               data.target_applicants != null ? String(data.target_applicants) : "",
           });
+          setSavedLink(data.link || "");
+          setIsOpen(data.is_open !== false);
 
-          try {
-            const savedQuestions = sessionStorage.getItem(`opportunity_questions_${id}`);
-            if (savedQuestions) setCustomQuestions(JSON.parse(savedQuestions));
-          } catch (e) {
-            console.warn("Could not parse saved questions", e);
-          }
+          const fromApi = Array.isArray(data.custom_questions) ? data.custom_questions : [];
+          const fromDescription = Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [];
+          const questions = (fromApi.length ? fromApi : fromDescription).map((question, index) => (
+            typeof question === "string"
+              ? { id: `q-${index}`, question }
+              : { id: question.id || `q-${index}`, question: question.question || "" }
+          )).filter((question) => question.question);
+          setCustomQuestions(questions);
         }
       } catch (err) {
         console.error("Error loading opportunity:", err);
@@ -133,7 +139,7 @@ export default function EditOpportunity() {
         customQuestions: customQuestions,
       });
 
-      const link = createOpportunityLink(formData.title, formData.opportunityType);
+      const link = savedLink || createOpportunityLink(formData.title, formData.opportunityType);
       if (!link.startsWith("https://")) {
         throw new Error(
           "Generated opportunity link must use HTTPS. Please contact support."
@@ -146,7 +152,8 @@ export default function EditOpportunity() {
         description: combinedDesc,
         opportunity_type: formData.opportunityType,
         link,
-        is_open: true,
+        is_open: isOpen,
+        custom_questions: customQuestions.map((question) => question.question).filter(Boolean),
         target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
       });
 
@@ -294,8 +301,11 @@ export default function EditOpportunity() {
                     <option value="volunteering">Volunteering</option>
                     <option value="internship">Internship</option>
                     <option value="scholarship">Scholarship</option>
-                    <option value="job">Job</option>
-                    <option value="grant">Grant</option>
+                    <option value="mentorship">Mentorship</option>
+                    <option value="fellowship">Fellowship</option>
+                    <option value="contract">Contract</option>
+                    <option value="full_time">Full-time</option>
+                    <option value="part_time">Part-time</option>
                   </select>
                   <ChevronDown
                     size={16}

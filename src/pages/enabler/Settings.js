@@ -5,7 +5,7 @@ import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import { profile, auth, getApiErrorMessage } from "../../services/api";
+import { profile, auth, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
@@ -65,7 +65,7 @@ const Settings = () => {
       if (picData?.profile_pic) setProfilePhotoUrl(picData.profile_pic);
     } catch {}
     try {
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
     } catch {}
     setLoading(false);
@@ -163,7 +163,7 @@ const Settings = () => {
       fd.append("document_name", name);
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
       setDocumentFile(null);
       setDocumentName("");
@@ -193,7 +193,16 @@ const Settings = () => {
       await logout();
       navigate("/login", { replace: true });
     } catch (err) {
-      setToast({ isOpen: true, message: err.message || "Could not delete account.", type: "error" });
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not delete account.", type: "error" });
+    }
+  };
+
+  const handleDownloadData = async () => {
+    try {
+      await downloadAccountData();
+      setToast({ isOpen: true, message: "Your data download has started.", type: "success" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not download your data.", type: "error" });
     }
   };
 
@@ -392,6 +401,15 @@ const Settings = () => {
                 })}
               </div>
             )}
+          </div>
+
+          <div className={cardCls}>
+            <h2 className="font-bold text-gray-900 mb-1">Your data</h2>
+            <p className="text-sm text-gray-500 mb-4">Download a copy of your account, profile, applications, and saved opportunities.</p>
+            <button type="button" onClick={handleDownloadData}
+              className="border border-gray-200 text-gray-800 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors">
+              Download my data
+            </button>
           </div>
 
           {/* Delete Account */}

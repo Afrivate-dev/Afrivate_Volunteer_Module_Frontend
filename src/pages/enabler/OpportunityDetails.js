@@ -4,8 +4,9 @@ import { ArrowLeft, CheckCircle2, AlertCircle, X } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { engagements, opportunities } from "../../services/api";
 import { getOrgName } from "../../utils/opportunityUtils";
+import { parseDescription } from "../../utils/descriptionUtils";
 
-export default function OpportunityDetails() {
+export default function OpportunityDetails({ mode = "opportunity" }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const [opportunity, setOpportunity] = useState(null);
@@ -32,8 +33,7 @@ export default function OpportunityDetails() {
       setLoading(true);
       let found = null;
 
-      if (numericId) {
-        // 1. Try fetching from engagements API first
+      if (numericId && mode === "engagement") {
         try {
           const engData = await engagements.get(numericId);
           if (engData && engData.id) {
@@ -83,14 +83,11 @@ export default function OpportunityDetails() {
                 engData.description ||
                 engData.summary ||
                 engData.responsibilities ||
-                "Supported community outreach and assisted project coordinators with key operational tasks.",
+                "No summary has been recorded for this engagement.",
               dates: `${startDateStr} – ${endDateStr}`,
-              hours: engData.hours_contributed ? `${engData.hours_contributed} hrs` : "40 hrs",
-              project: engData.project_name || "Community Initiative",
-              skills:
-                Array.isArray(engData.skills) && engData.skills.length > 0
-                  ? engData.skills
-                  : ["Community outreach", "Event coordination", "Teamwork"],
+              hours: engData.hours_contributed ? `${engData.hours_contributed} hrs` : "—",
+              project: engData.project_name || "—",
+              skills: Array.isArray(engData.skills) ? engData.skills.filter(Boolean) : [],
               volunteer: {
                 name: volName,
                 initials,
@@ -102,12 +99,7 @@ export default function OpportunityDetails() {
                   title: "Engagement submitted",
                   time: engData.created_at
                     ? new Date(engData.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-                    : "14 Jun, 10:24 AM",
-                  done: true,
-                },
-                {
-                  title: "Volunteer confirmed details",
-                  time: "Confirmed via AfriVate",
+                    : "—",
                   done: true,
                 },
                 {
@@ -118,51 +110,46 @@ export default function OpportunityDetails() {
               ],
             };
           }
-        } catch (e) {
-          // Engagements endpoint didn't have this ID, try opportunities
+        } catch (err) {
+          console.warn("Could not load engagement details from API", err);
         }
+      }
 
-        // 2. Try fetching from opportunities API if not found
-        if (!found) {
+      if (numericId && mode === "opportunity") {
           try {
             const apiData = await opportunities.get(numericId);
             if (apiData && apiData.id) {
-              const oppTitle = apiData.title || "Volunteer Engagement";
-              const initials = oppTitle.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
+              const parsed = parseDescription(apiData.description || "");
+              const posted = apiData.posted_at || apiData.created_at;
+              const postedLabel = posted
+                ? new Date(posted).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+                : "—";
+              const skillTags = Array.isArray(apiData.role_skill_tags) ? apiData.role_skill_tags.filter(Boolean) : [];
 
               found = {
                 id: apiData.id,
-                title: oppTitle,
+                kind: "opportunity",
+                title: apiData.title || "Volunteer Engagement",
                 role: apiData.opportunity_type || "Volunteer Role",
                 organization: getOrgName(apiData) || "AfriVate Organization",
-                status: apiData.is_open ? "Confirmed" : "Draft",
+                status: apiData.is_open ? "Open" : "Hidden",
                 statusType: apiData.is_open ? "emerald" : "gray",
-                summary:
-                  apiData.description ||
-                  "Supported community initiatives and assisted coordinators with program execution.",
-                dates: apiData.created_at
-                  ? `${new Date(apiData.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – Present`
-                  : "Active",
-                hours: apiData.time_commitment ? `${apiData.time_commitment}` : "48 hrs",
-                project: apiData.location || "Community Project",
-                skills: ["Community outreach", "Event coordination", "Health education", "Teamwork"],
-                volunteer: {
-                  name: "Assigned Volunteer",
-                  initials: initials || "AV",
-                  avatarBg: "bg-teal-100 text-teal-800",
-                  verified: true,
-                },
+                summary: parsed.description || apiData.description || "No description yet.",
+                dates: postedLabel,
+                hours: parsed.timeCommitment || "—",
+                project: parsed.location || parsed.workModel || "—",
+                skills: skillTags,
+                applicationsCount: apiData.applications_count ?? 0,
+                volunteer: null,
                 timeline: [
-                  { title: "Opportunity posted", time: "Confirmed", done: true },
-                  { title: "Applications reviewed", time: "Active", done: true },
-                  { title: "Organization review", time: "In progress", done: false },
+                  { title: "Opportunity posted", time: postedLabel, done: true },
+                  { title: apiData.is_open ? "Open for applications" : "Hidden from volunteers", time: apiData.is_open ? "Visible on the public list" : "Publish it when you are ready", done: !!apiData.is_open },
                 ],
               };
             }
           } catch (err) {
             console.warn("Could not load opportunity details from API", err);
           }
-        }
       }
 
       setOpportunity(found);
@@ -170,7 +157,7 @@ export default function OpportunityDetails() {
     };
 
     load();
-  }, [id, numericId]);
+  }, [id, numericId, mode]);
 
   if (loading) {
     return (
@@ -251,14 +238,8 @@ export default function OpportunityDetails() {
       setIssuing(true);
       setActionError(null);
 
-      // Attempt to call backend attest API
-      if (numericId) {
-        try {
-          await engagements.attest(numericId, "Attested and confirmed by organization.");
-        } catch (apiErr) {
-          console.warn("Backend attest endpoint warning (continuing with local state update):", apiErr);
-        }
-      }
+      if (!numericId) throw new Error("This record cannot be attested.");
+      await engagements.attest(numericId, "Attested and confirmed by organization.");
 
       setOverrideStatus("Credential issued");
       setOverrideStatusType("blue");
@@ -380,7 +361,7 @@ export default function OpportunityDetails() {
             Edit details
           </button>
 
-          {activeStatus !== "Credential issued" && (
+          {opportunity.kind !== "opportunity" && activeStatus !== "Credential issued" && (
             <button
               onClick={handleIssueCredential}
               className="w-full sm:w-auto bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
@@ -419,7 +400,7 @@ export default function OpportunityDetails() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
                 <div className="pt-2 sm:pt-0">
                   <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide block mb-1">
-                    Engagement dates
+                    {opportunity.kind === "opportunity" ? "Posted" : "Engagement dates"}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-gray-900">
                     {dates}
@@ -428,7 +409,7 @@ export default function OpportunityDetails() {
 
                 <div className="pt-3 sm:pt-0 sm:pl-6">
                   <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide block mb-1">
-                    Verified hours
+                    {opportunity.kind === "opportunity" ? "Time commitment" : "Verified hours"}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-gray-900">
                     {hours}
@@ -437,7 +418,7 @@ export default function OpportunityDetails() {
 
                 <div className="pt-3 sm:pt-0 sm:pl-6">
                   <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide block mb-1">
-                    Project
+                    {opportunity.kind === "opportunity" ? "Location" : "Project"}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-gray-900">
                     {project}
@@ -447,6 +428,7 @@ export default function OpportunityDetails() {
             </div>
 
             {/* Skills demonstrated */}
+            {skills.length > 0 && (
             <div className="mt-8">
               <h3 className="text-xs sm:text-sm font-bold text-gray-900 mb-3">
                 Skills demonstrated
@@ -462,6 +444,7 @@ export default function OpportunityDetails() {
                 ))}
               </div>
             </div>
+            )}
           </div>
         </div>
 
@@ -470,9 +453,10 @@ export default function OpportunityDetails() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-7">
             {/* Volunteer section */}
             <h3 className="text-xs sm:text-sm font-bold text-gray-900 mb-6">
-              Volunteer
+              {volunteer ? "Volunteer" : "Applications"}
             </h3>
 
+            {volunteer ? (
             <div className="flex flex-col items-center justify-center text-center">
               <div
                 className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-lg mb-3 shadow-inner ${volunteer.avatarBg}`}
@@ -484,6 +468,19 @@ export default function OpportunityDetails() {
                 Verified AfriVate profile
               </p>
             </div>
+            ) : (
+            <div className="text-center">
+              <p className="text-3xl font-bold text-gray-900">{opportunity.applicationsCount ?? 0}</p>
+              <p className="text-[11px] text-gray-400 mt-1">applications so far</p>
+              <button
+                type="button"
+                onClick={() => navigate(`/enabler/applicants/${numericId || id}`)}
+                className="mt-4 text-xs font-semibold text-[#843A7F] hover:underline"
+              >
+                View applications
+              </button>
+            </div>
+            )}
 
             {/* Activity timeline */}
             <div className="mt-8 pt-6 border-t border-gray-100">

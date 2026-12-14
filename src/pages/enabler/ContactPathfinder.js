@@ -23,7 +23,7 @@ const ContactPathfinder = () => {
         if (data) {
           const base = data.base_details || {};
           const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
-          const locationParts = [base.address, base.state, base.country].filter(Boolean);
+          const locationParts = [base.state, base.country].filter(Boolean);
           setPathfinder({ id: data.id, name, role: data.title || "Volunteer", location: locationParts.join(", ") });
         }
       } catch (err) {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { opportunities } from '../services/api';
+import { getApiErrorMessage, opportunities, support } from '../services/api';
 import { getOrgName, navigateToVolunteerDetails } from '../utils/opportunityUtils';
 import {
   Search,
@@ -128,7 +128,43 @@ const Landing = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [contactForm, setContactForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [contactStatus, setContactStatus] = useState('idle');
+  const [contactError, setContactError] = useState('');
   const navigate = useNavigate();
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault();
+    const name = contactForm.name.trim();
+    const email = contactForm.email.trim();
+    const phone = contactForm.phone.trim();
+    const message = contactForm.message.trim();
+    if (!name || !email || !message) {
+      setContactError('Name, email, and a message are required.');
+      setContactStatus('idle');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setContactError('Enter a valid email address.');
+      setContactStatus('idle');
+      return;
+    }
+    setContactStatus('sending');
+    setContactError('');
+    try {
+      await support.feedbackCreate({
+        topic: 'general',
+        name,
+        email,
+        message: phone ? `${message}\n\nPhone: ${phone}` : message,
+      });
+      setContactForm({ name: '', phone: '', email: '', message: '' });
+      setContactStatus('sent');
+    } catch (err) {
+      setContactStatus('idle');
+      setContactError(getApiErrorMessage(err));
+    }
+  };
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
@@ -791,44 +827,64 @@ const Landing = () => {
           </div>
 
           <div>
-            <form className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-5">
+            <form
+              onSubmit={handleContactSubmit}
+              className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-5"
+            >
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Full Name</label>
+                <label htmlFor="home-contact-name" className="text-xs font-bold text-gray-600">Full Name</label>
                 <input
+                  id="home-contact-name"
                   type="text"
                   placeholder="John Doe"
+                  value={contactForm.name}
+                  onChange={(event) => setContactForm((current) => ({ ...current, name: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Phone Number</label>
+                <label htmlFor="home-contact-phone" className="text-xs font-bold text-gray-600">Phone Number</label>
                 <input
+                  id="home-contact-phone"
                   type="tel"
                   placeholder="+234 (0) 800 000 0000"
+                  value={contactForm.phone}
+                  onChange={(event) => setContactForm((current) => ({ ...current, phone: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Email Address</label>
+                <label htmlFor="home-contact-email" className="text-xs font-bold text-gray-600">Email Address</label>
                 <input
+                  id="home-contact-email"
                   type="email"
                   placeholder="john@example.com"
+                  value={contactForm.email}
+                  onChange={(event) => setContactForm((current) => ({ ...current, email: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Message</label>
+                <label htmlFor="home-contact-message" className="text-xs font-bold text-gray-600">Message</label>
                 <textarea
+                  id="home-contact-message"
                   rows="4"
                   placeholder="How can we help you?"
+                  value={contactForm.message}
+                  onChange={(event) => setContactForm((current) => ({ ...current, message: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB] resize-none"
                 ></textarea>
               </div>
+              {contactError ? <p className="text-sm text-red-600">{contactError}</p> : null}
+              {contactStatus === 'sent' ? (
+                <p className="text-sm text-[#843A7F]">Message sent. We will reply by email.</p>
+              ) : null}
               <button
-                type="button"
-                className="mt-2 w-full rounded-xl bg-[#843A7F] text-white font-bold py-4 hover:bg-[#6f3069] transition text-sm"
+                type="submit"
+                disabled={contactStatus === 'sending'}
+                className="mt-2 w-full rounded-xl bg-[#843A7F] text-white font-bold py-4 hover:bg-[#6f3069] transition text-sm disabled:opacity-60"
               >
-                Submit Message
+                {contactStatus === 'sending' ? 'Sending...' : 'Submit Message'}
               </button>
             </form>
           </div>
@@ -853,6 +909,9 @@ const Landing = () => {
             </Link>
             <Link to="/privacy" className="hover:text-[#843A7F] transition">
               Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-[#843A7F] transition">
+              Terms of Use
             </Link>
           </nav>
         </div>

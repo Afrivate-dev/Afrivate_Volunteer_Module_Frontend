@@ -10,6 +10,7 @@ export function getOrgName(item) {
   if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
     return "Organization";
   }
+  if (trimmed === "seed_enabler_org") return "AfriVate Seed Organization";
   return trimmed;
 }
 

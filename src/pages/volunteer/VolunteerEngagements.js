@@ -7,7 +7,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements as engagementsApi } from "../../services/api";
+import { collectPaged, engagements as engagementsApi } from "../../services/api";
 
 export default function VolunteerEngagements() {
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ export default function VolunteerEngagements() {
   const loadEngagements = async () => {
     try {
       setLoading(true);
-      const data = await engagementsApi.list();
+      const data = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
       if (Array.isArray(data) && data.length > 0) {
         const mapped = data.map((item) => {
           const volName =

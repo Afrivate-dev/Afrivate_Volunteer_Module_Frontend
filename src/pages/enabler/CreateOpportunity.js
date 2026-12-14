@@ -13,7 +13,15 @@ const STEPS = [
   { num: 4, label: "Review", sub: "Final summary" },
 ];
 
-const OPP_TYPES = ["volunteering","internship","mentorship","fellowship","contract","full-time","part-time"];
+const OPP_TYPES = [
+  { value: "volunteering", label: "Volunteering" },
+  { value: "internship", label: "Internship" },
+  { value: "mentorship", label: "Mentorship" },
+  { value: "fellowship", label: "Fellowship" },
+  { value: "contract", label: "Contract" },
+  { value: "full_time", label: "Full-time" },
+  { value: "part_time", label: "Part-time" },
+];
 const WORK_MODES = ["Remote","On-site","Hybrid"];
 const TIME_COMMITMENTS = ["Part-time (20h / week)","Full-time (40h / week)","Flexible","Weekends only","Evenings only"];
 
@@ -35,6 +43,8 @@ const CreateOpportunity = () => {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [posted, setPosted] = useState(false);
+  const [postedOpen, setPostedOpen] = useState(true);
+  const [draftId, setDraftId] = useState(null);
   const [publishOpen, setPublishOpen] = useState(true);
   const [formData, setFormData] = useState({
     title: "", description: "", keyResponsibilities: "", requirementsBenefits: "",
@@ -46,6 +56,7 @@ const CreateOpportunity = () => {
   const [showAddQuestion, setShowAddQuestion] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [posting, setPosting] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -61,37 +72,81 @@ const CreateOpportunity = () => {
 
   const removeCustomQuestion = (id) => setCustomQuestions((prev) => prev.filter((x) => x.id !== id));
 
+  const readError = (err, fallback) => {
+    const body = err?.body;
+    let msg = err?.message || fallback;
+    if (body && typeof body === "object") {
+      if (typeof body.detail === "string") msg = body.detail;
+      else if (Array.isArray(body.detail)) msg = body.detail.join(". ");
+      else {
+        const parts = Object.entries(body).map(([k, v]) => Array.isArray(v) ? `${k}: ${v.join(", ")}` : typeof v === "string" ? `${k}: ${v}` : "").filter(Boolean);
+        if (parts.length) msg = parts.join(". ");
+      }
+    }
+    return msg;
+  };
+
+  const buildPayload = (isOpen, link) => {
+    const combinedDesc = combineDescription({
+      description: formData.description, keyResponsibilities: formData.keyResponsibilities,
+      requirementsBenefits: formData.requirementsBenefits, aboutCompany: formData.aboutCompany,
+      applicationInstructions: formData.applicationInstructions, location: formData.location,
+      workModel: formData.workModel, timeCommitment: formData.timeCommitment, customQuestions,
+    });
+    const targetVal = parseInt(formData.targetApplicants, 10);
+    return {
+      title: formData.title.trim(), description: combinedDesc,
+      opportunity_type: formData.opportunityType || "volunteering",
+      link, is_open: isOpen,
+      target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
+      custom_questions: customQuestions.map((question) => question.question).filter(Boolean),
+    };
+  };
+
+  const persistOpportunity = async (isOpen) => {
+    if (!formData.title.trim() || !formData.description.trim()) {
+      throw new Error("Add a title and a description before saving.");
+    }
+    const link = createOpportunityLink(formData.title, formData.opportunityType);
+    if (!link.startsWith("https://")) throw new Error("Generated opportunity link must use HTTPS.");
+    const body = buildPayload(isOpen, link);
+    if (draftId) return opportunities.patch(draftId, body);
+    try {
+      return await opportunities.create(body);
+    } catch (err) {
+      const text = JSON.stringify(err?.body || "").toLowerCase();
+      if (!text.includes("already exists")) throw err;
+      const uniqueLink = `${link.replace(/\/$/, "")}-${Date.now().toString(36)}`.slice(0, 200);
+      return opportunities.create(buildPayload(isOpen, uniqueLink));
+    }
+  };
+
+  const rememberDraft = (saved) => {
+    if (saved?.id != null) setDraftId(saved.id);
+  };
+
+  const handleSaveDraft = async () => {
+    setSavingDraft(true);
+    try {
+      const saved = await persistOpportunity(false);
+      rememberDraft(saved);
+      setToast({ isOpen: true, message: "Draft saved. It stays hidden until you post it.", type: "success" });
+    } catch (err) {
+      setToast({ isOpen: true, message: readError(err, "Could not save the draft."), type: "error" });
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
   const handlePost = async () => {
     setPosting(true);
     try {
-      const combinedDesc = combineDescription({
-        description: formData.description, keyResponsibilities: formData.keyResponsibilities,
-        requirementsBenefits: formData.requirementsBenefits, aboutCompany: formData.aboutCompany,
-        applicationInstructions: formData.applicationInstructions, location: formData.location,
-        workModel: formData.workModel, timeCommitment: formData.timeCommitment, customQuestions,
-      });
-      const link = createOpportunityLink(formData.title, formData.opportunityType);
-      if (!link.startsWith("https://")) throw new Error("Generated opportunity link must use HTTPS.");
-      const targetVal = parseInt(formData.targetApplicants, 10);
-      await opportunities.create({
-        title: formData.title.trim(), description: combinedDesc,
-        opportunity_type: formData.opportunityType || "volunteering",
-        link, is_open: publishOpen,
-        target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
-      });
+      const saved = await persistOpportunity(publishOpen);
+      rememberDraft(saved);
+      setPostedOpen(publishOpen);
       setPosted(true);
     } catch (err) {
-      const body = err?.body;
-      let msg = err?.message || "Failed to post opportunity. Please try again.";
-      if (body && typeof body === "object") {
-        if (typeof body.detail === "string") msg = body.detail;
-        else if (Array.isArray(body.detail)) msg = body.detail.join(". ");
-        else {
-          const parts = Object.entries(body).map(([k, v]) => Array.isArray(v) ? `${k}: ${v.join(", ")}` : typeof v === "string" ? `${k}: ${v}` : "").filter(Boolean);
-          if (parts.length) msg = parts.join(". ");
-        }
-      }
-      setToast({ isOpen: true, message: msg, type: "error" });
+      setToast({ isOpen: true, message: readError(err, "Failed to post opportunity. Please try again."), type: "error" });
     } finally {
       setPosting(false);
     }
@@ -107,9 +162,11 @@ const CreateOpportunity = () => {
             <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-white text-2xl">✓</span>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-3">Opportunity posted!</h1>
+            <h1 className="text-3xl font-bold text-gray-900 mb-3">{postedOpen ? "Opportunity posted!" : "Draft saved"}</h1>
             <p className="text-gray-500 max-w-md mx-auto mb-8">
-              Your opportunity is now live and visible to volunteers. You will receive notifications as soon as candidates begin applying or expressing interest.
+              {postedOpen
+                ? "Your opportunity is now live and visible to volunteers. You will receive notifications as soon as candidates begin applying or expressing interest."
+                : "This opportunity is hidden from volunteers. It is listed under Posted Opportunities as closed until you publish it."}
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
               <button onClick={() => navigate("/enabler/opportunities-posted")}
@@ -125,8 +182,8 @@ const CreateOpportunity = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-4 text-xl">➕</div>
             <h3 className="font-bold text-gray-900 mb-1">Post Another</h3>
-            <p className="text-sm text-gray-500">Ready to scale? Create another opportunity using your saved templates.</p>
-            <button onClick={() => { setPosted(false); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"Hybrid",location:"",timeCommitment:"",opportunityType:"volunteering" }); setCustomQuestions([]); }}
+            <p className="text-sm text-gray-500">Create another opportunity for volunteers to find.</p>
+            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"Hybrid",location:"",timeCommitment:"",opportunityType:"volunteering" }); setCustomQuestions([]); }}
               className="mt-3 text-[#8D4087] text-sm font-semibold hover:underline">Post now →</button>
           </div>
         </div>
@@ -233,7 +290,7 @@ const CreateOpportunity = () => {
                     <div className="relative">
                       <select name="opportunityType" value={formData.opportunityType} onChange={handleInputChange}
                         className={inputCls + " appearance-none pr-8 capitalize"}>
-                        {OPP_TYPES.map((t) => <option key={t} value={t} className="capitalize">{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+                        {OPP_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                       </select>
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>
                     </div>
@@ -258,8 +315,10 @@ const CreateOpportunity = () => {
                 <div className="flex items-center justify-end gap-4">
                   <button onClick={() => navigate(-1)}
                     className="text-sm text-gray-400 font-semibold hover:text-gray-600 mr-auto">Cancel</button>
-                  <button onClick={() => setToast({ isOpen: true, message: "Draft saved!", type: "success" })}
-                    className="text-sm text-gray-500 font-semibold hover:text-gray-700">Save as Draft</button>
+                  <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
+                    className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                    {savingDraft ? "Saving..." : "Save as Draft"}
+                  </button>
                   <button onClick={() => setCurrentStep(2)} disabled={!formData.title.trim() || !formData.description.trim()}
                     className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
                     Next →
@@ -315,10 +374,12 @@ const CreateOpportunity = () => {
                     ← Back
                   </button>
                   <div className="flex items-center gap-4">
-                    <button onClick={() => setToast({ isOpen: true, message: "Draft saved!", type: "success" })}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700">Save as Draft</button>
-                    <button onClick={() => setCurrentStep(3)}
-                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors flex items-center gap-2">
+                    <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
+                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                      {savingDraft ? "Saving..." : "Save as Draft"}
+                    </button>
+                    <button onClick={() => setCurrentStep(3)} disabled={!formData.keyResponsibilities.trim() || !formData.requirementsBenefits.trim()}
+                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
                       Next →
                     </button>
                   </div>
@@ -410,8 +471,10 @@ const CreateOpportunity = () => {
                     ← Back
                   </button>
                   <div className="flex items-center gap-4">
-                    <button onClick={() => setToast({ isOpen: true, message: "Draft saved!", type: "success" })}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700">Save as Draft</button>
+                    <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
+                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                      {savingDraft ? "Saving..." : "Save as Draft"}
+                    </button>
                     <button onClick={() => setCurrentStep(4)} disabled={!formData.location.trim() || !formData.timeCommitment.trim()}
                       className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
                       Preview &amp; review →

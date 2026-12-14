@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Bell, X, Check, ExternalLink } from "lucide-react";
 import { useUser } from "../../context/UserContext";
-import { notifications } from "../../services/api";
+import { collectPaged, notifications } from "../../services/api";
+import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -20,11 +21,9 @@ export default function NotificationModal({ isOpen, onClose }) {
     let isMounted = true;
     setLoading(true);
 
-    notifications
-      .list()
-      .then((res) => {
+    collectPaged((page) => notifications.list({ page, page_size: 50 }))
+      .then((raw) => {
         if (!isMounted) return;
-        const raw = Array.isArray(res) ? res : res?.results || [];
         setItems(raw);
       })
       .catch((err) => {
@@ -221,7 +220,7 @@ export default function NotificationModal({ isOpen, onClose }) {
 
                     <div className="flex items-center justify-between pt-2 border-t border-gray-100/80 text-xs">
                       {item.link ? (
-                        item.link.startsWith("/") ? (
+                        item.link.startsWith("/") && !item.link.startsWith("//") ? (
                           <Link
                             to={item.link}
                             onClick={onClose}
@@ -230,9 +229,9 @@ export default function NotificationModal({ isOpen, onClose }) {
                             <span>View details</span>
                             <ExternalLink size={12} />
                           </Link>
-                        ) : (
+                        ) : getSafeExternalUrl(item.link) ? (
                           <a
-                            href={item.link}
+                            href={getSafeExternalUrl(item.link)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-[#0B7B69] hover:underline font-semibold"
@@ -240,7 +239,7 @@ export default function NotificationModal({ isOpen, onClose }) {
                             <span>View details</span>
                             <ExternalLink size={12} />
                           </a>
-                        )
+                        ) : null
                       ) : (
                         <span />
                       )}

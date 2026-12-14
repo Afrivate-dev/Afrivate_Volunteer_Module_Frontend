@@ -118,6 +118,7 @@ export default function OrganizationLayout({
     activeItem === "Volunteer Engagements" ||
     location.pathname === "/enabler/opportunities-posted" ||
     location.pathname.startsWith("/enabler/opportunity/") ||
+    location.pathname.startsWith("/enabler/engagement/") ||
     location.pathname.startsWith("/enabler/edit-opportunity/");
 
   const isVerificationActive =
@@ -199,7 +200,8 @@ export default function OrganizationLayout({
                   location.pathname === "/enabler/verification-status") ||
                 (item.name === "Volunteer Engagements" &&
                   (location.pathname === "/enabler/opportunities-posted" ||
-                    location.pathname.startsWith("/enabler/opportunity/"))) ||
+                    location.pathname.startsWith("/enabler/opportunity/") ||
+                    location.pathname.startsWith("/enabler/engagement/"))) ||
                 (item.name === "Credentials" &&
                   (location.pathname === "/enabler/credentials" ||
                     location.pathname === "/enabler/attestations")) ||
@@ -389,7 +391,7 @@ export default function OrganizationLayout({
                   {displayName}
                 </p>
                 <p className="text-[10px] text-gray-400 truncate">
-                  {displayEmail || "organization@afrivate.com"}
+                  {displayEmail || "Email not added"}
                 </p>
               </div>
             </div>
