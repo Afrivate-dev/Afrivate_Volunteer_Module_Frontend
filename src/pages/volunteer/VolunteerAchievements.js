@@ -33,18 +33,23 @@ export default function VolunteerAchievements() {
 
   const [achievementsList, setAchievementsList] = useState([]);
 
-  const handleSaveGoal = (e) => {
+  const handleSaveGoal = async (e) => {
     e.preventDefault();
     const target = parseInt(targetValue, 10) || 2;
     const goal = {
       title: `${goalType}: ${targetValue}`,
       period: targetDate ? `Goal period until ${targetDate}` : "Continuous tracking",
       target,
+      public: showPublic,
     };
-    savePersonalGoal(goal);
+    const savedOnAccount = await savePersonalGoal(goal);
     setActiveGoal(describeGoal(goal, verifiedCount));
     setIsModalOpen(false);
-    setToastMessage("Personal volunteering goal saved!");
+    setToastMessage(
+      savedOnAccount
+        ? "Personal volunteering goal saved."
+        : "This goal is saved in this browser. It could not be saved on your account."
+    );
     setTimeout(() => setToastMessage(null), 4000);
   };
 
@@ -100,7 +105,7 @@ export default function VolunteerAchievements() {
             description: "Completed your first organization-attested volunteer engagement.",
             dateEarned: firstDate || "Pending completion",
             project: firstEng
-              ? `${firstEng.title || firstEng.role || "Volunteer Engagement"} · ${firstEng.organization_name || "Verified Organization"}`
+              ? [firstEng.title || firstEng.role || "Untitled engagement", firstEng.organization_name].filter(Boolean).join(" · ")
               : "Complete your first volunteer engagement to unlock",
             requirement: "1 Verified Engagement",
           },
@@ -150,6 +155,7 @@ export default function VolunteerAchievements() {
         } catch (profileError) {
           console.warn("Could not load the saved personal goal", profileError);
         }
+        setShowPublic(stored?.public === true);
         const described = describeGoal(stored, engagementsFailed ? 0 : verifiedCount);
         setActiveGoal(
           engagementsFailed && described
@@ -329,7 +335,10 @@ export default function VolunteerAchievements() {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            setShowPublic(activeGoal?.public === true);
+            setIsModalOpen(true);
+          }}
           className="w-full sm:w-auto bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
         >
           <Plus size={16} strokeWidth={2.5} />
@@ -528,7 +537,10 @@ export default function VolunteerAchievements() {
                 Active personal goal
               </h3>
               <button
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+            setShowPublic(activeGoal?.public === true);
+            setIsModalOpen(true);
+          }}
                 className="border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-lg transition"
               >
                 Edit goal

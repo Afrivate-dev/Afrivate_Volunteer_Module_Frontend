@@ -39,7 +39,7 @@ export default function EditOpportunity() {
     requirementsBenefits: "",
     aboutCompany: "",
     applicationInstructions: "",
-    workModel: "Hybrid",
+    workModel: "",
     location: "",
     timeCommitment: "",
     opportunityType: "volunteering",
@@ -52,6 +52,7 @@ export default function EditOpportunity() {
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [opportunityFound, setOpportunityFound] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [savedLink, setSavedLink] = useState("");
   const [isOpen, setIsOpen] = useState(true);
 
@@ -70,7 +71,7 @@ export default function EditOpportunity() {
             requirementsBenefits: parsed.requirementsBenefits || "",
             aboutCompany: parsed.aboutCompany || "",
             applicationInstructions: parsed.applicationInstructions || "",
-            workModel: parsed.workModel || "Hybrid",
+            workModel: parsed.workModel || "",
             location: parsed.location || "",
             timeCommitment: parsed.timeCommitment || "",
             opportunityType: data.opportunity_type || "volunteering",
@@ -92,6 +93,7 @@ export default function EditOpportunity() {
       } catch (err) {
         console.error("Error loading opportunity:", err);
         setOpportunityFound(false);
+        setLoadError(err?.status === 404 ? "" : "This opportunity could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -263,7 +265,7 @@ export default function EditOpportunity() {
         </div>
       ) : !opportunityFound ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-lg mx-auto">
-          <p className="text-gray-500 text-sm mb-4">Opportunity could not be found.</p>
+          <p className="text-gray-500 text-sm mb-4">{loadError || "Opportunity could not be found."}</p>
           <button
             onClick={() => navigate("/enabler/opportunities-posted")}
             className="bg-[#843A7F] text-white px-5 py-2.5 rounded-xl font-semibold text-xs shadow-sm hover:bg-[#6e2e6a] transition"
@@ -432,6 +434,7 @@ export default function EditOpportunity() {
                     onChange={handleInputChange}
                     className={selectCls}
                   >
+                    <option value="">Not specified</option>
                     <option value="Hybrid">Hybrid</option>
                     <option value="Remote">Remote</option>
                     <option value="On-site">On-site</option>

@@ -10,6 +10,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const [opportunity, setOpportunity] = useState(null);
+  const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [issuedSuccess, setIssuedSuccess] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -74,9 +75,9 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
 
             found = {
               id: engData.id,
-              title: engData.title || engData.opportunity_title || "Volunteer Engagement",
+              title: engData.title || engData.opportunity_title || "Untitled engagement",
               role: engData.role || "Volunteer",
-              organization: engData.organization_name || "AfriVate Organization",
+              organization: engData.organization_name || "Organisation not named",
               status: statusText,
               statusType,
               summary:
@@ -112,6 +113,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
           }
         } catch (err) {
           console.warn("Could not load engagement details from API", err);
+          if (err?.status !== 404) setLoadError("This engagement could not be loaded.");
         }
       }
 
@@ -129,9 +131,9 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
               found = {
                 id: apiData.id,
                 kind: "opportunity",
-                title: apiData.title || "Volunteer Engagement",
+                title: apiData.title || "Untitled engagement",
                 role: apiData.opportunity_type || "Volunteer Role",
-                organization: getOrgName(apiData) || "AfriVate Organization",
+                organization: getOrgName(apiData) === "Organization" ? "Organisation not named" : getOrgName(apiData),
                 status: apiData.is_open ? "Open" : "Hidden",
                 statusType: apiData.is_open ? "emerald" : "gray",
                 summary: parsed.description || apiData.description || "No description yet.",
@@ -149,6 +151,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
             }
           } catch (err) {
             console.warn("Could not load opportunity details from API", err);
+            if (err?.status !== 404) setLoadError("This opportunity could not be loaded.");
           }
       }
 
@@ -177,7 +180,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
             Engagement not found
           </h2>
           <p className="text-xs text-gray-500 mb-6">
-            The volunteer engagement you are trying to view does not exist or has been removed.
+            {loadError || "The volunteer engagement you are trying to view does not exist or has been removed."}
           </p>
           <button
             onClick={() => navigate("/enabler/opportunities-posted")}
@@ -191,15 +194,15 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
   }
 
   const {
-    title = "Volunteer Engagement",
-    role = "Volunteer",
-    organization: orgName = "Organization",
+    title = "Untitled engagement",
+    role = "Role not recorded",
+    organization: orgName = "Organisation not named",
     status = "Active",
     statusType = "emerald",
-    summary = "Volunteer contribution details.",
+    summary = "No summary has been recorded for this engagement.",
     dates = "—",
     hours = "—",
-    project = "Project",
+    project = "—",
     skills = [],
     volunteer = {
       name: "Volunteer",

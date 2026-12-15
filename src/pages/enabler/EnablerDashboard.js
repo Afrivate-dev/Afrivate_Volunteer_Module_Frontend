@@ -156,7 +156,7 @@ export default function EnablerDashboard() {
             initials,
             email: record.volunteer_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
-            engagement: record.role_title || "Volunteer Engagement",
+            engagement: record.role_title || "Untitled engagement",
             status: "Awaiting review",
             statusCls: "bg-amber-50 text-amber-700 border-amber-200/60",
             dotCls: "bg-amber-500",
@@ -184,7 +184,7 @@ export default function EnablerDashboard() {
             initials,
             email: e.volunteer_email || "",
             avatarBg: isAttested ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800",
-            engagement: e.role_title || "Volunteer Engagement",
+            engagement: e.role_title || "Untitled engagement",
             status: isAttested ? "Credential issued" : "Confirmed",
             statusCls: isAttested
               ? "bg-blue-50 text-blue-700 border-blue-200/60"
