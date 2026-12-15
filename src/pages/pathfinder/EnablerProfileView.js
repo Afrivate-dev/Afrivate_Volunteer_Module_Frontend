@@ -47,7 +47,10 @@ const EnablerProfileView = () => {
       const bookmarksList = normalizeBookmarkList(raw);
       const foundBookmark = findEnablerBookmarkRow(bookmarksList, enablerId);
       setIsBookmarked(!!foundBookmark);
-    } catch (err) { console.error("Error checking bookmark status:", err); }
+    } catch (err) {
+      console.error("Error checking bookmark status:", err);
+      setToast({ isOpen: true, message: "Saved organisations could not be loaded.", type: "error" });
+    }
   };
 
   const handleBookmark = async () => {

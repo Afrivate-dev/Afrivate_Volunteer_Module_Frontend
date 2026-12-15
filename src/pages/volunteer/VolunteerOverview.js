@@ -32,6 +32,7 @@ export default function VolunteerOverview() {
   const [loading, setLoading] = useState(true);
   const [matches, setMatches] = useState([]);
   const [matchesNote, setMatchesNote] = useState("");
+  const [loadNote, setLoadNote] = useState("");
   const [storedGoal, setStoredGoal] = useState(() => loadPersonalGoal());
 
   const firstName =
@@ -52,16 +53,25 @@ export default function VolunteerOverview() {
           profileApi.pathfinderGet(),
         ]);
 
+        const engagementsFailed = engRes.status !== "fulfilled";
+        const credentialsFailed = credRes.status !== "fulfilled";
+        const profileFailed = pfRes.status !== "fulfilled";
+        const notes = [];
+        if (engagementsFailed) notes.push("Your engagements could not be loaded.");
+        if (credentialsFailed) notes.push("Your credentials could not be loaded.");
+        if (profileFailed) notes.push("Your profile could not be loaded.");
+        setLoadNote(notes.join(" "));
+
         const engList =
-          engRes.status === "fulfilled" && Array.isArray(engRes.value)
+          !engagementsFailed && Array.isArray(engRes.value)
             ? engRes.value
             : [];
         const credList =
-          credRes.status === "fulfilled" && Array.isArray(credRes.value)
+          !credentialsFailed && Array.isArray(credRes.value)
             ? credRes.value
             : [];
         const pfData =
-          pfRes.status === "fulfilled" && pfRes.value ? pfRes.value : null;
+          !profileFailed && pfRes.value ? pfRes.value : null;
         setStoredGoal(goalFromProfile(pfData));
 
         const verified = engList.filter(
@@ -82,10 +92,10 @@ export default function VolunteerOverview() {
         );
 
         setStats({
-          verifiedEngagements: verified.length,
-          credentialsEarned: credList.length || verified.length,
-          verifiedHours: hours,
-          pendingConfirmations: pending.length,
+          verifiedEngagements: engagementsFailed ? null : verified.length,
+          credentialsEarned: credentialsFailed ? null : credList.length,
+          verifiedHours: engagementsFailed ? null : hours,
+          pendingConfirmations: engagementsFailed ? null : pending.length,
         });
 
         // Derive real skills from verified engagements and pathfinder profile
@@ -145,6 +155,7 @@ export default function VolunteerOverview() {
             if (Array.isArray(data) || !data?.next || batch.length === 0) break;
           }
           let appliedIds = new Set();
+          let applicationsFailed = false;
           try {
             const rows = [];
             for (let page = 1; page <= 10; page += 1) {
@@ -153,10 +164,15 @@ export default function VolunteerOverview() {
               rows.push(...batch);
               if (Array.isArray(apps) || !apps?.next || batch.length === 0) break;
             }
-            appliedIds = new Set(rows.map((row) => String(row.opportunity)));
+            appliedIds = new Set(rows.map((row) => String(row.opportunity ?? row.opportunity_id)));
           } catch (applicationError) {
             console.warn("Could not load applications for recommendations", applicationError);
+            applicationsFailed = true;
           }
+          if (applicationsFailed) {
+            setMatches([]);
+            setMatchesNote("Recommendations are hidden because your applications could not be loaded.");
+          } else {
           const ranked = open
             .map((opp) => {
               const text = opportunityMatchText(opp);
@@ -168,9 +184,12 @@ export default function VolunteerOverview() {
             .slice(0, 4);
           setMatches(ranked);
           setMatchesNote(ranked.length ? "" : "None of the open opportunities match your skills yet.");
+          }
         }
       } catch (e) {
         console.warn("Failed to load volunteer data", e);
+        setMatches([]);
+        setMatchesNote("Recommendations could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -196,6 +215,9 @@ export default function VolunteerOverview() {
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
           Track your contributions and share verified records of your experience.
         </p>
+        {loadNote && (
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-4">{loadNote}</p>
+        )}
       </div>
 
       {/* ══════════════════════════════════════════════════════
@@ -213,7 +235,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.verifiedEngagements}
+            {loading || stats.verifiedEngagements == null ? "—" : stats.verifiedEngagements}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-2">
             <TrendingUp size={13} />
@@ -232,7 +254,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.credentialsEarned}
+            {loading || stats.credentialsEarned == null ? "—" : stats.credentialsEarned}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-2">
             <TrendingUp size={13} />
@@ -251,7 +273,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.verifiedHours}
+            {loading || stats.verifiedHours == null ? "—" : stats.verifiedHours}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-teal-600 mt-2">
             <span>Organization attested</span>
@@ -269,7 +291,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.pendingConfirmations}
+            {loading || stats.pendingConfirmations == null ? "—" : stats.pendingConfirmations}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 mt-2">
             <span>Awaiting organization review</span>
