@@ -9,6 +9,7 @@ const NavBar = () => {
   const navigate = useNavigate();
   const { user, logout, loading: userLoading } = useUser();
   const [profilePic, setProfilePic] = useState(null);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const [unreadCount, setUnreadCount] = useState(null);
   const [unreadUnavailable, setUnreadUnavailable] = useState(false);
 
@@ -18,9 +19,10 @@ const NavBar = () => {
       setProfilePic(rawPic);
       return;
     }
+    setPhotoUnavailable(false);
     profile.pictureGet().then(picData => {
       if (picData?.profile_pic) setProfilePic(picData.profile_pic);
-    }).catch(() => {});
+    }).catch(() => setPhotoUnavailable(true));
   }, [user]);
 
   useEffect(() => {
@@ -129,6 +131,9 @@ const NavBar = () => {
               </div>
             )}
             <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{userLoading ? " " : profileInfo.name}</p>
+            {photoUnavailable && !profilePic && !userLoading && (
+              <p className="text-xs text-amber-800 mt-1 px-2">Profile photo could not be loaded.</p>
+            )}
             {!userLoading && profileInfo.title ? (
               <p className="font-sans text-sm text-[#797979] truncate px-2">{profileInfo.title}</p>
             ) : null}

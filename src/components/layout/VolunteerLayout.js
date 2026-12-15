@@ -32,9 +32,10 @@ export default function VolunteerLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { count: unreadCount, unavailable: unreadUnavailable } = useUnreadNotifications();
 
@@ -47,18 +48,21 @@ export default function VolunteerLayout({
           setProfilePic(pic.profile_pic);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setPhotoUnavailable(true);
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const displayName =
-    user?.name ||
-    (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
-    (user?.email ? user.email.split("@")[0] : "") ||
-    NAME_UNKNOWN;
+  const displayName = userLoading
+    ? ""
+    : user?.name ||
+      (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
+      (user?.email ? user.email.split("@")[0] : "") ||
+      NAME_UNKNOWN;
 
   const displayEmail =
     user?.email ||
@@ -233,6 +237,11 @@ export default function VolunteerLayout({
               {displayEmail && (
                 <p className="text-[10px] text-white/60 truncate mt-0.5">
                   {displayEmail}
+                </p>
+              )}
+              {photoUnavailable && !profilePic && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Profile photo could not be loaded.
                 </p>
               )}
             </div>

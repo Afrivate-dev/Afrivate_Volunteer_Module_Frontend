@@ -170,8 +170,14 @@ const ApplyApplication = () => {
     if (!file) return;
     setSavingToProfile(true);
     try {
+      const documentName = file.name.replace(/\.[^/.]+$/, "");
+      if (!documentName) {
+        setToast({ isOpen: true, message: "This file needs a name before it can be saved to your profile.", type: "error" });
+        setSavingToProfile(false);
+        return;
+      }
       const fd = new FormData();
-      fd.append("document_name", file.name.replace(/\.[^/.]+$/, "") || "CV");
+      fd.append("document_name", documentName);
       fd.append("document", file);
       await apiClient.profile.credentialsCreate(fd);
       const newList = await apiClient.profile.credentialsListAll();

@@ -59,6 +59,7 @@ export default function EnablerDashboard() {
     credentialsIssued: null,
     pendingConfirmations: null,
   });
+  const [refreshKey, setRefreshKey] = useState(0);
   const [recentEngagements, setRecentEngagements] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
 
@@ -268,7 +269,7 @@ export default function EnablerDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   const organizationName =
     org?.name ||
@@ -324,6 +325,7 @@ export default function EnablerDashboard() {
       <CreateEngagementModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+        onCreated={() => setRefreshKey((current) => current + 1)}
       />
 
       {/* ══════════════════════════════════════════════════════

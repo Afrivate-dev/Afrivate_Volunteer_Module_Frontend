@@ -7,9 +7,10 @@ import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 const EnablerNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [unreadCount, setUnreadCount] = useState(null);
   const [unreadUnavailable, setUnreadUnavailable] = useState(false);
 
@@ -19,9 +20,10 @@ const EnablerNavbar = () => {
       setProfilePic(rawPic);
       return;
     }
+    setPhotoUnavailable(false);
     profile.pictureGet().then(picData => {
       if (picData?.profile_pic) setProfilePic(picData.profile_pic);
-    }).catch(() => {});
+    }).catch(() => setPhotoUnavailable(true));
   }, [user]);
 
   useEffect(() => {
@@ -58,6 +60,7 @@ const EnablerNavbar = () => {
   };
 
   const getDisplayName = () => {
+    if (userLoading) return "";
     return user?.raw?.name || user?.name || "Name not recorded";
   };
 
@@ -112,7 +115,12 @@ const EnablerNavbar = () => {
                 <i className="fa-solid fa-user text-[#8D4087]"></i>
               </div>
             )}
-            <p className="font-sans text-lg font-bold text-[#8D4087]">{getDisplayName()}</p>
+            <div className="min-w-0">
+              <p className="font-sans text-lg font-bold text-[#8D4087] truncate">{getDisplayName()}</p>
+              {photoUnavailable && !profilePic && !userLoading && (
+                <p className="text-xs text-amber-800">Profile photo could not be loaded.</p>
+              )}
+            </div>
           </Link>
 
           <ul className="flex-1 px-3 space-y-2">

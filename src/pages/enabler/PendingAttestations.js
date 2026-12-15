@@ -113,10 +113,10 @@ export default function PendingAttestations() {
                   <div className="flex-1 space-y-5">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center font-bold text-gray-500 text-lg">
-                        {record.volunteer_name ? record.volunteer_name.charAt(0).toUpperCase() : 'V'}
+                        {record.volunteer_name ? record.volunteer_name.charAt(0).toUpperCase() : '—'}
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-gray-900">{record.volunteer_name}</h3>
+                        <h3 className="text-lg font-bold text-gray-900">{record.volunteer_name || "Name not recorded"}</h3>
                         <p className="text-sm text-[#8D4087] font-semibold">{record.role_title}</p>
                       </div>
                     </div>
@@ -124,11 +124,13 @@ export default function PendingAttestations() {
                     <div className="flex flex-wrap gap-4 text-sm text-gray-600 bg-gray-50 p-3 rounded-xl border border-gray-100">
                       <div className="flex items-center gap-1.5">
                         <Clock className="w-4 h-4 text-gray-400" />
-                        <span className="font-medium text-gray-900">{record.total_hours || '0'} hrs logged</span>
+                        <span className="font-medium text-gray-900">{record.total_hours == null || record.total_hours === "" ? "Hours not recorded" : `${record.total_hours} hrs logged`}</span>
                       </div>
                       <div className="hidden sm:block text-gray-300">|</div>
                       <div>
-                        {record.start_date} to {record.end_date || 'Present'}
+                        {record.start_date || record.end_date
+                          ? `${record.start_date || "—"} to ${record.end_date || "—"}`
+                          : "Dates not recorded"}
                       </div>
                     </div>
 

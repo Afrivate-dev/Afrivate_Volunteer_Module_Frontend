@@ -35,10 +35,15 @@ export default function VolunteerAchievements() {
 
   const handleSaveGoal = async (e) => {
     e.preventDefault();
-    const target = parseInt(targetValue, 10) || 2;
+    const target = parseInt(targetValue, 10);
+    if (!Number.isFinite(target) || target <= 0) {
+      setToastMessage("Enter how many engagements this goal is for.");
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
     const goal = {
       title: `${goalType}: ${targetValue}`,
-      period: targetDate ? `Goal period until ${targetDate}` : "Continuous tracking",
+      period: targetDate ? `Goal period until ${targetDate}` : "",
       target,
       public: showPublic,
     };
@@ -75,10 +80,13 @@ export default function VolunteerAchievements() {
             e.certificate_id
         );
 
-        const totalHours = verified.reduce(
-          (sum, e) => sum + (Number(e.hours_contributed) || 0),
-          0
-        );
+        const hoursRecorded = verified.every((e) => {
+          const raw = e.hours_contributed;
+          return raw != null && raw !== "" && Number.isFinite(Number(raw));
+        });
+        const totalHours = hoursRecorded
+          ? verified.reduce((sum, e) => sum + Number(e.hours_contributed), 0)
+          : null;
 
         const verifiedCount = verified.length;
 
@@ -103,7 +111,7 @@ export default function VolunteerAchievements() {
             status: verifiedCount >= 1 ? "earned" : "locked",
             title: "First Verified Engagement",
             description: "Completed your first organization-attested volunteer engagement.",
-            dateEarned: firstDate || "Pending completion",
+            dateEarned: verifiedCount >= 1 ? (firstDate || "Date not recorded") : "Not earned yet",
             project: firstEng
               ? [firstEng.title || firstEng.role || "Untitled engagement", firstEng.organization_name].filter(Boolean).join(" · ")
               : "Complete your first volunteer engagement to unlock",
@@ -118,24 +126,24 @@ export default function VolunteerAchievements() {
           },
           {
             id: "ach-3",
-            status: totalHours >= 50 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 50 ? "earned" : "locked",
             title: "50 Verified Hours Milestone",
             description: "Document 50 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 50 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 50 Verified Hours`,
           },
           {
             id: "ach-4",
-            status: totalHours >= 100 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 100 ? "earned" : "locked",
             title: "100 Verified Hours Milestone",
             description: "Document 100 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 100 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 100 Verified Hours`,
           },
           {
             id: "ach-5",
-            status: totalHours >= 250 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 250 ? "earned" : "locked",
             title: "Community Champion Milestone",
             description: "Document 250 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 250 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 250 Verified Hours`,
           },
         ];
 

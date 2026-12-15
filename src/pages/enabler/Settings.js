@@ -168,7 +168,12 @@ const Settings = () => {
     setUploadingDoc(true);
     try {
       const fd = new FormData();
-      const name = documentName.trim() || documentFile.name.replace(/\.[^/.]+$/, "") || "Company Document";
+      const name = documentName.trim() || documentFile.name.replace(/\.[^/.]+$/, "");
+      if (!name) {
+        setToast({ isOpen: true, message: "Add a document name before uploading.", type: "error" });
+        setUploadingDoc(false);
+        return;
+      }
       fd.append("document_name", name);
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);

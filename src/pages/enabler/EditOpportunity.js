@@ -42,7 +42,7 @@ export default function EditOpportunity() {
     workModel: "",
     location: "",
     timeCommitment: "",
-    opportunityType: "volunteering",
+    opportunityType: "",
     targetApplicants: "",
   });
 
@@ -54,7 +54,7 @@ export default function EditOpportunity() {
   const [opportunityFound, setOpportunityFound] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [savedLink, setSavedLink] = useState("");
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(null);
 
   useEffect(() => {
     document.title = "Edit Opportunity - AfriVate";
@@ -74,12 +74,12 @@ export default function EditOpportunity() {
             workModel: parsed.workModel || "",
             location: parsed.location || "",
             timeCommitment: parsed.timeCommitment || "",
-            opportunityType: data.opportunity_type || "volunteering",
+            opportunityType: data.opportunity_type || "",
             targetApplicants:
               data.target_applicants != null ? String(data.target_applicants) : "",
           });
           setSavedLink(data.link || "");
-          setIsOpen(data.is_open !== false);
+          setIsOpen(data.is_open === true ? true : data.is_open === false ? false : null);
 
           const fromApi = Array.isArray(data.custom_questions) ? data.custom_questions : [];
           const fromDescription = Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [];
@@ -124,6 +124,10 @@ export default function EditOpportunity() {
       setErrorMessage("Please enter both the opportunity title and description.");
       return;
     }
+    if (!formData.opportunityType) {
+      setErrorMessage("Choose a type before saving. A missing type is not saved as volunteering.");
+      return;
+    }
 
     setSaving(true);
     setErrorMessage(null);
@@ -154,7 +158,7 @@ export default function EditOpportunity() {
         description: combinedDesc,
         opportunity_type: formData.opportunityType,
         link,
-        is_open: isOpen,
+        ...(isOpen === true || isOpen === false ? { is_open: isOpen } : {}),
         custom_questions: customQuestions.map((question) => question.question).filter(Boolean),
         target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
       });
@@ -300,6 +304,7 @@ export default function EditOpportunity() {
                     onChange={handleInputChange}
                     className={selectCls}
                   >
+                    <option value="">Select a type</option>
                     <option value="volunteering">Volunteering</option>
                     <option value="internship">Internship</option>
                     <option value="scholarship">Scholarship</option>

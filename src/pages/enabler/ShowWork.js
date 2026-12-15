@@ -192,7 +192,7 @@ export default function ShowWork() {
       return;
     }
     setSaving(true);
-    navigate('/enabler/congratulations');
+    navigate('/enabler/congratulations', { state: { submitted: true } });
   };
 
   if (loading) {
