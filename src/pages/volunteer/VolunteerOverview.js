@@ -576,7 +576,7 @@ export default function VolunteerOverview() {
                         </div>
 
                         <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                          {item.title || item.role || "Volunteer Engagement"}
+                          {item.title || item.role || "Untitled engagement"}
                         </h3>
                         <p className="text-xs text-gray-400 mt-0.5">
                           {item.role || "Volunteer"} · {item.organization_name || "Verified Organization"}

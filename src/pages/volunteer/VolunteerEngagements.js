@@ -83,7 +83,8 @@ export default function VolunteerEngagements() {
             avatarBg: "bg-teal-100 text-teal-800",
             volunteer: volName,
             role: item.role || item.opportunity_title || "Volunteer",
-            engagement: item.title || item.opportunity_title || "Volunteer Engagement",
+            engagement: item.title || item.opportunity_title || "Untitled engagement",
+            certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",
             status: statusText,
             statusCls,
@@ -251,8 +252,8 @@ export default function VolunteerEngagements() {
               {filtered.map((item) => (
                 <div
                   key={item.id}
-                  onClick={() => navigate(`/volunteer/credentials`)}
-                  className="p-5 hover:bg-gray-50/60 transition-colors cursor-pointer"
+                  onClick={() => item.certificateId && navigate(`/verify/${item.certificateId}`)}
+                  className={`p-5 hover:bg-gray-50/60 transition-colors ${item.certificateId ? "cursor-pointer" : ""}`}
                 >
                   <span className="text-xs font-semibold text-gray-500 block mb-1">
                     {item.volunteer}
@@ -279,10 +280,12 @@ export default function VolunteerEngagements() {
                     </span>
                   </div>
 
+                  {item.certificateId ? (
                   <div className="pt-3 border-t border-gray-100 flex items-center gap-1.5 text-xs font-semibold text-[#0B7B69]">
-                    <span>View engagement</span>
+                    <span>View credential</span>
                     <ArrowRight size={13} />
                   </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -304,8 +307,8 @@ export default function VolunteerEngagements() {
                   {filtered.map((item) => (
                     <tr
                       key={item.id}
-                      onClick={() => navigate(`/volunteer/credentials`)}
-                      className="hover:bg-gray-50/80 transition-colors cursor-pointer group"
+                      onClick={() => item.certificateId && navigate(`/verify/${item.certificateId}`)}
+                      className={`hover:bg-gray-50/80 transition-colors group ${item.certificateId ? "cursor-pointer" : ""}`}
                     >
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3.5">
@@ -352,10 +355,12 @@ export default function VolunteerEngagements() {
                       </td>
 
                       <td className="py-4 px-6 text-right">
+                        {item.certificateId ? (
                         <ChevronRight
                           size={18}
                           className="text-gray-300 group-hover:text-gray-600 transition-colors inline-block"
                         />
+                        ) : null}
                       </td>
                     </tr>
                   ))}

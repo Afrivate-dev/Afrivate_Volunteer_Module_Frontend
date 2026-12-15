@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage, opportunities, support } from '../services/api';
 import { getOrgName, navigateToVolunteerDetails } from '../utils/opportunityUtils';
+import { parseDescription } from '../utils/descriptionUtils';
 import {
   Search,
   ChevronRight,
@@ -128,6 +129,7 @@ const Landing = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState('');
   const [contactForm, setContactForm] = useState({ name: '', phone: '', email: '', message: '' });
   const [contactStatus, setContactStatus] = useState('idle');
   const [contactError, setContactError] = useState('');
@@ -180,19 +182,26 @@ const Landing = () => {
         const data = await opportunities.list({ is_open: true, page_size: 4 });
         const raw = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
         if (cancelled) return;
+        setJobsError('');
         setJobs(
-          raw.slice(0, 4).map((item, index) => ({
+          raw.slice(0, 4).map((item, index) => {
+            const parsed = parseDescription(item.description || '');
+            return {
             id: String(item.id),
-            title: item.title || 'Opportunity',
+            title: item.title || 'Untitled role',
             company: getOrgName(item),
-            location: item.location || 'Africa',
+            location: parsed.location || item.location || '—',
             type: item.opportunity_type || 'Volunteering',
             image: FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
-          }))
+            };
+          })
         );
       } catch (err) {
         console.error('Failed to load featured opportunities', err);
-        if (!cancelled) setJobs([]);
+        if (!cancelled) {
+          setJobs([]);
+          setJobsError('Featured opportunities could not be loaded.');
+        }
       } finally {
         if (!cancelled) setJobsLoading(false);
       }
@@ -512,6 +521,10 @@ const Landing = () => {
           {jobsLoading ? (
             <div className="py-16 flex justify-center">
               <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+            </div>
+          ) : jobsError ? (
+            <div className="rounded-2xl border border-amber-100 bg-amber-50 px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-gray-800">{jobsError}</p>
             </div>
           ) : jobs.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">

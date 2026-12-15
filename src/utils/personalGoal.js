@@ -10,6 +10,7 @@ export function loadPersonalGoal() {
       title: parsed.title.trim(),
       period: parsed.period || "Continuous tracking",
       target,
+      public: parsed.public === true,
     };
   } catch {
     return null;
@@ -25,26 +26,25 @@ export function goalFromProfile(profile) {
     title: goal.title.trim(),
     period: goal.period || "Continuous tracking",
     target,
+    public: goal.public === true,
   };
 }
 
 export async function savePersonalGoal(goal) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+  const payload = {
     title: goal.title,
     period: goal.period,
     target: goal.target,
-  }));
+    public: goal.public === true,
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   try {
     const { profile } = await import("../services/api");
-    await profile.pathfinderPatch({
-      personal_goal: {
-        title: goal.title,
-        period: goal.period,
-        target: goal.target,
-      },
-    });
+    await profile.pathfinderPatch({ personal_goal: payload });
+    return true;
   } catch (error) {
     console.warn("Could not save the personal goal on the account", error);
+    return false;
   }
 }
 

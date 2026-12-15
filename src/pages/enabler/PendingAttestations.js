@@ -8,6 +8,7 @@ export default function PendingAttestations() {
   const navigate = useNavigate();
   const [attestations, setAttestations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   // Modals state
   const [activeModal, setActiveModal] = useState(null); // 'attest' or 'dispute'
@@ -18,8 +19,11 @@ export default function PendingAttestations() {
     try {
       const data = await apiEngagements.pendingAttestations();
       setAttestations(data || []);
+      setLoadError('');
     } catch (err) {
       console.error("Failed to fetch pending attestations:", err);
+      setAttestations([]);
+      setLoadError('Pending attestations could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -89,7 +93,11 @@ export default function PendingAttestations() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          {attestations.length === 0 ? (
+          {loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 p-12 text-center shadow-sm">
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{loadError}</h3>
+            </div>
+          ) : attestations.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-200 p-12 flex flex-col items-center justify-center text-center shadow-sm">
               <div className="w-16 h-16 bg-[#FAF5FB] rounded-full flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8 text-[#8D4087]" />

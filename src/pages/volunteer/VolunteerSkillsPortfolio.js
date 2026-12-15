@@ -20,6 +20,7 @@ export default function VolunteerSkillsPortfolio() {
   const [isVisibilityModalOpen, setIsVisibilityModalOpen] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
 
   // New Skill Form
   const [newSkillName, setNewSkillName] = useState("");
@@ -31,7 +32,7 @@ export default function VolunteerSkillsPortfolio() {
     supportedSkills: 0,
     verifiedEngagements: 0,
     organizations: 0,
-    lastUpdated: "Today",
+    lastUpdated: "—",
   });
 
   useEffect(() => {
@@ -45,8 +46,14 @@ export default function VolunteerSkillsPortfolio() {
           profileApi.pathfinderGet(),
         ]);
 
-        const engs = engsRes.status === "fulfilled" && Array.isArray(engsRes.value) ? engsRes.value : [];
-        const pf = pfRes.status === "fulfilled" && pfRes.value ? pfRes.value : null;
+        const engagementsFailed = engsRes.status !== "fulfilled";
+        const profileFailed = pfRes.status !== "fulfilled";
+        const engs = !engagementsFailed && Array.isArray(engsRes.value) ? engsRes.value : [];
+        const pf = !profileFailed && pfRes.value ? pfRes.value : null;
+        const notes = [];
+        if (engagementsFailed) notes.push("Engagements could not be loaded.");
+        if (profileFailed) notes.push("Your profile skills could not be loaded.");
+        setLoadNote(notes.join(" "));
 
         const verified = engs.filter(
           (e) =>
@@ -72,9 +79,11 @@ export default function VolunteerSkillsPortfolio() {
                   name,
                   status: "Supported",
                   type: "supported",
-                  description: `Verified skill documented through your contributions with ${e.organization_name || "partner organization"}.`,
+                  description: e.organization_name
+                    ? `Verified skill documented through your contributions with ${e.organization_name}.`
+                    : "Verified skill from an attested engagement.",
                   engagementsCount: 0,
-                  primaryEngagement: e.title || e.role || "Volunteer Engagement",
+                  primaryEngagement: e.title || e.role || "Untitled engagement",
                 };
               }
               skillMap[name].engagementsCount += 1;
@@ -105,15 +114,31 @@ export default function VolunteerSkillsPortfolio() {
         setSkillsList(list);
 
         const supportedCount = list.filter((s) => s.type === "supported").length;
+        const dates = engs
+          .map((item) => new Date(item.updated_at || item.created_at || 0).getTime())
+          .filter((time) => time > 0);
         setSummaryStats({
-          supportedSkills: supportedCount,
-          verifiedEngagements: verified.length,
-          organizations: orgSet.size,
-          lastUpdated: "Today",
+          supportedSkills: engagementsFailed ? null : supportedCount,
+          verifiedEngagements: engagementsFailed ? null : verified.length,
+          organizations: engagementsFailed ? null : orgSet.size,
+          lastUpdated: dates.length
+            ? new Date(Math.max(...dates)).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "—",
         });
       } catch (e) {
         console.warn("Could not load backend engagements", e);
         setSkillsList([]);
+        setLoadNote("Skills could not be loaded.");
+        setSummaryStats({
+          supportedSkills: null,
+          verifiedEngagements: null,
+          organizations: null,
+          lastUpdated: "—",
+        });
       } finally {
         setLoading(false);
       }
@@ -508,10 +533,17 @@ export default function VolunteerSkillsPortfolio() {
             </div>
           </div>
 
+          {loadNote && skillsList.length > 0 && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{loadNote}</p>
+          )}
           {/* List of skills */}
           {loading ? (
             <div className="py-20 flex justify-center items-center">
               <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0B7B69] border-t-transparent" />
+            </div>
+          ) : skillsList.length === 0 && loadNote ? (
+            <div className="py-16 px-6 text-center">
+              <h3 className="text-sm font-bold text-gray-900">{loadNote}</h3>
             </div>
           ) : filteredSkills.length === 0 ? (
             <div className="py-16 px-6 text-center">
@@ -644,7 +676,7 @@ export default function VolunteerSkillsPortfolio() {
                 {/* Inner label */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-3xl sm:text-4xl font-bold text-gray-900 leading-none">
-                    {loading ? "—" : summaryStats.supportedSkills}
+                    {loading || summaryStats.supportedSkills == null ? "—" : summaryStats.supportedSkills}
                   </span>
                   <span className="text-[11px] text-gray-400 font-medium mt-1">
                     supported skills
@@ -660,7 +692,7 @@ export default function VolunteerSkillsPortfolio() {
                   Verified engagements
                 </span>
                 <span className="font-bold text-gray-900">
-                  {loading ? "—" : summaryStats.verifiedEngagements}
+                  {loading || summaryStats.verifiedEngagements == null ? "—" : summaryStats.verifiedEngagements}
                 </span>
               </div>
 
@@ -669,7 +701,7 @@ export default function VolunteerSkillsPortfolio() {
                   Organizations
                 </span>
                 <span className="font-bold text-gray-900">
-                  {loading ? "—" : summaryStats.organizations}
+                  {loading || summaryStats.organizations == null ? "—" : summaryStats.organizations}
                 </span>
               </div>
 
@@ -678,7 +710,7 @@ export default function VolunteerSkillsPortfolio() {
                   Last updated
                 </span>
                 <span className="font-bold text-gray-900">
-                  {summaryStats.lastUpdated}
+                  {loading ? "—" : summaryStats.lastUpdated}
                 </span>
               </div>
             </div>

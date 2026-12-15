@@ -60,6 +60,7 @@ const PathfinderProfile = () => {
             state: base.state || "", country: base.country || "", languages: data.languages || "",
             about: data.about || base.bio || "", workExperience: data.work_experience || "",
             skills, educations, certifications, socialLinks, documents,
+            publicGoal: data.public_goal && data.public_goal.title ? data.public_goal : null,
           });
           if (id != null) await checkBookmarkStatus(id);
         } else { setPathfinder(null); }
@@ -190,6 +191,12 @@ const PathfinderProfile = () => {
                   <Field label="About" value={pathfinder.about} />
                   <Field label="Work Experience" value={pathfinder.workExperience} />
                 </div>
+              </Section>
+            )}
+            {pathfinder.publicGoal && (
+              <Section title="Public goal">
+                <Field label="Goal" value={pathfinder.publicGoal.title} />
+                {pathfinder.publicGoal.period ? <Field label="Period" value={pathfinder.publicGoal.period} /> : null}
               </Section>
             )}
             {pathfinder.skills.length > 0 && (

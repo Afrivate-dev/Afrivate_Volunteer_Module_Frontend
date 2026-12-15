@@ -12,6 +12,8 @@ export default function NotificationModal({ isOpen, onClose }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [actionNote, setActionNote] = useState("");
 
   const canMarkRead = Boolean(user);
 
@@ -20,14 +22,20 @@ export default function NotificationModal({ isOpen, onClose }) {
 
     let isMounted = true;
     setLoading(true);
+    setLoadError("");
+    setActionNote("");
 
     collectPaged((page) => notifications.list({ page, page_size: 50 }))
       .then((raw) => {
         if (!isMounted) return;
         setItems(raw);
+        setLoadError("");
       })
       .catch((err) => {
         console.warn("Could not load notifications:", err);
+        if (!isMounted) return;
+        setItems([]);
+        setLoadError("Notifications could not be loaded.");
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -66,6 +74,7 @@ export default function NotificationModal({ isOpen, onClose }) {
       );
     } catch (err) {
       console.error("Error marking notification as read:", err);
+      setActionNote("This notification could not be marked as read.");
     } finally {
       setBusy(false);
     }
@@ -81,6 +90,7 @@ export default function NotificationModal({ isOpen, onClose }) {
       );
     } catch (err) {
       console.error("Error marking all notifications as read:", err);
+      setActionNote("Notifications could not be marked as read.");
     } finally {
       setBusy(false);
     }
@@ -153,12 +163,19 @@ export default function NotificationModal({ isOpen, onClose }) {
             BODY: SCROLLABLE LIST OR EMPTY STATE
         ══════════════════════════════════════════════════════ */}
         <div className="overflow-y-auto p-4 sm:p-5 flex-1 bg-[#FBFBFC]">
+          {actionNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-3">{actionNote}</p>
+          )}
           {loading ? (
             <div className="py-16 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-3 border-[#843A7F] border-t-transparent mx-auto" />
               <p className="text-xs text-gray-400 mt-3 font-medium">
                 Loading notifications...
               </p>
+            </div>
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 shadow-sm p-8 sm:p-12 text-center my-2">
+              <h3 className="text-base font-bold text-gray-900 mb-1">{loadError}</h3>
             </div>
           ) : items.length === 0 ? (
             /* Empty State Matching Image 3 */

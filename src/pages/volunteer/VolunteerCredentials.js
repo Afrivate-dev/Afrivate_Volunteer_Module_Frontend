@@ -49,13 +49,13 @@ export default function VolunteerCredentials() {
         );
 
         const mappedAttested = attested.map((item, idx) => {
-          const orgName = item.organization_name || "AfriVate Verified Organization";
-          const badge = orgName
+          const orgName = item.organization_name || "";
+          const badge = (orgName || "—")
             .split(" ")
             .map((w) => w[0])
             .join("")
             .toUpperCase()
-            .slice(0, 2) || "AV";
+            .slice(0, 2) || "—";
 
           const rawDate = item.updated_at || item.created_at;
           const issuedDate = rawDate
@@ -64,7 +64,7 @@ export default function VolunteerCredentials() {
                 month: "short",
                 year: "numeric",
               })
-            : "Recently issued";
+            : "—";
 
           return {
             id: String(item.id || idx),
@@ -75,8 +75,8 @@ export default function VolunteerCredentials() {
             dotCls: "bg-emerald-500",
             isRevoked: false,
             type: "VERIFIED VOLUNTEER EXPERIENCE",
-            title: item.title || item.role || item.opportunity_title || "Verified Engagement",
-            issuer: orgName,
+            title: item.title || item.role || item.opportunity_title || "Untitled engagement",
+            issuer: orgName || "Organisation not named",
             issuedDate,
             verificationCode: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Hours not recorded",
@@ -92,7 +92,7 @@ export default function VolunteerCredentials() {
                 month: "short",
                 year: "numeric",
               })
-            : "Recently issued";
+            : "—";
 
           return {
             id: `doc-${doc.id || idx}`,
