@@ -32,7 +32,7 @@ export default function VolunteerLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
   const [photoUnavailable, setPhotoUnavailable] = useState(false);
@@ -57,11 +57,12 @@ export default function VolunteerLayout({
     };
   }, []);
 
-  const displayName =
-    user?.name ||
-    (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
-    (user?.email ? user.email.split("@")[0] : "") ||
-    NAME_UNKNOWN;
+  const displayName = userLoading
+    ? ""
+    : user?.name ||
+      (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
+      (user?.email ? user.email.split("@")[0] : "") ||
+      NAME_UNKNOWN;
 
   const displayEmail =
     user?.email ||

@@ -84,10 +84,13 @@ export default function VolunteerOverview() {
             e.status?.toLowerCase().includes("review") ||
             e.status?.toLowerCase() === "submitted"
         );
-        const hours = verified.reduce(
-          (sum, e) => sum + (Number(e.hours_contributed) || 0),
-          0
-        );
+        const hoursRecorded = verified.every((e) => {
+          const raw = e.hours_contributed;
+          return raw != null && raw !== "" && Number.isFinite(Number(raw));
+        });
+        const hours = hoursRecorded
+          ? verified.reduce((sum, e) => sum + Number(e.hours_contributed), 0)
+          : null;
 
         setStats({
           verifiedEngagements: engagementsFailed ? null : verified.length,
@@ -114,7 +117,7 @@ export default function VolunteerOverview() {
         const derivedSkills = Object.entries(skillCounts).map(([name, count]) => ({
           name,
           count,
-          percentage: count === 0 ? 8 : Math.min(100, count * 25),
+          percentage: count === 0 ? 0 : Math.min(100, count * 25),
           attested: count > 0,
         }));
         setSkillsList(derivedSkills.slice(0, 5));

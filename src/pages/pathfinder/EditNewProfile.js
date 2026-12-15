@@ -200,8 +200,14 @@ const EditNewProfile = () => {
     setUploadingDoc(true);
     setDocUploadError(null);
     try {
+      const documentName = (documentFile.name || "").trim();
+      if (!documentName) {
+        setDocUploadError("This file has no name, so it was not saved.");
+        setUploadingDoc(false);
+        return;
+      }
       const fd = new FormData();
-      fd.append("document_name", documentFile.name || "Document");
+      fd.append("document_name", documentName);
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
       const credList = await profile.credentialsListAll();

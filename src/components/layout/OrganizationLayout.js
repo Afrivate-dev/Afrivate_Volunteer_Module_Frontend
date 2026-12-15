@@ -35,7 +35,7 @@ export default function OrganizationLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [org, setOrg] = useState(null);
   const [orgLoaded, setOrgLoaded] = useState(false);
@@ -85,12 +85,13 @@ export default function OrganizationLayout({
       user?.name ||
       "Organisation not named";
 
-  const displayName =
-    user?.name ||
-    user?.raw?.name ||
-    user?.raw?.base_details?.name ||
-    (orgLoaded ? orgName : "") ||
-    "Name not recorded";
+  const displayName = userLoading
+    ? ""
+    : user?.name ||
+      user?.raw?.name ||
+      user?.raw?.base_details?.name ||
+      (orgLoaded ? orgName : "") ||
+      "Name not recorded";
   const displayEmail =
     user?.email ||
     user?.raw?.base_details?.contact_email ||

@@ -80,10 +80,13 @@ export default function VolunteerAchievements() {
             e.certificate_id
         );
 
-        const totalHours = verified.reduce(
-          (sum, e) => sum + (Number(e.hours_contributed) || 0),
-          0
-        );
+        const hoursRecorded = verified.every((e) => {
+          const raw = e.hours_contributed;
+          return raw != null && raw !== "" && Number.isFinite(Number(raw));
+        });
+        const totalHours = hoursRecorded
+          ? verified.reduce((sum, e) => sum + Number(e.hours_contributed), 0)
+          : null;
 
         const verifiedCount = verified.length;
 
@@ -123,24 +126,24 @@ export default function VolunteerAchievements() {
           },
           {
             id: "ach-3",
-            status: totalHours >= 50 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 50 ? "earned" : "locked",
             title: "50 Verified Hours Milestone",
             description: "Document 50 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 50 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 50 Verified Hours`,
           },
           {
             id: "ach-4",
-            status: totalHours >= 100 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 100 ? "earned" : "locked",
             title: "100 Verified Hours Milestone",
             description: "Document 100 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 100 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 100 Verified Hours`,
           },
           {
             id: "ach-5",
-            status: totalHours >= 250 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 250 ? "earned" : "locked",
             title: "Community Champion Milestone",
             description: "Document 250 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 250 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 250 Verified Hours`,
           },
         ];
 
