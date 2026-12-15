@@ -44,6 +44,7 @@ const Applicants = () => {
   const [bookmarkBusy, setBookmarkBusy] = useState({});
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [titleNote, setTitleNote] = useState("");
+  const [listError, setListError] = useState("");
 
   useEffect(() => {
     document.title = "Applicants - AfriVate";
@@ -84,6 +85,7 @@ const Applicants = () => {
           };
         });
         setApplicationsList(mapped);
+        setListError("");
 
         if (mapped.length > 0 && !titleFromOpp) setOpportunityTitle(mapped[0].opportunityTitle);
         const resolvedTitle = titleFromOpp || mapped.find((app) => app.opportunityTitle)?.opportunityTitle || "";
@@ -102,6 +104,7 @@ const Applicants = () => {
       } catch (err) {
         console.error("Error loading applications:", err);
         setApplicationsList([]);
+        setListError("Applicants could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -205,7 +208,11 @@ const Applicants = () => {
           </div>
 
           {/* Applicant List */}
-          {filtered.length === 0 ? (
+          {listError ? (
+            <div className="text-center py-16">
+              <p className="font-bold text-gray-800">{listError}</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-gray-400">No {activeTab.toLowerCase()} applicants yet.</p>
             </div>

@@ -26,6 +26,7 @@ const VolunteerDetails = () => {
   const [similarNote, setSimilarNote] = useState("");
   const [applicationNote, setApplicationNote] = useState("");
   const [orgProfile, setOrgProfile] = useState(null);
+  const [orgNote, setOrgNote] = useState("");
   const [existingApplication, setExistingApplication] = useState(null);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
@@ -102,9 +103,11 @@ const VolunteerDetails = () => {
     try {
       const data = await profile.enablerGetById(createdById);
       setOrgProfile(data);
+      setOrgNote("");
     } catch (err) {
       console.error("Error loading org profile:", err);
       setOrgProfile(null);
+      setOrgNote("This organisation's profile could not be loaded.");
     }
   };
 
@@ -363,9 +366,10 @@ const VolunteerDetails = () => {
             )}
 
             {/* About the Organization */}
-            {(parsedDescription.aboutCompany || orgProfile) && (
+            {(parsedDescription.aboutCompany || orgProfile || orgNote) && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <h2 className="font-bold text-gray-900 mb-4">About the Organisation</h2>
+                {orgNote && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{orgNote}</p>}
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center overflow-hidden shrink-0">
                     {orgProfile?.base_details?.profile_pic ? (
@@ -375,7 +379,7 @@ const VolunteerDetails = () => {
                     )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900">{jobData.company || "Organization"}</h3>
+                    {jobData.company && <h3 className="font-bold text-gray-900">{jobData.company}</h3>}
                     {orgProfile?.industry && <p className="text-xs text-gray-500">{orgProfile.industry}</p>}
                   </div>
                 </div>
