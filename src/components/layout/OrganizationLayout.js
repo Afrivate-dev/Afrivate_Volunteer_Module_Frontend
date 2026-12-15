@@ -40,7 +40,7 @@ export default function OrganizationLayout({
   const [orgLoaded, setOrgLoaded] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const unreadCount = useUnreadNotifications();
+  const { count: unreadCount, unavailable: unreadUnavailable } = useUnreadNotifications();
 
   useEffect(() => {
     let isMounted = true;
@@ -327,14 +327,17 @@ export default function OrganizationLayout({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              aria-label={unreadUnavailable ? "Notifications, unread count could not be loaded" : unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              title={unreadUnavailable ? "Unread count could not be loaded" : undefined}
               onClick={() => setNotificationsOpen(true)}
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              {unreadCount > 0 && (
+              {unreadUnavailable ? (
+                <span className="w-2 h-2 rounded-full bg-amber-300 absolute top-2 right-2 border border-[#843A7F]" />
+              ) : unreadCount > 0 ? (
                 <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
-              )}
+              ) : null}
             </button>
           </div>
         </header>

@@ -191,7 +191,7 @@ const Landing = () => {
             title: item.title || 'Untitled role',
             company: getOrgName(item),
             location: parsed.location || item.location || '—',
-            type: item.opportunity_type || 'Volunteering',
+            type: item.opportunity_type || '—',
             image: FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
             };
           })

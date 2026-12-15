@@ -48,7 +48,7 @@ const CreateOpportunity = () => {
   const [publishOpen, setPublishOpen] = useState(true);
   const [formData, setFormData] = useState({
     title: "", description: "", keyResponsibilities: "", requirementsBenefits: "",
-    aboutCompany: "", applicationInstructions: "", workModel: "Hybrid", location: "",
+    aboutCompany: "", applicationInstructions: "", workModel: "", location: "",
     timeCommitment: "", opportunityType: "volunteering", targetApplicants: "",
   });
   const [customQuestions, setCustomQuestions] = useState([]);
@@ -183,7 +183,7 @@ const CreateOpportunity = () => {
             <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-4 text-xl">➕</div>
             <h3 className="font-bold text-gray-900 mb-1">Post Another</h3>
             <p className="text-sm text-gray-500">Create another opportunity for volunteers to find.</p>
-            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"Hybrid",location:"",timeCommitment:"",opportunityType:"volunteering" }); setCustomQuestions([]); }}
+            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"",location:"",timeCommitment:"",opportunityType:"volunteering" }); setCustomQuestions([]); }}
               className="mt-3 text-[#8D4087] text-sm font-semibold hover:underline">Post now →</button>
           </div>
         </div>
@@ -397,7 +397,7 @@ const CreateOpportunity = () => {
                     <div className="relative">
                       <select name="workModel" value={formData.workModel} onChange={handleInputChange}
                         className={inputCls + " appearance-none pr-8"}>
-                        <option value="">Select mode</option>
+                        <option value="">Not specified</option>
                         {WORK_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
                       </select>
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>

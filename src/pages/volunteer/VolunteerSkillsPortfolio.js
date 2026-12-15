@@ -21,6 +21,9 @@ export default function VolunteerSkillsPortfolio() {
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [loadNote, setLoadNote] = useState("");
+  const [savedSkillNames, setSavedSkillNames] = useState(null);
+  const [savingSkill, setSavingSkill] = useState(false);
+  const [toastTone, setToastTone] = useState("ok");
 
   // New Skill Form
   const [newSkillName, setNewSkillName] = useState("");
@@ -92,9 +95,16 @@ export default function VolunteerSkillsPortfolio() {
         });
 
         // Add self-selected skills from pathfinder profile
-        if (pf && Array.isArray(pf.skills)) {
-          pf.skills.forEach((s, idx) => {
-            const name = typeof s === "string" ? s : s?.name;
+        const profileNames = pf && Array.isArray(pf.skills)
+          ? pf.skills
+              .map((s) => (typeof s === "string" ? s : s?.name))
+              .map((name) => (typeof name === "string" ? name.trim() : ""))
+              .filter(Boolean)
+          : null;
+        setSavedSkillNames(profileFailed ? null : profileNames || []);
+
+        if (profileNames) {
+          profileNames.forEach((name, idx) => {
             if (name && !skillMap[name]) {
               skillMap[name] = {
                 id: `pf-skill-${idx}`,
@@ -132,6 +142,7 @@ export default function VolunteerSkillsPortfolio() {
       } catch (e) {
         console.warn("Could not load backend engagements", e);
         setSkillsList([]);
+        setSavedSkillNames(null);
         setLoadNote("Skills could not be loaded.");
         setSummaryStats({
           supportedSkills: null,
@@ -147,34 +158,59 @@ export default function VolunteerSkillsPortfolio() {
     loadData();
   }, []);
 
-  const handleAddSkill = (e) => {
-    e.preventDefault();
-    if (!newSkillName.trim()) return;
-
-    const initials = newSkillName
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "SK";
-
-    const newSkill = {
-      id: `skill-${Date.now()}`,
-      initials,
-      name: newSkillName.trim(),
-      status: "Self-selected",
-      type: "self-selected",
-      description: newSkillDesc.trim() || "Documented interest by volunteer.",
-      engagementsCount: 0,
-      primaryEngagement: "Personal skill interest",
-    };
-
-    setSkillsList([newSkill, ...skillsList]);
-    setIsAddModalOpen(false);
-    setNewSkillName("");
-    setNewSkillDesc("");
-    setToastMessage("Skill interest added to your portfolio!");
+  const showToast = (message, tone = "ok") => {
+    setToastTone(tone);
+    setToastMessage(message);
     setTimeout(() => setToastMessage(null), 4000);
+  };
+
+  const handleAddSkill = async (e) => {
+    e.preventDefault();
+    const name = newSkillName.trim();
+    if (!name || savingSkill) return;
+    if (savedSkillNames == null) {
+      showToast("Your profile skills could not be loaded, so this interest cannot be saved yet.", "err");
+      return;
+    }
+    if (savedSkillNames.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+      showToast("That skill is already saved on your account.", "err");
+      return;
+    }
+
+    const nextNames = [...savedSkillNames, name];
+    setSavingSkill(true);
+    try {
+      await profileApi.pathfinderPatch({ skills: nextNames.map((skillName) => ({ name: skillName })) });
+      setSavedSkillNames(nextNames);
+      const initials = name
+        .split(" ")
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2) || "SK";
+      setSkillsList((current) => [
+        {
+          id: `pf-skill-${name}`,
+          initials,
+          name,
+          status: "Self-selected",
+          type: "self-selected",
+          description: newSkillDesc.trim() || "Skill interest identified by volunteer.",
+          engagementsCount: 0,
+          primaryEngagement: "Personal skill interest",
+        },
+        ...current.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
+      ]);
+      setIsAddModalOpen(false);
+      setNewSkillName("");
+      setNewSkillDesc("");
+      showToast("Skill interest saved to your account.");
+    } catch (err) {
+      console.warn("Could not save skill interest", err);
+      showToast("This skill interest could not be saved.", "err");
+    } finally {
+      setSavingSkill(false);
+    }
   };
 
   const filteredSkills = skillsList.filter((item) => {
@@ -244,7 +280,7 @@ export default function VolunteerSkillsPortfolio() {
               </div>
 
               <div className="p-3 bg-teal-50/50 rounded-xl border border-teal-100 text-[11px] text-teal-800 leading-relaxed">
-                Self-selected skills remain distinct from organization-supported skills until attested through an active engagement.
+                The skill name is saved on your account. The summary is shown on this page only. Self-selected skills stay separate from organisation-supported skills until an engagement attests them.
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
@@ -257,9 +293,10 @@ export default function VolunteerSkillsPortfolio() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-[#0B7B69] hover:bg-[#096657] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+                  disabled={savingSkill}
+                  className="bg-[#0B7B69] hover:bg-[#096657] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm cursor-pointer disabled:opacity-50"
                 >
-                  Add skill
+                  {savingSkill ? "Saving…" : "Add skill"}
                 </button>
               </div>
             </form>
@@ -433,8 +470,12 @@ export default function VolunteerSkillsPortfolio() {
 
       {/* Notifications */}
       {toastMessage && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200">
-          <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+        <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200 ${
+          toastTone === "err"
+            ? "bg-amber-50 border border-amber-200 text-amber-900"
+            : "bg-emerald-50 border border-emerald-200 text-emerald-800"
+        }`}>
+          <CheckCircle2 size={18} className={toastTone === "err" ? "text-amber-700 shrink-0" : "text-emerald-600 shrink-0"} />
           <span>{toastMessage}</span>
         </div>
       )}

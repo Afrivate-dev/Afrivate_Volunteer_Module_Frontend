@@ -13,7 +13,7 @@ import VolunteerLayout from "../../components/layout/VolunteerLayout";
 import Toast from "../../components/common/Toast";
 import { opportunities as opportunitiesApi, bookmarks, collectPaged } from "../../services/api";
 import { parseDescription } from "../../utils/descriptionUtils";
-import { getOrgName } from "../../utils/opportunityUtils";
+import { getOrgName, ORG_NAME_UNKNOWN } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 
 const BRAND_PURPLE = "#843A7F";
@@ -63,17 +63,19 @@ export default function VolunteerHome() {
           const org = getOrgName(item);
           return {
           id: String(item.id),
-          category: item.opportunity_type || "Volunteering",
+          category: item.opportunity_type || "—",
           featured: false,
           title: (item.title || "").trim() || "Untitled role",
           description: (parsed.description || item.description || "").slice(0, 160),
           org,
-          orgBadge: org
-            .split(" ")
-            .map((w) => w[0])
-            .join("")
-            .toUpperCase()
-            .slice(0, 2) || "AF",
+          orgBadge: org === ORG_NAME_UNKNOWN
+            ? "—"
+            : org
+                .split(" ")
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()
+                .slice(0, 2) || "—",
           orgBg: "bg-teal-50 text-teal-800",
           tier: item.organization_tier || "",
           tierLabel: item.organization_tier || "",
