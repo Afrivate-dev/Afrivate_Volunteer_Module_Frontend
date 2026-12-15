@@ -1,6 +1,16 @@
 /** Shown when an opportunity has no usable organisation name. */
 export const ORG_NAME_UNKNOWN = "Organisation not named";
 
+/** Shown when a person or account has no usable name. */
+export const NAME_UNKNOWN = "Name not recorded";
+
+/** First letter of a real name. Placeholders stay a dash so they are not initials. */
+export function avatarMark(name) {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+  if (!trimmed || trimmed === NAME_UNKNOWN || trimmed === ORG_NAME_UNKNOWN) return "—";
+  return trimmed.charAt(0).toUpperCase();
+}
+
 /**
  * Returns a display-safe organization name. Never shows URLs (e.g. https://afrivate.com/Magodo) as the org name.
  */

@@ -21,6 +21,7 @@ import {
   collectPaged,
 } from "../../services/api";
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
+import { describeApplicationStatus, describeEngagementStatus } from "../../utils/engagementStatus";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -44,7 +45,6 @@ export default function EnablerDashboard() {
   };
   const { user } = useUser();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [successToast, setSuccessToast] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadNote, setLoadNote] = useState("");
   const [engagementsNote, setEngagementsNote] = useState("");
@@ -171,20 +171,18 @@ export default function EnablerDashboard() {
             ? named.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
             : "—";
 
-          const isAttested = e.status === "attested" || e.certificate_id;
+          const described = describeEngagementStatus(e.status, e.certificate_id);
           formattedList.push({
             id: e.id,
             kind: "engagement",
             name: vName,
             initials,
             email: e.volunteer_email || "",
-            avatarBg: isAttested ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800",
+            avatarBg: described.tone === "blue" ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800",
             engagement: e.role_title || "Untitled engagement",
-            status: isAttested ? "Credential issued" : "Confirmed",
-            statusCls: isAttested
-              ? "bg-blue-50 text-blue-700 border-blue-200/60"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200/60",
-            dotCls: isAttested ? "bg-blue-500" : "bg-emerald-500",
+            status: described.text,
+            statusCls: described.statusCls,
+            dotCls: described.dotCls,
             updated: e.updated_at || e.created_at || "",
             timeAgo: e.updated_at || e.created_at || "",
           });
@@ -193,13 +191,17 @@ export default function EnablerDashboard() {
         // Add applicant activities if list has few items
         apps.slice(0, 5).forEach((app) => {
           if (formattedList.length >= 5) return;
-          const vName = app.pathfinder_name || app.applicant_name || "Applicant";
-          const initials = vName
+          const named = app.pathfinder_name || app.applicant_name || "";
+          const vName = named || "Name not recorded";
+          const initials = named
+            ? named
             .split(" ")
             .map((n) => n[0])
             .join("")
             .slice(0, 2)
-            .toUpperCase() || "AP";
+            .toUpperCase() || "—"
+            : "—";
+          const appStatus = describeApplicationStatus(app.status);
           formattedList.push({
             id: app.id,
             kind: "application",
@@ -208,18 +210,10 @@ export default function EnablerDashboard() {
             initials,
             email: app.email || app.applicant_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
-            engagement: app.opportunity_title || "Volunteer Application",
-            status:
-              app.status === "accepted"
-                ? "Confirmed"
-                : app.status === "pending"
-                ? "Awaiting review"
-                : "Application",
-            statusCls:
-              app.status === "accepted"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-                : "bg-amber-50 text-amber-700 border-amber-200/60",
-            dotCls: app.status === "accepted" ? "bg-emerald-500" : "bg-amber-500",
+            engagement: app.opportunity_title || "Untitled application",
+            status: appStatus.text,
+            statusCls: appStatus.statusCls,
+            dotCls: appStatus.dotCls,
             updated: app.applied_at || "",
             timeAgo: app.applied_at || "",
           });
@@ -330,23 +324,7 @@ export default function EnablerDashboard() {
       <CreateEngagementModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={(newRec, isDraft) => {
-          setSuccessToast(
-            isDraft
-              ? "Engagement saved as draft."
-              : `Volunteer engagement "${newRec.engagement}" created successfully!`
-          );
-          setTimeout(() => setSuccessToast(""), 4000);
-        }}
       />
-
-      {/* Success Banner */}
-      {successToast && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200">
-          <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-          <span>{successToast}</span>
-        </div>
-      )}
 
       {/* ══════════════════════════════════════════════════════
           PAGE HEADER

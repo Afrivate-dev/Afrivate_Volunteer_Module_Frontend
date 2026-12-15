@@ -43,8 +43,6 @@ export default function Registration() {
   // 1. Is organization formally registered? ('yes' | 'no')
   const [isRegistered, setIsRegistered] = useState('yes');
 
-  // 2. Registration Authority
-  const [authority] = useState('CAC Corporate Affairs Commission');
   const [country, setCountry] = useState('');
 
   // 3. Registration Type ('RC' | 'BN' | 'IT') — informational only today; the
@@ -176,13 +174,26 @@ export default function Registration() {
     navigate(-1);
   };
 
+  const countryName = country.trim();
+  const isNigeria = countryName.toLowerCase() === "nigeria";
+
   const handleContinue = async () => {
     if (orgsUnavailable) {
       setToast({ isOpen: true, message: 'Your organisations could not be loaded. Refresh this page before continuing.', type: 'error' });
       return;
     }
+    if (!countryName) {
+      setToast({ isOpen: true, message: 'A country is needed before this step can be saved.', type: 'error' });
+      return;
+    }
     if (isRegistered === 'yes' && !cacCertificate) {
-      setToast({ isOpen: true, message: 'Please upload your CAC Certificate to continue.', type: 'error' });
+      setToast({
+        isOpen: true,
+        message: isNigeria
+          ? 'Please upload your CAC certificate to continue.'
+          : 'Please upload your registration certificate to continue.',
+        type: 'error',
+      });
       return;
     }
 
@@ -195,31 +206,31 @@ export default function Registration() {
           setToast({ isOpen: true, message: 'An organisation name is needed before this step can be saved.', type: 'error' });
           return;
         }
-        if (!country.trim()) {
-          setToast({ isOpen: true, message: 'A country is needed before this organisation can be saved. Add it on your profile first.', type: 'error' });
-          return;
-        }
         const created = await organization.create({
           name,
           organization_type: organizationType,
-          country: country.trim(),
+          country: countryName,
         });
         currentOrgId = created.id;
         setOrgId(currentOrgId);
         setDraftOrgId(currentOrgId);
-      } else if (orgName) {
-        const updates = { name: orgName };
-        if (country.trim()) updates.country = country.trim();
+      } else {
+        const updates = { country: countryName };
+        if (orgName.trim()) updates.name = orgName.trim();
         await organization.update(currentOrgId, updates);
       }
 
       if (isRegistered === 'yes' && cacCertificate?.file) {
-        await organization.documents.create(currentOrgId, 'cac_certificate', cacCertificate.file);
+        await organization.documents.create(
+          currentOrgId,
+          isNigeria ? 'cac_certificate' : 'other',
+          cacCertificate.file
+        );
       }
-      if (organizationType === 'ngo' && scumlCertificate?.file) {
+      if (isNigeria && organizationType === 'ngo' && scumlCertificate?.file) {
         await organization.documents.create(currentOrgId, 'scuml_certificate', scumlCertificate.file);
       }
-      if (organizationType === 'ngo' && scumlNumber.trim()) {
+      if (isNigeria && organizationType === 'ngo' && scumlNumber.trim()) {
         await organization.update(currentOrgId, { scuml_id: scumlNumber.trim() });
       }
 
@@ -355,6 +366,20 @@ export default function Registration() {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <label className="block text-sm font-bold text-gray-900" htmlFor="registration-country">
+                Country
+              </label>
+              <input
+                id="registration-country"
+                type="text"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="Country where the organisation is based"
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white"
+              />
+            </div>
+
             {isRegistered === 'yes' && (
               <>
                 {/* Section 2: Registration Authority */}
@@ -370,19 +395,17 @@ export default function Registration() {
                       </div>
                       <div>
                         <p className="text-xs font-bold text-gray-800">
-                          {authority}
+                          {isNigeria ? "CAC Corporate Affairs Commission" : "Registration authority not recorded"}
                         </p>
                         <p className="text-[11px] text-gray-400">
-                          {country || "Country not recorded"}
+                          {countryName || "Country not recorded"}
                         </p>
                       </div>
                     </div>
-
-                    <CheckCircle2 className="w-5 h-5 text-[#8D4087]" />
                   </div>
                 </div>
 
-                {/* Section 3: Registration Type */}
+                {isNigeria && (
                 <div className="space-y-3">
                   <label className="block text-sm font-bold text-gray-900">
                     Registration Type
@@ -431,6 +454,7 @@ export default function Registration() {
                     })}
                   </div>
                 </div>
+                )}
 
                 {/* Section 4: Organization type — determines whether SCUML applies */}
                 <div className="space-y-2">
@@ -449,7 +473,9 @@ export default function Registration() {
                   <div className="bg-[#FAF7FA] border border-purple-100 rounded-xl p-3 flex items-center gap-2.5 text-xs text-gray-600 mt-2">
                     <Info className="w-4 h-4 text-[#8D4087] shrink-0" />
                     <span>
-                      A verification number field for your RC/BN/IT number isn't available yet — for now, admins verify your organization directly from the certificate you upload below.
+                      {isNigeria
+                        ? "A verification number field for your RC/BN/IT number isn't available yet — for now, admins verify your organisation directly from the certificate you upload below."
+                        : "Admins verify your organisation from the registration certificate you upload below."}
                     </span>
                   </div>
                 </div>
@@ -458,14 +484,16 @@ export default function Registration() {
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center gap-2">
                     <label className="block text-sm font-bold text-gray-900">
-                      Upload CAC Certificate
+                      {isNigeria ? "Upload CAC Certificate" : "Upload registration certificate"}
                     </label>
                     <span className="bg-[#FFEBEB] text-[#E03131] text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
                       REQUIRED
                     </span>
                   </div>
                   <p className="text-xs text-gray-500">
-                    Upload a clear scan or digital copy of your official CAC Certificate of Incorporation or Registration.
+                    {isNigeria
+                      ? "Upload a clear scan or digital copy of your official CAC Certificate of Incorporation or Registration."
+                      : "Upload a clear scan or digital copy of your official registration certificate."}
                   </p>
 
                   {!cacCertificate ? (
@@ -489,7 +517,7 @@ export default function Registration() {
 
                       <p className="text-xs sm:text-sm text-gray-700 font-medium">
                         <span className="text-[#8D4087] font-semibold underline">
-                          Click to upload your CAC Certificate
+                          {isNigeria ? "Click to upload your CAC Certificate" : "Click to upload your registration certificate"}
                         </span>{' '}
                         or drag and drop
                       </p>
@@ -551,7 +579,7 @@ export default function Registration() {
                 </div>
 
                 {/* Section 6: Optional SCUML Certificate — NGOs only */}
-                {organizationType === 'ngo' && (
+                {isNigeria && organizationType === 'ngo' && (
                   <div className="border border-dashed border-gray-200 rounded-xl p-5 bg-[#FAFAFA] space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">

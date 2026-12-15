@@ -93,6 +93,12 @@ const EnablerProfileSetup = () => {
       return;
     }
 
+    const name = (formData.name || "").trim();
+    if (!name) {
+      setToast({ isOpen: true, message: "An organisation name is needed before this profile can be saved.", type: "error" });
+      return;
+    }
+
     setLoading(true);
     setToast(prev => ({ ...prev, isOpen: false }));
     try {
@@ -115,7 +121,7 @@ const EnablerProfileSetup = () => {
       }
 
       const profileData = {
-        name: (formData.name || "Enabler").trim(),
+        name,
         employees,
         role: formData.role || null,
         contact_name: formData.contact_name || "",
@@ -163,6 +169,8 @@ const EnablerProfileSetup = () => {
           await profile.credentialsCreate(fd);
         } catch (docErr) {
           console.error("Error uploading document:", docErr);
+          setToast({ isOpen: true, message: "Your profile was saved, but the document could not be uploaded.", type: "error" });
+          return;
         }
       }
 
