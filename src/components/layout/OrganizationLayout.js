@@ -40,6 +40,8 @@ export default function OrganizationLayout({
   const [org, setOrg] = useState(null);
   const [orgLoaded, setOrgLoaded] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [orgUnavailable, setOrgUnavailable] = useState(false);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { count: unreadCount, unavailable: unreadUnavailable } = useUnreadNotifications();
 
@@ -52,7 +54,9 @@ export default function OrganizationLayout({
           setOrg(orgs[0]);
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (isMounted) setOrgUnavailable(true);
+      })
       .finally(() => {
         if (isMounted) setOrgLoaded(true);
       });
@@ -64,14 +68,16 @@ export default function OrganizationLayout({
           setProfilePic(pic.profile_pic);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setPhotoUnavailable(true);
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const orgName = !orgLoaded
+  const orgName = !orgLoaded || orgUnavailable
     ? ""
     : org?.name ||
       user?.organization_name ||
@@ -297,6 +303,16 @@ export default function OrganizationLayout({
               {displayEmail && (
                 <p className="text-[10px] text-white/60 truncate mt-0.5">
                   {displayEmail}
+                </p>
+              )}
+              {orgUnavailable && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Your organisation could not be loaded.
+                </p>
+              )}
+              {photoUnavailable && !profilePic && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Profile photo could not be loaded.
                 </p>
               )}
             </div>

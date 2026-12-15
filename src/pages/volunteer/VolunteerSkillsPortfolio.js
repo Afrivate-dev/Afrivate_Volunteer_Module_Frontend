@@ -112,9 +112,9 @@ export default function VolunteerSkillsPortfolio() {
                 name,
                 status: "Self-selected",
                 type: "self-selected",
-                description: "Skill interest identified by volunteer.",
+                description: "No description recorded.",
                 engagementsCount: 0,
-                primaryEngagement: "Personal skill interest",
+                primaryEngagement: "—",
               };
             }
           });
@@ -187,7 +187,7 @@ export default function VolunteerSkillsPortfolio() {
         .map((w) => w[0])
         .join("")
         .toUpperCase()
-        .slice(0, 2) || "SK";
+        .slice(0, 2) || "—";
       setSkillsList((current) => [
         {
           id: `pf-skill-${name}`,
@@ -195,9 +195,9 @@ export default function VolunteerSkillsPortfolio() {
           name,
           status: "Self-selected",
           type: "self-selected",
-          description: newSkillDesc.trim() || "Skill interest identified by volunteer.",
+          description: newSkillDesc.trim() || "No description recorded.",
           engagementsCount: 0,
-          primaryEngagement: "Personal skill interest",
+          primaryEngagement: "—",
         },
         ...current.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
       ]);

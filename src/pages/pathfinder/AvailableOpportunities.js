@@ -33,12 +33,12 @@ function mapOpp(item) {
   const parsed = parseDescription(item.description || "");
   return {
     id: String(item.id), title: item.title, company: getOrgName(item),
-    type: item.opportunity_type || "Volunteering",
+    type: item.opportunity_type || "Type not recorded",
     location: item.location || parsed.location || "",
     workMode: item.work_mode || parsed.workModel || "",
     timeCommitment: item.time_commitment || parsed.timeCommitment || "",
     description: getPreview(item.description || ""),
-    status: item.is_open ? "Currently Active" : "Closed",
+    status: item.is_open === true ? "Currently Active" : item.is_open === false ? "Closed" : "Status not recorded",
     postedAt: item.posted_at || "",
     // Scraped listings (is_external) are applied to on the original site.
     external: !!item.is_external,

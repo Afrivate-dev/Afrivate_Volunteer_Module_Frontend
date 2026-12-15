@@ -257,13 +257,6 @@ export default function VolunteerHome() {
                       Home
                     </Link>
                     <Link
-                      to="/volunteer/home"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="block mx-2 px-3 py-1.5 bg-[#843A7F] text-white rounded-lg font-bold shadow-2xs"
-                    >
-                      Volunteering
-                    </Link>
-                    <Link
                       to="/pathfinder/opportunities"
                       onClick={() => setNavMenuOpen(false)}
                       className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
@@ -275,7 +268,7 @@ export default function VolunteerHome() {
                       onClick={() => setNavMenuOpen(false)}
                       className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
                     >
-                      Organization
+                      Organisation
                     </Link>
                     <div className="border-t border-gray-100 my-1" />
                     <Link

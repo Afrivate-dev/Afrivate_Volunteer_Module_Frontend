@@ -35,10 +35,15 @@ export default function VolunteerAchievements() {
 
   const handleSaveGoal = async (e) => {
     e.preventDefault();
-    const target = parseInt(targetValue, 10) || 2;
+    const target = parseInt(targetValue, 10);
+    if (!Number.isFinite(target) || target <= 0) {
+      setToastMessage("Enter how many engagements this goal is for.");
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
     const goal = {
       title: `${goalType}: ${targetValue}`,
-      period: targetDate ? `Goal period until ${targetDate}` : "Continuous tracking",
+      period: targetDate ? `Goal period until ${targetDate}` : "",
       target,
       public: showPublic,
     };
@@ -103,7 +108,7 @@ export default function VolunteerAchievements() {
             status: verifiedCount >= 1 ? "earned" : "locked",
             title: "First Verified Engagement",
             description: "Completed your first organization-attested volunteer engagement.",
-            dateEarned: firstDate || "Pending completion",
+            dateEarned: verifiedCount >= 1 ? (firstDate || "Date not recorded") : "Not earned yet",
             project: firstEng
               ? [firstEng.title || firstEng.role || "Untitled engagement", firstEng.organization_name].filter(Boolean).join(" · ")
               : "Complete your first volunteer engagement to unlock",
