@@ -1,8 +1,5 @@
 # Afrivate Volunteer Module — Frontend
 
-> **Full documentation:** [FRONTEND_CHANGES.md](FRONTEND_CHANGES.md)  
-> **Change log (light branch):** [LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md)
-
 Afrivate is a volunteer-matching platform connecting African volunteers (**Pathfinders**) with organisations that post opportunities (**Enablers**). This React SPA handles authentication, profile management, opportunity browsing, application submission, bookmarks, and notifications.
 
 ---
@@ -80,8 +77,3 @@ Auth tokens and role are stored in `localStorage` under keys `afrivate_access`, 
 
 ---
 
-## Documentation
-
-- **[FRONTEND_CHANGES.md](FRONTEND_CHANGES.md)** — comprehensive reference: all routes, API client, architecture, page-by-page guide, custom questions pattern, deployment
-- **[LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md)** — what changed vs the master branch
-- **[DOCUMENTATION.md](DOCUMENTATION.md)** — plain-English user-facing guide (see note at top for outdated sections)
