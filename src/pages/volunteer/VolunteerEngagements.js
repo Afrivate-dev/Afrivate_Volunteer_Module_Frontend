@@ -28,19 +28,22 @@ export default function VolunteerEngagements() {
       const data = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
       if (Array.isArray(data) && data.length > 0) {
         const mapped = data.map((item) => {
-          const volName =
+          const named =
             item.pathfinder_name ||
             item.volunteer_name ||
             item.pathfinder?.user?.email ||
-            "Volunteer";
-          const initials = volName
+            "";
+          const volName = named || "Name not recorded";
+          const initials = named
+            ? named
             .split(" ")
             .map((w) => w[0])
             .join("")
             .toUpperCase()
-            .slice(0, 2) || "VO";
+            .slice(0, 2) || "—"
+            : "—";
 
-          const rawStatus = (item.status || "active").toLowerCase();
+          const rawStatus = (item.status || "").toLowerCase();
           let statusText = "Confirmed";
           let statusCls = "bg-emerald-50 text-emerald-700 border-emerald-200/60";
           let dotCls = "bg-emerald-500";
@@ -66,6 +69,11 @@ export default function VolunteerEngagements() {
             statusCls = "bg-gray-100 text-gray-600 border-gray-200/60";
             dotCls = "bg-gray-400";
             filterGroup = "all";
+          } else if (!rawStatus) {
+            statusText = "Status not recorded";
+            statusCls = "bg-gray-100 text-gray-600 border-gray-200/60";
+            dotCls = "bg-gray-400";
+            filterGroup = "all";
           }
 
           const rawDate = item.end_date || item.created_at;
@@ -82,7 +90,7 @@ export default function VolunteerEngagements() {
             initials,
             avatarBg: "bg-teal-100 text-teal-800",
             volunteer: volName,
-            role: item.role || item.opportunity_title || "Volunteer",
+            role: item.role || item.opportunity_title || "Role not recorded",
             engagement: item.title || item.opportunity_title || "Untitled engagement",
             certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",

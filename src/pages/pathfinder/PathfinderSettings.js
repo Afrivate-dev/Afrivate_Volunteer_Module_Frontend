@@ -117,7 +117,7 @@ const PathfinderSettings = () => {
     }
   };
 
-  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Volunteer";
+  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Name not recorded";
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
@@ -145,7 +145,7 @@ const PathfinderSettings = () => {
               {profilePhotoUrl ? (
                 <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-[#8D4087] font-bold text-xl">{displayName.charAt(0)}</span>
+                <span className="text-[#8D4087] font-bold text-xl">{displayName === "Name not recorded" ? "—" : displayName.charAt(0)}</span>
               )}
             </div>
             <div className="flex-1 min-w-0">

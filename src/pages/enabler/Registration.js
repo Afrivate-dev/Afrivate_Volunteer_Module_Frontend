@@ -45,7 +45,7 @@ export default function Registration() {
 
   // 2. Registration Authority
   const [authority] = useState('CAC Corporate Affairs Commission');
-  const [country, setCountry] = useState('Nigeria');
+  const [country, setCountry] = useState('');
 
   // 3. Registration Type ('RC' | 'BN' | 'IT') — informational only today; the
   // backend has no registry_type/registry_id field yet (Sprint 5, not built),
@@ -195,16 +195,22 @@ export default function Registration() {
           setToast({ isOpen: true, message: 'An organisation name is needed before this step can be saved.', type: 'error' });
           return;
         }
+        if (!country.trim()) {
+          setToast({ isOpen: true, message: 'A country is needed before this organisation can be saved. Add it on your profile first.', type: 'error' });
+          return;
+        }
         const created = await organization.create({
           name,
           organization_type: organizationType,
-          country,
+          country: country.trim(),
         });
         currentOrgId = created.id;
         setOrgId(currentOrgId);
         setDraftOrgId(currentOrgId);
       } else if (orgName) {
-        await organization.update(currentOrgId, { name: orgName, country });
+        const updates = { name: orgName };
+        if (country.trim()) updates.country = country.trim();
+        await organization.update(currentOrgId, updates);
       }
 
       if (isRegistered === 'yes' && cacCertificate?.file) {
@@ -367,7 +373,7 @@ export default function Registration() {
                           {authority}
                         </p>
                         <p className="text-[11px] text-gray-400">
-                          {country}
+                          {country || "Country not recorded"}
                         </p>
                       </div>
                     </div>

@@ -142,13 +142,10 @@ export default function EnablerDashboard() {
 
         // Add pending attestations first (highest priority)
         pendingAtts.forEach((record) => {
-          const vName = record.volunteer_name || "Volunteer";
-          const initials = vName
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase() || "VO";
+          const vName = record.volunteer_name || "Name not recorded";
+          const initials = record.volunteer_name
+            ? vName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
+            : "—";
           formattedList.push({
             id: record.id,
             kind: "engagement",
@@ -168,13 +165,11 @@ export default function EnablerDashboard() {
         // Add other engagements
         engs.forEach((e) => {
           if (formattedList.some((item) => String(item.id) === String(e.id))) return;
-          const vName = e.volunteer_name || e.pathfinder_name || "Volunteer";
-          const initials = vName
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase() || "VO";
+          const named = e.volunteer_name || e.pathfinder_name || "";
+          const vName = named || "Name not recorded";
+          const initials = named
+            ? named.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
+            : "—";
 
           const isAttested = e.status === "attested" || e.certificate_id;
           formattedList.push({
