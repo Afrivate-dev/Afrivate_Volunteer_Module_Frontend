@@ -81,7 +81,7 @@ const OrganizationProfile = () => {
   };
 
   const base = profileData?.base_details || {};
-  const displayName = profileData?.name || stateData.name || "Organization";
+  const displayName = profileData?.name || stateData.name || "Organisation not named";
 
   if (loading) {
     return (

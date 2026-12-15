@@ -757,8 +757,7 @@ const Landing = () => {
               A Community Built for Africa's Future
             </h2>
             <p className="mt-6 text-gray-500 leading-relaxed text-sm md:text-base max-w-md mx-auto md:mx-0">
-              Volunteers and Enablers from 30+ African countries work together on AfriVate every
-              day — building careers, building organizations, and building the continent.
+              Volunteers and organisations use AfriVate to find skills-based roles and to keep a record of attested work.
             </p>
             <button
               type="button"

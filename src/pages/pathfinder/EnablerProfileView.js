@@ -25,8 +25,8 @@ const EnablerProfileView = () => {
         const data = await profile.enablerGetById(id);
         if (data) {
           const base = data.base_details || {};
-          const name = data.name || [data.first_name, data.last_name].filter(Boolean).join(" ") || base.contact_email || "Organization";
-          const role = data.role || "Organization";
+          const name = data.name || [data.first_name, data.last_name].filter(Boolean).join(" ") || base.contact_email || "Organisation not named";
+          const role = data.role || "Role not recorded";
           const locationParts = [base.address, base.state, base.country].filter(Boolean);
           setEnabler({ id: data.id, name, role, location: locationParts.join(", "), bio: data.bio || base.bio || "", email: base.contact_email || "", phone: base.phone_number || "", website: base.website || "", profilePic: base.profile_pic || "" });
           if (id != null) checkBookmarkStatus(id);

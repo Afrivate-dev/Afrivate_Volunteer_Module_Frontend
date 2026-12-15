@@ -117,7 +117,7 @@ const Recommendations = () => {
 
         const listWithScores = [...byId.entries()].map(([uid, data]) => {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || "Volunteer";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || "Name not recorded";
           const skillsArr = Array.isArray(data.skills) ? data.skills.map((skill) => (typeof skill === "string" ? skill : skill?.name || skill?.skill || "")).filter(Boolean) : [];
           const educationsArr = Array.isArray(data.educations) ? data.educations.map((education) => (typeof education === "string" ? education : education?.name || education?.institution || education?.degree || "")).filter(Boolean) : [];
           const locationParts = [base.state, base.country].filter(Boolean);
@@ -125,7 +125,7 @@ const Recommendations = () => {
           const totalScore = openOpportunities.reduce((sum, opp) => sum + calculateMatchScore(profileForScore, opp), 0);
           const pinned = pinnedIds.has(uid);
           if (!pinned && totalScore < 1) return null;
-          return { id: uid, name, role: data.title || "Volunteer", experience: data.work_experience || data.about || "", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
+          return { id: uid, name, role: data.title || "—", experience: data.work_experience || data.about || "", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
         }).filter(Boolean);
         listWithScores.sort((a, b) => b.matchScore - a.matchScore);
         setAllMatches(listWithScores);
@@ -200,7 +200,7 @@ const Recommendations = () => {
               {pagedAll.map((pf) => (
                 <div key={pf.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 ${avatarBg(pf.name)}`}>
-                    {pf.name.charAt(0).toUpperCase()}
+                    {pf.name === "Name not recorded" ? "—" : pf.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-1 flex-wrap">
