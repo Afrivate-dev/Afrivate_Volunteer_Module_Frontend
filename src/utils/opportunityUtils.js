@@ -1,14 +1,17 @@
+/** Shown when an opportunity has no usable organisation name. */
+export const ORG_NAME_UNKNOWN = "Organisation not named";
+
 /**
  * Returns a display-safe organization name. Never shows URLs (e.g. https://afrivate.com/Magodo) as the org name.
  */
 export function getOrgName(item) {
   const n = item?.created_by_name;
-  if (!n || typeof n !== "string") return "Organization";
+  if (!n || typeof n !== "string") return ORG_NAME_UNKNOWN;
   const trimmed = n.trim();
-  if (!trimmed) return "Organization";
+  if (!trimmed) return ORG_NAME_UNKNOWN;
   // Only hide URL-shaped names, not legitimate org names that happen to contain ".com".
   if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
-    return "Organization";
+    return ORG_NAME_UNKNOWN;
   }
   if (trimmed === "seed_enabler_org") return "AfriVate Seed Organization";
   return trimmed;
@@ -66,9 +69,9 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
 
   const safeJob = (data) => ({
     id: String(data.id),
-    title: data.title || "Opportunity",
+    title: (data.title || "").trim() || "Untitled role",
     company: getOrgName(data),
-    type: data.opportunity_type || "Volunteering",
+    type: data.opportunity_type || "—",
     location: data.location || "",
     description: data.description,
     created_by: data.created_by,
@@ -96,8 +99,8 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
     const job =
       fallbackJob ||
       (typeof opportunityId !== "undefined"
-        ? { id: opportunityId, title: "Opportunity", company: "Organization", location: "", _raw: {} }
-        : { id: null, title: "Opportunity", company: "Organization", location: "", _raw: {} });
+        ? { id: opportunityId, title: "Untitled role", company: ORG_NAME_UNKNOWN, location: "", _raw: {} }
+        : { id: null, title: "Untitled role", company: ORG_NAME_UNKNOWN, location: "", _raw: {} });
     navigate(detailsPath(job.id), {
       state: {
         job,
