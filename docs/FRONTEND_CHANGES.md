@@ -1,6 +1,6 @@
 # Afrivate Volunteer Module — Frontend Documentation
 
-> **This is the canonical reference for the `light` branch.** For a summary of what changed vs `master`, see [LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md).
+> Current API host and route map: [INDEX.md](INDEX.md). [LIGHT_BRANCH_CHANGES.md](LIGHT_BRANCH_CHANGES.md) is the older light-branch changelog.
 
 ---
 
@@ -259,7 +259,7 @@ The backend has a single `description` field on opportunities. Multiple sections
 
 ```js
 BASE_URL = process.env.REACT_APP_API_BASE_URL
-        || "https://afrivate-backend-production.up.railway.app"
+        || "https://afrivate-backend-0z4m.onrender.com"
 
 API_PREFIX = process.env.REACT_APP_API_PREFIX ?? "/api"
 ```
@@ -660,7 +660,7 @@ If the build fails due to an ESLint warning, it's almost always an unused variab
 
 | Variable | Default | Description |
 |---|---|---|
-| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-production.up.railway.app` | Backend base URL |
+| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-0z4m.onrender.com` | Backend base URL |
 | `REACT_APP_API_PREFIX` | `/api` | API path prefix |
 
 Set these in `.env.local` for local development or in the Vercel project settings for production.
@@ -687,7 +687,7 @@ cd <repo-directory>
 npm install
 
 # 3. (Optional) Create local env file
-echo "REACT_APP_API_BASE_URL=https://afrivate-backend-production.up.railway.app" > .env.local
+echo "REACT_APP_API_BASE_URL=https://afrivate-backend-0z4m.onrender.com" > .env.local
 
 # 4. Start development server
 npm start

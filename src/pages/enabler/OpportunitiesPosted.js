@@ -14,6 +14,8 @@ export default function OpportunitiesPosted() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [updateNote, setUpdateNote] = useState("");
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export default function OpportunitiesPosted() {
       setLoading(true);
       const data = await opportunitiesApi.mine();
       const list = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      setLoadError("");
       setItems(
         list.map((opp) => {
           const initials = (opp.title || "OP")
@@ -34,7 +37,7 @@ export default function OpportunitiesPosted() {
             .join("")
             .toUpperCase()
             .slice(0, 2);
-          const rawDate = opp.created_at || opp.deadline;
+          const rawDate = opp.posted_at || opp.created_at || opp.deadline;
           const formattedDate = rawDate
             ? new Date(rawDate).toLocaleDateString("en-GB", {
                 day: "numeric",
@@ -55,6 +58,7 @@ export default function OpportunitiesPosted() {
     } catch (err) {
       console.error("Error loading posted opportunities", err);
       setItems([]);
+      setLoadError("Posted opportunities could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -74,6 +78,18 @@ export default function OpportunitiesPosted() {
   });
 
   const openCount = items.filter((i) => i.isOpen).length;
+
+  const setVisibility = async (event, item, nextOpen) => {
+    event.stopPropagation();
+    try {
+      setUpdateNote("");
+      await opportunitiesApi.patch(item.id, { is_open: nextOpen });
+      setItems((current) => current.map((row) => (row.id === item.id ? { ...row, isOpen: nextOpen } : row)));
+    } catch (err) {
+      console.error("Could not update opportunity visibility", err);
+      setUpdateNote("This opportunity could not be updated.");
+    }
+  };
 
   return (
     <OrganizationLayout activeItem="Volunteer Engagements">
@@ -145,10 +161,25 @@ export default function OpportunitiesPosted() {
         </div>
       </div>
 
+      {updateNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{updateNote}</p>
+      )}
+
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-20 flex justify-center items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+          </div>
+        ) : loadError ? (
+          <div className="py-16 px-6 text-center">
+            <h3 className="text-sm font-bold text-gray-900">{loadError}</h3>
+            <button
+              type="button"
+              onClick={loadData}
+              className="mt-4 inline-flex items-center bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            >
+              Try again
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">
@@ -205,6 +236,13 @@ export default function OpportunitiesPosted() {
                       {item.isOpen ? "Open" : "Closed"}
                     </span>
                     <span className="text-gray-400">{item.date}</span>
+                    <button
+                      type="button"
+                      onClick={(event) => setVisibility(event, item, !item.isOpen)}
+                      className="text-[#843A7F] font-semibold"
+                    >
+                      {item.isOpen ? "Close" : "Publish"}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -250,6 +288,13 @@ export default function OpportunitiesPosted() {
                       </td>
                       <td className="px-5 py-3.5 text-gray-500">{item.date}</td>
                       <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={(event) => setVisibility(event, item, !item.isOpen)}
+                          className="text-xs font-semibold text-[#843A7F] hover:underline mr-3"
+                        >
+                          {item.isOpen ? "Close" : "Publish"}
+                        </button>
                         <ChevronRight size={16} className="inline text-gray-300" />
                       </td>
                     </tr>

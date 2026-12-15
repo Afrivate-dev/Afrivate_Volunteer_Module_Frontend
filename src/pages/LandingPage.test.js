@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { HashRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import Landing from './Landing';
 
 jest.mock('../services/api', () => ({
@@ -10,9 +10,9 @@ jest.mock('../services/api', () => ({
 
 const renderWithRouter = (component) => {
   return render(
-    <HashRouter>
+    <MemoryRouter>
       {component}
-    </HashRouter>
+    </MemoryRouter>
   );
 };
 
@@ -27,7 +27,7 @@ describe('Landing', () => {
     renderWithRouter(<Landing />);
     const signUpLinks = screen.getAllByRole('link', { name: /Sign up/i });
     expect(signUpLinks.length).toBeGreaterThan(0);
-    const hasSignupHref = signUpLinks.some((el) => el.getAttribute('href')?.match(/#\/signup|#\/login/));
+    const hasSignupHref = signUpLinks.some((el) => el.getAttribute('href')?.match(/\/signup|\/login/));
     expect(hasSignupHref).toBe(true);
   });
 
@@ -37,6 +37,6 @@ describe('Landing', () => {
     expect(volunteeringLinks.length).toBeGreaterThan(0);
     const volunteeringLink = volunteeringLinks[0];
     expect(volunteeringLink).toBeInTheDocument();
-    expect(volunteeringLink.getAttribute('href')).toBe('#/available-opportunities');
+    expect(volunteeringLink.getAttribute('href')).toBe('/available-opportunities');
   });
 }); 

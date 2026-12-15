@@ -1,15 +1,29 @@
+/** Shown when an opportunity has no usable organisation name. */
+export const ORG_NAME_UNKNOWN = "Organisation not named";
+
+/** Shown when a person or account has no usable name. */
+export const NAME_UNKNOWN = "Name not recorded";
+
+/** First letter of a real name. Placeholders stay a dash so they are not initials. */
+export function avatarMark(name) {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+  if (!trimmed || trimmed === NAME_UNKNOWN || trimmed === ORG_NAME_UNKNOWN) return "—";
+  return trimmed.charAt(0).toUpperCase();
+}
+
 /**
  * Returns a display-safe organization name. Never shows URLs (e.g. https://afrivate.com/Magodo) as the org name.
  */
 export function getOrgName(item) {
   const n = item?.created_by_name;
-  if (!n || typeof n !== "string") return "Organization";
+  if (!n || typeof n !== "string") return ORG_NAME_UNKNOWN;
   const trimmed = n.trim();
-  if (!trimmed) return "Organization";
+  if (!trimmed) return ORG_NAME_UNKNOWN;
   // Only hide URL-shaped names, not legitimate org names that happen to contain ".com".
   if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
-    return "Organization";
+    return ORG_NAME_UNKNOWN;
   }
+  if (trimmed === "seed_enabler_org") return "AfriVate Seed Organization";
   return trimmed;
 }
 
@@ -61,13 +75,13 @@ export function getSafeTel(phone) {
 // Direct navigation passed the abbreviated preview object which stripped the `description`
 // field, breaking custom question parsing in ApplyApplication.
 export async function navigateToVolunteerDetails(navigate, opportunityId, options = {}) {
-  const { existingApplication = null, fallbackJob = null } = options;
+  const { existingApplication = null } = options;
 
   const safeJob = (data) => ({
     id: String(data.id),
-    title: data.title || "Opportunity",
+    title: (data.title || "").trim() || "Untitled role",
     company: getOrgName(data),
-    type: data.opportunity_type || "Volunteering",
+    type: data.opportunity_type || "—",
     location: data.location || "",
     description: data.description,
     created_by: data.created_by,
@@ -92,16 +106,8 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
     });
   } catch (err) {
     console.error("Error loading opportunity:", err);
-    const job =
-      fallbackJob ||
-      (typeof opportunityId !== "undefined"
-        ? { id: opportunityId, title: "Opportunity", company: "Organization", location: "", _raw: {} }
-        : { id: null, title: "Opportunity", company: "Organization", location: "", _raw: {} });
-    navigate(detailsPath(job.id), {
-      state: {
-        job,
-        existingApplication,
-      },
+    navigate(detailsPath(opportunityId), {
+      state: { existingApplication },
     });
   }
 }

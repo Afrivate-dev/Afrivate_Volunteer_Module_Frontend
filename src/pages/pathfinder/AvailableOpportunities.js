@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import Pagination from "../../components/common/Pagination";
-import { opportunities, bookmarks } from "../../services/api";
+import { opportunities, bookmarks, collectPaged } from "../../services/api";
 // import {application } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
@@ -97,7 +97,8 @@ const AvailableOpportunities = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Search text carried over from the dashboard search bar, if any.
-  const [search, setSearch] = useState(location.state?.search || "");
+  const querySearch = new URLSearchParams(location.search).get("search") || "";
+  const [search, setSearch] = useState(location.state?.search || querySearch);
   const [filterType, setFilterType] = useState("All");
   const [filterMode, setFilterMode] = useState("All");
   const [sort, setSort] = useState("Latest First");
@@ -112,10 +113,12 @@ const AvailableOpportunities = () => {
     if (fromHero) {
       setSearch(fromHero);
       sessionStorage.removeItem("discoverQuery");
+    } else if (querySearch) {
+      setSearch(querySearch);
     } else if (location.state?.search) {
       setSearch(location.state.search);
     }
-  }, [location.state]);
+  }, [location.state, querySearch]);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadOpportunities = useCallback(async () => {
@@ -134,13 +137,14 @@ const AvailableOpportunities = () => {
     try {
       const api = await import("../../services/api");
       if (!api.getAccessToken()) return;
-      const data = await bookmarks.opportunitiesSavedList();
-      const raw = Array.isArray(data) ? data : data?.results || [];
+      const raw = await collectPaged((page) => bookmarks.opportunitiesSavedList({ page, page_size: 50 }));
       setSavedIds(new Set(raw.map((r) => {
         const oid = r.opportunity_id ?? (typeof r.opportunity === "number" || typeof r.opportunity === "string" ? r.opportunity : r.opportunity?.id);
         return oid != null ? String(oid) : null;
       }).filter(Boolean)));
-    } catch {}
+    } catch {
+      setToast({ isOpen: true, message: "Saved opportunities could not be loaded.", type: "error" });
+    }
   }, []);
 
   useEffect(() => {

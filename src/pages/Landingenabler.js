@@ -238,6 +238,7 @@ const Landingenabler = () => {
             <Link to="/about" className="hover:underline"> <p>About Us</p></Link>
             <Link to="/contact" className="hover:underline"> <p>Contact Us</p></Link>
             <Link to="/privacy" className="hover:underline"> <p>Privacy Policy</p></Link>
+            <Link to="/terms" className="hover:underline"> <p>Terms of Use</p></Link>
           </nav>
         </div>
         <div className="flex items-center justify-between md:mt-20 mt-4 lg:flex-row flex-col gap-3 md:gap-6 text-center">

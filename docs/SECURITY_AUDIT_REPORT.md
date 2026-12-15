@@ -111,7 +111,7 @@
 
 ### 5.2 Backend base URL
 
-- **Finding:** Default base URL is `https://afrivate-backend-production.up.railway.app` (HTTPS).
+- **Finding:** Default base URL is `https://afrivate-backend-0z4m.onrender.com` (HTTPS).
 - **Assessment:** TLS in use for API calls.
 
 ---

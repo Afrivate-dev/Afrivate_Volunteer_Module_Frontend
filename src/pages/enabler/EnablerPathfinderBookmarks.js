@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
+import Toast from "../../components/common/Toast";
 import { bookmarks } from "../../services/api";
 
 const avatarBg = (name = "") => {
@@ -12,29 +13,38 @@ const EnablerPathfinderBookmarks = () => {
   const navigate = useNavigate();
   const [pathfinders, setPathfinders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   useEffect(() => {
     document.title = "Bookmarked volunteers - AfriVate";
     const loadBookmarks = async () => {
       setLoading(true);
       try {
-        const data = await bookmarks.applicantsSavedList();
-        const raw = Array.isArray(data) ? data : data?.results || [];
+        const raw = [];
+        for (let page = 1; page <= 10; page += 1) {
+          const data = await bookmarks.applicantsSavedList({ page, page_size: 50 });
+          const batch = Array.isArray(data) ? data : data?.results || [];
+          raw.push(...batch);
+          if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+        }
         const list = raw.map((row) => {
           const details = row.pathfinder_details || {};
           const baseDetails = details.base_details || {};
           const first = details.first_name || "";
           const last = details.last_name || "";
-          const name = [first, last].filter(Boolean).join(" ").trim() || "Volunteer";
-          const role = details.title || "Volunteer";
+          const name = [first, last].filter(Boolean).join(" ").trim() || "Name not recorded";
+          const role = details.title || "—";
           const locationStr = [baseDetails.state, baseDetails.country].filter(Boolean).join(", ");
           const pathfinderUserId = row.pathfinder_user_id ?? null;
           return { bookmarkId: row.id, pathfinderUserId, name, role, location: locationStr };
         }).filter((p) => p.pathfinderUserId != null);
         setPathfinders(list);
+        setLoadError("");
       } catch (err) {
         console.error("Error loading bookmarks:", err);
         setPathfinders([]);
+        setLoadError("Saved volunteers could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -48,6 +58,7 @@ const EnablerPathfinderBookmarks = () => {
       setPathfinders((prev) => prev.filter((p) => String(p.pathfinderUserId) !== String(pathfinderUserId)));
     } catch (err) {
       console.error("Error removing bookmark:", err);
+      setToast({ isOpen: true, message: "Could not remove this bookmark.", type: "error" });
     }
   };
 
@@ -65,6 +76,10 @@ const EnablerPathfinderBookmarks = () => {
           {loading ? (
             <div className="flex justify-center py-16">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
+            </div>
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-amber-100 p-12 text-center">
+              <p className="font-bold text-gray-800 mb-1">{loadError}</p>
             </div>
           ) : pathfinders.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
@@ -84,7 +99,7 @@ const EnablerPathfinderBookmarks = () => {
                 <div key={String(pf.pathfinderUserId)} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 ${avatarBg(pf.name)}`}>
-                      {pf.name.charAt(0).toUpperCase()}
+                      {pf.name === "Name not recorded" ? "—" : pf.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <h2 className="font-bold text-gray-900 truncate">{pf.name}</h2>
@@ -111,6 +126,7 @@ const EnablerPathfinderBookmarks = () => {
           )}
         </div>
       </div>
+      <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast((current) => ({ ...current, isOpen: false }))} />
     </OrganizationLayout>
   );
 };

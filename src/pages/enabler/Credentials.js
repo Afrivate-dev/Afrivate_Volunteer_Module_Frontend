@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ExternalLink, Award, ShieldCheck, X } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { engagements, profile } from "../../services/api";
+import { collectPaged, engagements, profile } from "../../services/api";
 
 export default function Credentials() {
   const navigate = useNavigate();
   const [selectedCredential, setSelectedCredential] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
   const [credentials, setCredentials] = useState([]);
 
   useEffect(() => {
@@ -19,12 +20,18 @@ export default function Credentials() {
     try {
       setLoading(true);
       const [engRes, profCredsRes] = await Promise.allSettled([
-        engagements.list(),
-        profile.credentialsList(),
+        collectPaged((page) => engagements.list({ page, page_size: 50 })),
+        profile.credentialsListAll(),
       ]);
 
-      const engList = engRes.status === "fulfilled" && Array.isArray(engRes.value) ? engRes.value : [];
-      const profCreds = profCredsRes.status === "fulfilled" && Array.isArray(profCredsRes.value) ? profCredsRes.value : [];
+      const engagementsFailed = engRes.status !== "fulfilled";
+      const documentsFailed = profCredsRes.status !== "fulfilled";
+      const engList = !engagementsFailed && Array.isArray(engRes.value) ? engRes.value : [];
+      const profCreds = !documentsFailed && Array.isArray(profCredsRes.value) ? profCredsRes.value : [];
+      const notes = [];
+      if (engagementsFailed) notes.push("Issued engagements could not be loaded.");
+      if (documentsFailed) notes.push("Uploaded documents could not be loaded.");
+      setLoadNote(notes.join(" "));
 
       const issuedEngagements = engList.filter(
         (e) => (e.status && (e.status.toLowerCase() === "attested" || e.status.toLowerCase() === "certified")) || e.certificate_id
@@ -37,40 +44,41 @@ export default function Credentials() {
           item.pathfinder_name ||
           item.volunteer_name ||
           item.pathfinder?.user?.email ||
-          "Volunteer";
+          "Name not recorded";
 
-        const badge = (item.organization_name || "AF")
+        const orgName = item.organization_name || "";
+        const badge = (orgName || "—")
           .split(" ")
           .map((w) => w[0])
           .join("")
           .toUpperCase()
-          .slice(0, 2);
+          .slice(0, 2) || "—";
 
-        const certCode = item.certificate_id || `AFR-2025-${item.id}-V`;
+        const certCode = item.certificate_id || "";
         const issuedDateStr = item.updated_at || item.created_at
           ? new Date(item.updated_at || item.created_at).toLocaleDateString("en-GB", {
               day: "numeric",
               month: "short",
               year: "numeric",
             })
-          : "16 Jun 2025";
+          : "—";
 
         mapped.push({
           id: String(item.id),
-          orgBadge: badge || "AF",
+          orgBadge: badge,
           badgeBg: "bg-teal-100/70 text-teal-800",
           status: "Active",
           statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
           dotCls: "bg-emerald-500",
           type: "VERIFIED VOLUNTEER EXPERIENCE",
-          title: item.title || item.role || "Digital Literacy Facilitator",
+          title: item.title || item.role || "Untitled engagement",
           recipient: recipientName,
-          role: item.role || "Volunteer",
-          organization: item.organization_name || "AfriVate Organization",
+          role: item.role || "Role not recorded",
+          organization: orgName || "Organisation not named",
           issuedDate: issuedDateStr,
-          hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "48 hours verified",
+          hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Hours not recorded",
           verificationCode: certCode,
-          skills: Array.isArray(item.skills) && item.skills.length > 0 ? item.skills : ["Community outreach", "Facilitation", "Teamwork"],
+          skills: Array.isArray(item.skills) ? item.skills.filter(Boolean) : [],
         });
       });
 
@@ -82,24 +90,24 @@ export default function Credentials() {
                 month: "short",
                 year: "numeric",
               })
-            : "Recent";
+            : "—";
 
           mapped.push({
             id: String(cred.id),
-            orgBadge: "AF",
+            orgBadge: "—",
             badgeBg: "bg-purple-100/70 text-purple-800",
             status: "Active",
             statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
             dotCls: "bg-emerald-500",
-            type: "GOVERNMENT & ACADEMIC CREDENTIAL",
-            title: cred.document_name || "Verified Document",
-            recipient: "Organization Representative",
-            role: "Verified Entity",
-            organization: "AfriVate Verified",
+            type: cred.is_verified ? "VERIFIED DOCUMENT" : "UPLOADED DOCUMENT",
+            title: cred.document_name || "Untitled document",
+            recipient: "Name not recorded",
+            role: cred.is_verified ? "Verified" : "Uploaded",
+            organization: cred.is_verified ? "Verified document" : "Not verified yet",
             issuedDate: issuedDateStr,
-            hours: "Verified Credential",
-            verificationCode: `AFR-DOC-${cred.id}`,
-            skills: ["Verified Entity", "Trust Signal"],
+            hours: cred.is_verified ? "Verified document" : "Uploaded, not verified",
+            verificationCode: "",
+            skills: [],
           });
         }
       });
@@ -108,6 +116,7 @@ export default function Credentials() {
     } catch (err) {
       console.error("Failed to load credentials", err);
       setCredentials([]);
+      setLoadNote("Credentials could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -137,6 +146,10 @@ export default function Credentials() {
         <div className="py-20 flex justify-center items-center">
           <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
         </div>
+      ) : credentials.length === 0 && loadNote ? (
+        <div className="bg-white rounded-2xl border border-amber-100 shadow-sm p-12 text-center max-w-xl mx-auto">
+          <h3 className="text-base font-bold text-gray-900 mb-1">{loadNote}</h3>
+        </div>
       ) : credentials.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-xl mx-auto">
           <div className="w-14 h-14 rounded-full bg-purple-50 text-[#843A7F] flex items-center justify-center mx-auto mb-4">
@@ -156,6 +169,10 @@ export default function Credentials() {
           </button>
         </div>
       ) : (
+        <div>
+        {loadNote && (
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-6">{loadNote}</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {credentials.map((item) => (
             <div
@@ -223,6 +240,7 @@ export default function Credentials() {
                   />
                 </button>
 
+                {item.verificationCode && (
                 <button
                   onClick={() => navigate(`/verify/${item.verificationCode}`)}
                   className="text-gray-500 hover:text-gray-900 flex items-center gap-1.5 transition-colors"
@@ -230,9 +248,11 @@ export default function Credentials() {
                   <span>Public view</span>
                   <ExternalLink size={14} />
                 </button>
+                )}
               </div>
             </div>
           ))}
+        </div>
         </div>
       )}
 
@@ -306,6 +326,7 @@ export default function Credentials() {
               </div>
             </div>
 
+            {selectedCredential.verificationCode && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">
                 <ShieldCheck size={16} />
@@ -320,6 +341,7 @@ export default function Credentials() {
                 <ExternalLink size={14} />
               </button>
             </div>
+            )}
           </div>
         </div>
       )}

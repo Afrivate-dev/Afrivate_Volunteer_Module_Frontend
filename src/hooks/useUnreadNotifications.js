@@ -1,33 +1,41 @@
 import { useEffect, useState } from "react";
-import { getAccessToken, notifications } from "../services/api";
+import { collectPaged, getAccessToken, notifications } from "../services/api";
 
 export function useUnreadNotifications() {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!getAccessToken()) return undefined;
     let cancelled = false;
+    const applyCount = (value) => {
+      if (cancelled) return;
+      setCount(value);
+      setUnavailable(false);
+    };
+    const markUnavailable = () => {
+      if (!cancelled) setUnavailable(true);
+    };
+
     notifications
       .unreadCount()
       .then((response) => {
-        if (!cancelled) setCount(Number(response?.count) || 0);
+        const parsed = Number(response?.count);
+        if (!Number.isFinite(parsed)) throw new Error("missing count");
+        applyCount(parsed);
       })
       .catch(() =>
-        notifications
-          .list()
-          .then((response) => {
-            const raw = Array.isArray(response) ? response : response?.results || [];
+        collectPaged((page) => notifications.list({ page, page_size: 50 }))
+          .then((raw) => {
             const unread = raw.filter((item) => item.current_user_read === false).length;
-            if (!cancelled) setCount(unread);
+            applyCount(unread);
           })
-          .catch(() => {
-            if (!cancelled) setCount(0);
-          })
+          .catch(markUnavailable)
       );
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return count;
+  return { count, unavailable };
 }

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { opportunities } from '../services/api';
+import { getApiErrorMessage, opportunities, support } from '../services/api';
 import { getOrgName, navigateToVolunteerDetails } from '../utils/opportunityUtils';
+import { parseDescription } from '../utils/descriptionUtils';
 import {
   Search,
   ChevronRight,
@@ -128,7 +129,44 @@ const Landing = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState('');
+  const [contactForm, setContactForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [contactStatus, setContactStatus] = useState('idle');
+  const [contactError, setContactError] = useState('');
   const navigate = useNavigate();
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault();
+    const name = contactForm.name.trim();
+    const email = contactForm.email.trim();
+    const phone = contactForm.phone.trim();
+    const message = contactForm.message.trim();
+    if (!name || !email || !message) {
+      setContactError('Name, email, and a message are required.');
+      setContactStatus('idle');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setContactError('Enter a valid email address.');
+      setContactStatus('idle');
+      return;
+    }
+    setContactStatus('sending');
+    setContactError('');
+    try {
+      await support.feedbackCreate({
+        topic: 'general',
+        name,
+        email,
+        message: phone ? `${message}\n\nPhone: ${phone}` : message,
+      });
+      setContactForm({ name: '', phone: '', email: '', message: '' });
+      setContactStatus('sent');
+    } catch (err) {
+      setContactStatus('idle');
+      setContactError(getApiErrorMessage(err));
+    }
+  };
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
@@ -144,19 +182,26 @@ const Landing = () => {
         const data = await opportunities.list({ is_open: true, page_size: 4 });
         const raw = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
         if (cancelled) return;
+        setJobsError('');
         setJobs(
-          raw.slice(0, 4).map((item, index) => ({
+          raw.slice(0, 4).map((item, index) => {
+            const parsed = parseDescription(item.description || '');
+            return {
             id: String(item.id),
-            title: item.title || 'Opportunity',
+            title: item.title || 'Untitled role',
             company: getOrgName(item),
-            location: item.location || 'Africa',
-            type: item.opportunity_type || 'Volunteering',
+            location: parsed.location || item.location || '—',
+            type: item.opportunity_type || '—',
             image: FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
-          }))
+            };
+          })
         );
       } catch (err) {
         console.error('Failed to load featured opportunities', err);
-        if (!cancelled) setJobs([]);
+        if (!cancelled) {
+          setJobs([]);
+          setJobsError('Featured opportunities could not be loaded.');
+        }
       } finally {
         if (!cancelled) setJobsLoading(false);
       }
@@ -477,6 +522,10 @@ const Landing = () => {
             <div className="py-16 flex justify-center">
               <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
             </div>
+          ) : jobsError ? (
+            <div className="rounded-2xl border border-amber-100 bg-amber-50 px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-gray-800">{jobsError}</p>
+            </div>
           ) : jobs.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
               <p className="text-sm font-semibold text-gray-800">No open opportunities yet</p>
@@ -708,8 +757,7 @@ const Landing = () => {
               A Community Built for Africa's Future
             </h2>
             <p className="mt-6 text-gray-500 leading-relaxed text-sm md:text-base max-w-md mx-auto md:mx-0">
-              Volunteers and Enablers from 30+ African countries work together on AfriVate every
-              day — building careers, building organizations, and building the continent.
+              Volunteers and organisations use AfriVate to find skills-based roles and to keep a record of attested work.
             </p>
             <button
               type="button"
@@ -791,44 +839,64 @@ const Landing = () => {
           </div>
 
           <div>
-            <form className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-5">
+            <form
+              onSubmit={handleContactSubmit}
+              className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-5"
+            >
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Full Name</label>
+                <label htmlFor="home-contact-name" className="text-xs font-bold text-gray-600">Full Name</label>
                 <input
+                  id="home-contact-name"
                   type="text"
                   placeholder="John Doe"
+                  value={contactForm.name}
+                  onChange={(event) => setContactForm((current) => ({ ...current, name: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Phone Number</label>
+                <label htmlFor="home-contact-phone" className="text-xs font-bold text-gray-600">Phone Number</label>
                 <input
+                  id="home-contact-phone"
                   type="tel"
                   placeholder="+234 (0) 800 000 0000"
+                  value={contactForm.phone}
+                  onChange={(event) => setContactForm((current) => ({ ...current, phone: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Email Address</label>
+                <label htmlFor="home-contact-email" className="text-xs font-bold text-gray-600">Email Address</label>
                 <input
+                  id="home-contact-email"
                   type="email"
                   placeholder="john@example.com"
+                  value={contactForm.email}
+                  onChange={(event) => setContactForm((current) => ({ ...current, email: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-600">Message</label>
+                <label htmlFor="home-contact-message" className="text-xs font-bold text-gray-600">Message</label>
                 <textarea
+                  id="home-contact-message"
                   rows="4"
                   placeholder="How can we help you?"
+                  value={contactForm.message}
+                  onChange={(event) => setContactForm((current) => ({ ...current, message: event.target.value }))}
                   className="p-3.5 rounded-xl border border-gray-200 outline-none focus:border-[#843A7F] text-sm bg-[#FAF8FB] resize-none"
                 ></textarea>
               </div>
+              {contactError ? <p className="text-sm text-red-600">{contactError}</p> : null}
+              {contactStatus === 'sent' ? (
+                <p className="text-sm text-[#843A7F]">Message sent. We will reply by email.</p>
+              ) : null}
               <button
-                type="button"
-                className="mt-2 w-full rounded-xl bg-[#843A7F] text-white font-bold py-4 hover:bg-[#6f3069] transition text-sm"
+                type="submit"
+                disabled={contactStatus === 'sending'}
+                className="mt-2 w-full rounded-xl bg-[#843A7F] text-white font-bold py-4 hover:bg-[#6f3069] transition text-sm disabled:opacity-60"
               >
-                Submit Message
+                {contactStatus === 'sending' ? 'Sending...' : 'Submit Message'}
               </button>
             </form>
           </div>
@@ -853,6 +921,9 @@ const Landing = () => {
             </Link>
             <Link to="/privacy" className="hover:text-[#843A7F] transition">
               Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-[#843A7F] transition">
+              Terms of Use
             </Link>
           </nav>
         </div>

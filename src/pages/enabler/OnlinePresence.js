@@ -76,6 +76,8 @@ export default function OnlinePresence() {
 
   const [website, setWebsite] = useState('');
   const [socialProfiles, setSocialProfiles] = useState([]);
+  const [linksNote, setLinksNote] = useState('');
+  const [websiteNote, setWebsiteNote] = useState('');
 
   // Modal / Add or Edit Profile state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -100,16 +102,28 @@ export default function OnlinePresence() {
       }
       setOrgId(id);
       try {
-        const [links, org] = await Promise.all([
-          organization.socialLinks.list(id).catch(() => []),
-          organization.get(id).catch(() => null),
+        const [linksRes, orgRes] = await Promise.allSettled([
+          organization.socialLinks.list(id),
+          organization.get(id),
         ]);
-        setSocialProfiles((links || []).map((l) => ({
-          id: l.id,
-          platform: API_TO_PLATFORM[l.platform] || l.platform,
-          url: l.url,
-        })));
-        if (org?.website) setWebsite(org.website);
+        if (linksRes.status === "fulfilled") {
+          const links = linksRes.value || [];
+          setSocialProfiles(links.map((l) => ({
+            id: l.id,
+            platform: API_TO_PLATFORM[l.platform] || l.platform,
+            url: l.url,
+          })));
+          setLinksNote("");
+        } else {
+          setSocialProfiles([]);
+          setLinksNote("Social profiles could not be loaded.");
+        }
+        if (orgRes.status === "fulfilled") {
+          if (orgRes.value?.website) setWebsite(orgRes.value.website);
+          setWebsiteNote("");
+        } else {
+          setWebsiteNote("Your website could not be loaded.");
+        }
       } finally {
         setLoading(false);
       }
@@ -243,6 +257,11 @@ export default function OnlinePresence() {
           <label className="block text-sm font-bold text-gray-800">
             Organization Website (Optional)
           </label>
+          {websiteNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+              {websiteNote}
+            </p>
+          )}
           <div className="relative flex items-center">
             <Globe className="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none" />
             <input
@@ -266,6 +285,12 @@ export default function OnlinePresence() {
               Add links to your public social media pages.
             </p>
           </div>
+
+          {linksNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+              {linksNote}
+            </p>
+          )}
 
           {/* List of profiles */}
           <div className="space-y-3">

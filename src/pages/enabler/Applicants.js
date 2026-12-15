@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
-import { applications, opportunities, bookmarks } from "../../services/api";
+import { applications, opportunities, bookmarks, collectPaged } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 
 const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
@@ -43,25 +43,28 @@ const Applicants = () => {
   const [savedPathfinderIds, setSavedPathfinderIds] = useState(() => new Set());
   const [bookmarkBusy, setBookmarkBusy] = useState({});
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
+  const [titleNote, setTitleNote] = useState("");
+  const [listError, setListError] = useState("");
 
   useEffect(() => {
     document.title = "Applicants - AfriVate";
     const loadData = async () => {
       setLoading(true);
       let titleFromOpp = "";
+      let titleFailed = false;
       try {
         try {
           const oppData = await opportunities.get(opportunityId);
           if (oppData?.title) { titleFromOpp = oppData.title; setOpportunityTitle(oppData.title); }
-        } catch {}
+        } catch {
+          titleFailed = true;
+        }
 
         let forOpp = [];
         try {
-          const raw = await opportunities.applicantsList(opportunityId);
-          forOpp = Array.isArray(raw) ? raw : raw?.results || [];
+          forOpp = await collectPaged((page) => opportunities.applicantsList(opportunityId, { page, page_size: 50 }));
         } catch {
-          const appsData = await applications.list();
-          const all = Array.isArray(appsData) ? appsData : appsData?.results || [];
+          const all = await collectPaged((page) => applications.list({ page, page_size: 50 }));
           forOpp = all.filter((a) => String(a.opportunity) === String(opportunityId) || String(a.opportunity?.id) === String(opportunityId));
         }
 
@@ -82,21 +85,26 @@ const Applicants = () => {
           };
         });
         setApplicationsList(mapped);
+        setListError("");
 
         if (mapped.length > 0 && !titleFromOpp) setOpportunityTitle(mapped[0].opportunityTitle);
+        const resolvedTitle = titleFromOpp || mapped.find((app) => app.opportunityTitle)?.opportunityTitle || "";
+        setTitleNote(titleFailed && !resolvedTitle ? "This role's title could not be loaded." : "");
 
         try {
-          const saved = await bookmarks.applicantsSavedList();
-          const savedRows = Array.isArray(saved) ? saved : saved?.results || [];
+          const savedRows = await collectPaged((page) => bookmarks.applicantsSavedList({ page, page_size: 50 }));
           const ids = new Set(savedRows.map((r) => {
             const pid = r.pathfinder_user_id ?? r.pathfinder_id ?? r.pathfinder ?? r.pathfinder?.id;
             return pid != null ? String(pid) : null;
           }).filter(Boolean));
           setSavedPathfinderIds(ids);
-        } catch {}
+        } catch {
+          setToast({ isOpen: true, message: "Saved applicants could not be loaded.", type: "error" });
+        }
       } catch (err) {
         console.error("Error loading applications:", err);
         setApplicationsList([]);
+        setListError("Applicants could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -173,6 +181,7 @@ const Applicants = () => {
               <h1 className="text-2xl font-bold text-white">Applicants</h1>
             </div>
             {opportunityTitle && <p className="text-purple-200 text-sm">For: {opportunityTitle}</p>}
+            {titleNote && <p className="text-amber-100 text-sm mt-2">{titleNote}</p>}
           </div>
         </div>
 
@@ -199,7 +208,11 @@ const Applicants = () => {
           </div>
 
           {/* Applicant List */}
-          {filtered.length === 0 ? (
+          {listError ? (
+            <div className="text-center py-16">
+              <p className="font-bold text-gray-800">{listError}</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-gray-400">No {activeTab.toLowerCase()} applicants yet.</p>
             </div>

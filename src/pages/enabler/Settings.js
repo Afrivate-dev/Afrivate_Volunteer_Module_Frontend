@@ -5,7 +5,7 @@ import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import { profile, auth, getApiErrorMessage } from "../../services/api";
+import { profile, auth, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
@@ -39,9 +39,11 @@ const Settings = () => {
   const [deleteModal, setDeleteModal] = useState({ isOpen: false });
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
+    const problems = [];
     try {
       const data = await profile.enablerGet();
       if (data) {
@@ -59,15 +61,22 @@ const Settings = () => {
         setSocialLinks(sl);
         initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
       }
-    } catch {}
+    } catch {
+      problems.push("Your organisation profile could not be loaded. You can still edit the fields and save.");
+    }
     try {
       const picData = await profile.pictureGet();
       if (picData?.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-    } catch {}
+    } catch {
+      problems.push("Your logo could not be loaded.");
+    }
     try {
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
-    } catch {}
+    } catch {
+      problems.push("Your documents could not be loaded.");
+    }
+    setLoadNote(problems.join(" "));
     setLoading(false);
   }, []);
 
@@ -163,7 +172,7 @@ const Settings = () => {
       fd.append("document_name", name);
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
       setDocumentFile(null);
       setDocumentName("");
@@ -193,7 +202,16 @@ const Settings = () => {
       await logout();
       navigate("/login", { replace: true });
     } catch (err) {
-      setToast({ isOpen: true, message: err.message || "Could not delete account.", type: "error" });
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not delete account.", type: "error" });
+    }
+  };
+
+  const handleDownloadData = async () => {
+    try {
+      await downloadAccountData();
+      setToast({ isOpen: true, message: "Your data download has started.", type: "success" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not download your data.", type: "error" });
     }
   };
 
@@ -227,6 +245,9 @@ const Settings = () => {
         </div>
 
         <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+          {loadNote && (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">{loadNote}</p>
+          )}
 
           {/* Organization Profile */}
           <div className={cardCls}>
@@ -392,6 +413,15 @@ const Settings = () => {
                 })}
               </div>
             )}
+          </div>
+
+          <div className={cardCls}>
+            <h2 className="font-bold text-gray-900 mb-1">Your data</h2>
+            <p className="text-sm text-gray-500 mb-4">Download a copy of your account, profile, applications, and saved opportunities.</p>
+            <button type="button" onClick={handleDownloadData}
+              className="border border-gray-200 text-gray-800 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors">
+              Download my data
+            </button>
           </div>
 
           {/* Delete Account */}

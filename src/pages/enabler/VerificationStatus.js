@@ -28,6 +28,10 @@ export default function VerificationStatus() {
   const [uploading, setUploading] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
+  const [docsFailed, setDocsFailed] = useState(false);
+  const [repsFailed, setRepsFailed] = useState(false);
+  const [profileUnknown, setProfileUnknown] = useState(false);
 
   useEffect(() => {
     document.title = "Verification Center - AfriVate";
@@ -37,30 +41,56 @@ export default function VerificationStatus() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [orgs, enabler] = await Promise.all([
+      const [orgsRes, enablerRes] = await Promise.allSettled([
         organization.mine(),
-        profileApi.enablerGet().catch(() => null),
+        profileApi.enablerGet(),
       ]);
-      const currentOrg = Array.isArray(orgs) && orgs.length > 0 ? orgs[0] : null;
+      const notes = [];
+      const orgFailed = orgsRes.status !== "fulfilled";
+      const enablerFailed = enablerRes.status !== "fulfilled";
+      if (orgFailed) notes.push("Your organisation could not be loaded.");
+      if (enablerFailed) notes.push("Your profile could not be loaded.");
+      const orgs = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
+      const enabler = !enablerFailed ? enablerRes.value : null;
+      const currentOrg = orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
       setEnablerName(enabler?.name || "");
+      setProfileUnknown(orgFailed && enablerFailed);
 
+      let nextDocsFailed = false;
+      let nextRepsFailed = false;
       if (currentOrg && currentOrg.id) {
-        const [docs, reps] = await Promise.all([
-          organization.documents.list(currentOrg.id).catch((e) => {
-            console.warn("Could not fetch documents", e);
-            return [];
-          }),
-          organization.representatives.list(currentOrg.id).catch((e) => {
-            console.warn("Could not fetch representatives", e);
-            return [];
-          }),
+        const [docsRes, repsRes] = await Promise.allSettled([
+          organization.documents.list(currentOrg.id),
+          organization.representatives.list(currentOrg.id),
         ]);
-        setDocuments(Array.isArray(docs) ? docs : []);
-        setRepresentatives(Array.isArray(reps) ? reps : []);
+        if (docsRes.status === "fulfilled") {
+          setDocuments(Array.isArray(docsRes.value) ? docsRes.value : []);
+        } else {
+          nextDocsFailed = true;
+          setDocuments([]);
+          notes.push("Verification documents could not be loaded.");
+        }
+        if (repsRes.status === "fulfilled") {
+          setRepresentatives(Array.isArray(repsRes.value) ? repsRes.value : []);
+        } else {
+          nextRepsFailed = true;
+          setRepresentatives([]);
+          notes.push("Representatives could not be loaded.");
+        }
+      } else {
+        setDocuments([]);
+        setRepresentatives([]);
       }
+      setDocsFailed(nextDocsFailed);
+      setRepsFailed(nextRepsFailed);
+      setLoadNote(notes.join(" "));
     } catch (err) {
       console.error("Failed to load organization verification data", err);
+      setLoadNote("Verification details could not be loaded.");
+      setDocsFailed(true);
+      setRepsFailed(true);
+      setProfileUnknown(true);
     } finally {
       setLoading(false);
     }
@@ -129,28 +159,31 @@ export default function VerificationStatus() {
   const hasIdentityCheck = representatives.some((r) => r.verification_status === "verified");
 
   const checklistItems = [
-    { label: "Organization profile completed", completed: hasProfile },
-    { label: "Representative contact confirmed", completed: hasRep },
-    { label: "Community activity evidence accepted", completed: hasEvidence },
-    { label: "Two references validated", completed: hasReferences },
+    { label: "Organization profile completed", completed: hasProfile, unknown: profileUnknown },
+    { label: "Representative contact confirmed", completed: hasRep, unknown: repsFailed },
+    { label: "Community activity evidence accepted", completed: hasEvidence, unknown: docsFailed },
+    { label: "Two references validated", completed: hasReferences, unknown: repsFailed },
     {
       label: "CAC registration document",
       completed: hasCacDoc,
-      isActionable: !hasCacDoc,
+      unknown: docsFailed,
+      isActionable: !hasCacDoc && !docsFailed,
       actionText: uploading ? "Uploading..." : "Upload",
       actionHandler: () => fileInputRef.current?.click(),
     },
     {
       label: "Representative identity check",
       completed: hasIdentityCheck,
-      isActionable: !hasIdentityCheck,
+      unknown: repsFailed,
+      isActionable: !hasIdentityCheck && !repsFailed,
       actionText: "Begin check",
       actionHandler: () => navigate("/kyc"),
     },
   ];
 
-  const completedCount = checklistItems.filter((i) => i.completed).length;
-  const progressPercent = Math.round((completedCount / checklistItems.length) * 100);
+  const knownItems = checklistItems.filter((item) => !item.unknown);
+  const completedCount = knownItems.filter((i) => i.completed).length;
+  const progressPercent = knownItems.length ? Math.round((completedCount / knownItems.length) * 100) : 0;
 
   const formattedDate = org?.updated_at
     ? new Date(org.updated_at).toLocaleDateString("en-GB", {
@@ -177,6 +210,10 @@ export default function VerificationStatus() {
           <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
           <span>{toastMessage}</span>
         </div>
+      )}
+
+      {loadNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-6">{loadNote}</p>
       )}
 
       {errorMessage && (
@@ -430,7 +467,7 @@ export default function VerificationStatus() {
                 </p>
               </div>
               <span className="text-sm font-bold text-gray-900">
-                {completedCount} of {checklistItems.length} complete
+                {completedCount} of {knownItems.length} checked
               </span>
             </div>
 
@@ -464,7 +501,7 @@ export default function VerificationStatus() {
                         {item.label}
                       </p>
                       <p className="text-[10px] text-gray-400">
-                        {item.completed ? "Completed" : "Action required"}
+                        {item.unknown ? "Could not be checked" : item.completed ? "Completed" : "Action required"}
                       </p>
                     </div>
                   </div>

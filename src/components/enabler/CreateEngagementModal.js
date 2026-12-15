@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { X, ChevronDown } from "lucide-react";
 import { organization } from "../../services/api";
 
-export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
+export default function CreateEngagementModal({ isOpen, onClose }) {
   const [formData, setFormData] = useState({
     volunteerName: "",
     engagementTitle: "",
@@ -11,15 +11,15 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
     startDate: "",
     endDate: "",
     hours: "",
-    attestor: "Authorized Attestor",
+    attestor: "",
     responsibilities: "",
   });
 
   const [fieldErrors, setFieldErrors] = useState({});
+  const [formNotice, setFormNotice] = useState("");
 
-  const [attestorOptions, setAttestorOptions] = useState([
-    "Authorized Attestor",
-  ]);
+  const [attestorOptions, setAttestorOptions] = useState([]);
+  const [attestorNote, setAttestorNote] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -36,12 +36,20 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                 .filter(Boolean);
               if (names.length > 0) {
                 setAttestorOptions(names);
+                setAttestorNote("");
                 setFormData((prev) => ({ ...prev, attestor: names[0] }));
+              } else {
+                setAttestorNote("No attestor is recorded for this organisation.");
               }
+            } else {
+              setAttestorNote("No attestor is recorded for this organisation.");
             }
+          } else {
+            setAttestorNote("No attestor is recorded for this organisation.");
           }
         } catch (e) {
           console.warn("Could not load organization representatives for dropdown", e);
+          setAttestorNote("Attestors could not be loaded.");
         }
       };
       loadReps();
@@ -61,52 +69,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (isDraft = false) => {
-    if (!isDraft) {
-      const errors = {};
-      if (!formData.volunteerName.trim()) errors.volunteerName = "Enter the volunteer name or account ID.";
-      if (!formData.engagementTitle.trim()) errors.engagementTitle = "Enter an engagement title.";
-      if (!formData.volunteerRole.trim()) errors.volunteerRole = "Enter the volunteer role.";
-      if (!formData.responsibilities.trim()) errors.responsibilities = "Describe the responsibilities and contribution.";
-      setFieldErrors(errors);
-      if (Object.keys(errors).length > 0) return;
-    } else {
-      setFieldErrors({});
-    }
-
-    const name = formData.volunteerName.trim() || "New Volunteer";
-    const initials =
-      name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2) || "NV";
-
-    const newRecord = {
-      id: String(Date.now()),
-      initials,
-      avatarBg: "bg-purple-100 text-purple-800",
-      volunteer: name,
-      role: formData.volunteerRole.trim() || "Field Support Volunteer",
-      engagement: formData.engagementTitle.trim() || "Community Health Outreach",
-      hours: formData.hours ? `${formData.hours} hrs` : "—",
-      status: isDraft ? "Draft" : "Awaiting review",
-      statusCls: isDraft
-        ? "bg-gray-100 text-gray-600 border-gray-200/60"
-        : "bg-amber-50 text-amber-700 border-amber-200/60",
-      dotCls: isDraft ? "bg-gray-400" : "bg-amber-500",
-      endDate: formData.endDate || "—",
-      filterGroup: isDraft ? "all" : "attention",
-      project: formData.projectName || "—",
-      responsibilities: formData.responsibilities,
-    };
-
-    if (onSuccess) {
-      onSuccess(newRecord, isDraft);
-    }
-
-    onClose();
+  const handleSubmit = () => {
+    setFieldErrors({});
+    setFormNotice("This form cannot save an engagement yet, so nothing was created.");
   };
 
   return (
@@ -267,6 +232,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition appearance-none cursor-pointer pr-10"
                 >
+                  {attestorOptions.length === 0 && (
+                    <option value="">Attestor not selected</option>
+                  )}
                   {attestorOptions.map((opt, idx) => (
                     <option key={idx} value={opt}>
                       {opt}
@@ -278,6 +246,9 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
                 />
               </div>
+              {attestorNote && (
+                <p className="text-[11px] text-amber-800 mt-1.5">{attestorNote}</p>
+              )}
             </div>
           </div>
 
@@ -297,6 +268,12 @@ export default function CreateEngagementModal({ isOpen, onClose, onSuccess }) {
             />
           </div>
         </div>
+
+        {formNotice && (
+          <p className="mt-4 text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+            {formNotice}
+          </p>
+        )}
 
         {/* Footer actions (Stacked on mobile as in Screenshot 1, flex row on desktop) */}
         <div className="mt-8 pt-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">

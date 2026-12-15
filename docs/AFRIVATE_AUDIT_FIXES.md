@@ -1,7 +1,7 @@
 # AfriVate Volunteer Platform: Audit Fix List (dev branch, 8 Dec 2026)
 
-> **How to use in Cursor:** put this file in the repo root, open Agent chat and say:
-> "Read AFRIVATE_AUDIT_FIXES.md. Work through it one section at a time, starting with P0. For each item, find the relevant code, fix it, and tick the checkbox. Ask me before deleting any page or route, and before changing backend settings."
+> **How to use in Cursor:** this file lives in `docs/`. Open Agent chat and say:
+> "Read docs/AFRIVATE_AUDIT_FIXES.md. Work through it one section at a time, starting with P0. For each item, find the relevant code, fix it, and tick the checkbox. Ask me before deleting any page or route, and before changing backend settings."
 > Items marked [BACKEND] live in the Django API (afrivate-backend-0z4m.onrender.com), not this frontend repo.
 
 Audited: https://afrivate-volunteer-dev-branch.vercel.app

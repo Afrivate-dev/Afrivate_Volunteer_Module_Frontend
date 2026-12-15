@@ -72,7 +72,7 @@ python manage.py runserver    # runs on http://localhost:8000
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `REACT_APP_API_BASE_URL` | No | `https://afrivate-backend-production.up.railway.app` | Backend base URL, no trailing slash. Override to point at local backend during development. |
+| `REACT_APP_API_BASE_URL` | No | `https://afrivate-backend-0z4m.onrender.com` | Backend base URL, no trailing slash. Override to point at local backend during development. |
 | `REACT_APP_API_PREFIX` | No | `/api` | Path prefix for all API calls. Set to empty string if backend has no prefix. |
 | `REACT_APP_GOOGLE_CLIENT_ID` | No | — | Google OAuth 2.0 client ID for Sign in with Google. Required if Google auth is enabled. |
 
@@ -126,7 +126,7 @@ python manage.py runserver    # runs on http://localhost:8000
 Set `REACT_APP_API_BASE_URL` in the Vercel project to the Railway backend URL for the `light` deployment, e.g.:
 
 ```
-REACT_APP_API_BASE_URL=https://afrivate-backend-light.up.railway.app
+REACT_APP_API_BASE_URL=https://afrivate-backend-0z4m.onrender.com
 ```
 
 ---

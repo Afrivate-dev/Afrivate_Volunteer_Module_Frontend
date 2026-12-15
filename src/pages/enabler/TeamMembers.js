@@ -25,6 +25,7 @@ export default function TeamMembers() {
   const [inviting, setInviting] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
 
   useEffect(() => {
     document.title = "Team Members - Organization - AfriVate";
@@ -39,44 +40,48 @@ export default function TeamMembers() {
         profile.enablerGet(),
       ]);
 
-      const orgs = orgsRes.status === "fulfilled" && Array.isArray(orgsRes.value) ? orgsRes.value : [];
-      const userProfile = userProfileRes.status === "fulfilled" ? userProfileRes.value : null;
+      const orgFailed = orgsRes.status !== "fulfilled";
+      const profileFailed = userProfileRes.status !== "fulfilled";
+      const orgs = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
+      const userProfile = !profileFailed ? userProfileRes.value : null;
 
       const currentOrg = orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
 
+      const notes = [];
+      if (orgFailed) notes.push("Your organisation could not be loaded.");
+      if (profileFailed) notes.push("Your profile could not be loaded.");
+
       let members = [];
 
-      // Add current user as Lead / Owner
-      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "owner@afrivate.com";
-      const ownerName =
-        userProfile?.company_name ||
-        userProfile?.user?.first_name
-          ? `${userProfile.user.first_name || ""} ${userProfile.user.last_name || ""}`.trim()
-          : currentOrg?.name || "Workspace Lead";
+      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "";
+      const personName = [userProfile?.user?.first_name, userProfile?.user?.last_name].filter(Boolean).join(" ").trim();
+      const ownerName = personName || currentOrg?.name || "";
 
-      members.push({
-        id: "owner",
-        name: ownerName,
-        role: "Workspace Owner & Lead",
-        email: ownerEmail,
-        photo: null,
-      });
+      if (ownerName || ownerEmail) {
+        members.push({
+          id: "owner",
+          name: ownerName || "Name not recorded",
+          role: "Workspace Owner & Lead",
+          email: ownerEmail,
+          photo: null,
+        });
+      }
 
       if (currentOrg && currentOrg.id) {
         try {
           const reps = await organization.representatives.list(currentOrg.id);
           if (Array.isArray(reps) && reps.length > 0) {
             reps.forEach((rep) => {
-              const repEmail = rep.work_email || rep.user?.email || "member@afrivate.com";
+              const repEmail = rep.work_email || rep.user?.email || "";
               const repName =
                 rep.name ||
                 (rep.user ? `${rep.user.first_name || ""} ${rep.user.last_name || ""}`.trim() : "") ||
-                repEmail.split("@")[0];
+                "";
 
               members.push({
                 id: String(rep.id),
-                name: repName,
+                name: repName || "Name not recorded",
                 role: rep.role || "Authorized Attestor",
                 email: repEmail,
                 photo: null,
@@ -85,13 +90,16 @@ export default function TeamMembers() {
           }
         } catch (e) {
           console.warn("Could not fetch representatives", e);
+          notes.push("Other team members could not be loaded.");
         }
       }
 
-      // Never pad with mock students/emails — only show the current org owner + representatives.
+      setLoadNote(notes.join(" "));
       setTeamList(members);
     } catch (err) {
       console.error("Failed to load team data", err);
+      setTeamList([]);
+      setLoadNote("Team members could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -280,6 +288,10 @@ export default function TeamMembers() {
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
           </div>
         ) : (
+          <div>
+          {loadNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{loadNote}</p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {teamList.map((member, idx) => (
               <div
@@ -322,6 +334,7 @@ export default function TeamMembers() {
                   </p>
 
                   {/* Email */}
+                  {member.email ? (
                   <a
                     href={`mailto:${member.email}`}
                     className="text-xs text-gray-400 hover:text-[#843A7F] transition-colors truncate block sm:inline-flex items-center gap-1 mt-0.5 sm:mt-1.5 group/email"
@@ -332,6 +345,9 @@ export default function TeamMembers() {
                     />
                     <span className="truncate">{member.email}</span>
                   </a>
+                  ) : (
+                    <p className="text-xs text-gray-400 mt-0.5 sm:mt-1.5">Email not added</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -351,6 +367,7 @@ export default function TeamMembers() {
                 Add an authorized representative to attest volunteer hours
               </p>
             </div>
+          </div>
           </div>
         )
       ) : (

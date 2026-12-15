@@ -57,6 +57,7 @@ const EditNewProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
   const [successMessage, setSuccessMessage] = useState(null);
   const [loadedBaseDetailsId, setLoadedBaseDetailsId] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
@@ -131,15 +132,23 @@ const EditNewProfile = () => {
           initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
         }
       }
+      const notes = [];
       try {
         const picData = await profile.pictureGet();
         if (picData && picData.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-      } catch (_) {}
+      } catch (err) {
+        console.error("Error loading profile photo:", err);
+        notes.push("Your photo could not be loaded.");
+      }
       try {
-        const credList = await profile.credentialsList();
+        const credList = await profile.credentialsListAll();
         const credsArray = Array.isArray(credList) ? credList : credList?.results || [];
         setCredentials(credsArray);
-      } catch (_) {}
+      } catch (err) {
+        console.error("Error loading documents:", err);
+        notes.push("Your documents could not be loaded.");
+      }
+      setLoadNote(notes.join(" "));
     } catch (err) {
       console.error("Error loading profile:", err);
       setError(err.message || "Failed to load profile");
@@ -195,7 +204,7 @@ const EditNewProfile = () => {
       fd.append("document_name", documentFile.name || "Document");
       fd.append("document", documentFile);
       await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsList();
+      const credList = await profile.credentialsListAll();
       setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
       setDocumentFile(null);
       if (documentInputRef.current) documentInputRef.current.value = "";
@@ -281,6 +290,7 @@ const EditNewProfile = () => {
       // Backend uses get_or_create on PATCH — single call handles both first save and updates.
       const savedData = await profile.pathfinderPatch(profileData);
 
+      let socialRefreshFailed = false;
       if (useRest) {
         await syncSocialLinksRestApi(initialSocialLinksRef.current, normalizedForSync);
         // Re-fetch social links to capture server-assigned IDs for future saves.
@@ -291,7 +301,9 @@ const EditNewProfile = () => {
             setSocialLinks(sl);
             initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
           }
-        } catch (_) {}
+        } catch (_) {
+          socialRefreshFailed = true;
+        }
       } else if (Array.isArray(savedData?.social_links)) {
         const sl = savedData.social_links.map((l) => normalizeSocialLink(l)).filter(Boolean);
         setSocialLinks(sl);
@@ -299,19 +311,26 @@ const EditNewProfile = () => {
       }
 
       // Persist any inline credential name edits
-      await Promise.all(
+      const renameResults = await Promise.allSettled(
         credentials
           .filter((c) => c.id != null)
           .map((c) =>
-            profile.credentialsPatch(c.id, { document_name: c.document_name ?? c.name ?? "" }).catch(() => {})
+            profile.credentialsPatch(c.id, { document_name: c.document_name ?? c.name ?? "" })
           )
       );
+      const failedRenames = renameResults.filter((result) => result.status === "rejected").length;
 
       await refetchUser();
       isFirstSaveRef.current = false;
       setError(null);
-      setSuccessMessage("Profile saved successfully.");
-      setToast({ isOpen: true, message: "Profile saved successfully.", type: "success" });
+      const saveNotes = [];
+      if (failedRenames) saveNotes.push("the document names could not be updated");
+      if (socialRefreshFailed) saveNotes.push("the social links could not be refreshed");
+      const savedMessage = saveNotes.length
+        ? `Your profile was saved, but ${saveNotes.join(" and ")}.`
+        : "Profile saved successfully.";
+      setSuccessMessage(savedMessage);
+      setToast({ isOpen: true, message: savedMessage, type: saveNotes.length ? "error" : "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
       // Only start the countdown after the very first profile save so returning
@@ -420,7 +439,7 @@ const EditNewProfile = () => {
 
   if (isPreviewMode) {
     const displayName = [formData.first_name, formData.last_name, formData.other_name]
-      .filter(Boolean).join(" ") || "Volunteer";
+      .filter(Boolean).join(" ") || "Name not recorded";
     const PreviewSection = ({ title, children }) => (
       <div className="mb-6">
         <h2 className="text-base font-bold text-[#8D4087] uppercase tracking-wide mb-3 pb-1 border-b border-gray-200">
@@ -470,7 +489,7 @@ const EditNewProfile = () => {
                 {profilePhotoUrl ? (
                   <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-3xl font-bold text-white">{displayName.charAt(0)}</span>
+                  <span className="text-3xl font-bold text-white">{displayName === "Name not recorded" ? "—" : displayName.charAt(0)}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -607,6 +626,11 @@ const EditNewProfile = () => {
 
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-8">
 
+            {loadNote && (
+              <div className="bg-amber-50 border border-amber-100 text-amber-900 px-4 py-3 rounded-xl mb-4 text-sm">
+                {loadNote}
+              </div>
+            )}
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
                 {error}

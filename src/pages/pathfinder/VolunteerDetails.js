@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import FormattedText from "../../components/common/FormattedText";
 import Toast from "../../components/common/Toast";
-import { bookmarks, opportunities, profile, applications, getAccessToken } from "../../services/api";
+import ShareMenu from "../../components/common/ShareMenu";
+import { bookmarks, opportunities, profile, applications, notifications, collectPaged, getAccessToken } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, getSafeExternalUrl, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
 
@@ -22,11 +23,19 @@ const VolunteerDetails = () => {
   const [loading, setLoading] = useState(true);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [similarOpportunities, setSimilarOpportunities] = useState([]);
+  const [similarNote, setSimilarNote] = useState("");
+  const [applicationNote, setApplicationNote] = useState("");
   const [orgProfile, setOrgProfile] = useState(null);
+  const [orgNote, setOrgNote] = useState("");
   const [existingApplication, setExistingApplication] = useState(null);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [recruiterOpen, setRecruiterOpen] = useState(false);
+  const [recruiterSubject, setRecruiterSubject] = useState("");
+  const [recruiterMessage, setRecruiterMessage] = useState("");
+  const [recruiterSending, setRecruiterSending] = useState(false);
 
   useEffect(() => {
     document.title = "Volunteer Details - AfriVate";
@@ -34,6 +43,8 @@ const VolunteerDetails = () => {
 
   useEffect(() => {
     const loadJobData = async () => {
+      setLoadError("");
+      setNotFound(false);
       const stateJob = location.state?.job;
 
       if (stateJob && stateJob.id != null) {
@@ -60,8 +71,8 @@ const VolunteerDetails = () => {
             const data = await opportunities.get(jobId);
             if (data) {
               const job = {
-                id: String(data.id), title: data.title, company: getOrgName(data),
-                type: data.opportunity_type || "Volunteering", location: data.location || "",
+                id: String(data.id), title: (data.title || "").trim() || "Untitled role", company: getOrgName(data),
+                type: data.opportunity_type || "—", location: data.location || "",
                 description: data.description, is_open: data.is_open, created_by: data.created_by,
                 link: data.link, _raw: data,
               };
@@ -74,10 +85,7 @@ const VolunteerDetails = () => {
           } catch (err) {
             console.error("Error loading opportunity:", err);
             if (err.status === 404) setNotFound(true);
-            else {
-              setToast({ isOpen: true, message: "Unable to load opportunity details. Please try again.", type: "error" });
-              navigate("/available-opportunities");
-            }
+            else setLoadError("This role could not be loaded.");
           }
         } else {
           navigate("/available-opportunities");
@@ -95,9 +103,11 @@ const VolunteerDetails = () => {
     try {
       const data = await profile.enablerGetById(createdById);
       setOrgProfile(data);
+      setOrgNote("");
     } catch (err) {
       console.error("Error loading org profile:", err);
       setOrgProfile(null);
+      setOrgNote("This organisation's profile could not be loaded.");
     }
   };
 
@@ -112,35 +122,37 @@ const VolunteerDetails = () => {
         .slice(0, 3)
         .map((item) => ({
           id: String(item.id), title: item.title, company: getOrgName(item),
-          type: item.opportunity_type || "Volunteering", location: item.location || "", _raw: item,
+          type: item.opportunity_type || "—", location: item.location || "", _raw: item,
         }));
       setSimilarOpportunities(similar);
+      setSimilarNote("");
     } catch (err) {
       console.error("Error loading similar opportunities:", err);
       setSimilarOpportunities([]);
+      setSimilarNote("Similar roles could not be loaded.");
     }
   };
 
   const checkApplicationStatus = async (oppId) => {
     try {
-      const data = await applications.list();
-      const raw = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      const raw = await collectPaged((page) => applications.list({ page, page_size: 50 }));
       const found = raw.find(
         (a) =>
           (a.opportunity ?? a.opportunity_id) === parseInt(oppId) ||
           String(a.opportunity ?? a.opportunity_id) === String(oppId)
       );
       setExistingApplication(found || null);
+      setApplicationNote("");
     } catch (err) {
       console.error("Error checking application status:", err);
       setExistingApplication(null);
+      setApplicationNote("We couldn't check whether you already applied.");
     }
   };
 
   const checkBookmarkStatus = async (id) => {
     try {
-      const response = await bookmarks.opportunitiesSavedList();
-      const arr = Array.isArray(response) ? response : response?.results || [];
+      const arr = await collectPaged((page) => bookmarks.opportunitiesSavedList({ page, page_size: 50 }));
       const idStr = String(id);
       const found = arr.some((row) => {
         const oid = row.opportunity_id ??
@@ -150,7 +162,58 @@ const VolunteerDetails = () => {
       });
       setIsBookmarked(!!found);
     } catch (error) {
-      console.log("Error checking bookmark status:", error);
+      console.error("Error checking bookmark status:", error);
+      setToast({ isOpen: true, message: "Saved opportunities could not be loaded.", type: "error" });
+    }
+  };
+
+  const recruiterId = jobData?._raw?.created_by ?? jobData?.created_by;
+
+  const openRecruiter = () => {
+    if (!getAccessToken()) {
+      navigate("/login", {
+        state: {
+          from: {
+            pathname: "/volunteer-details",
+            search: jobData?.id != null ? `?id=${encodeURIComponent(String(jobData.id))}` : "",
+          },
+        },
+      });
+      return;
+    }
+    if (recruiterId == null || recruiterId === "") {
+      setToast({ isOpen: true, message: "This organisation cannot be messaged from here.", type: "error" });
+      return;
+    }
+    setRecruiterOpen(true);
+  };
+
+  const sendRecruiterMessage = async (event) => {
+    event.preventDefault();
+    const subject = recruiterSubject.trim();
+    const body = recruiterMessage.trim();
+    if (!subject || !body) {
+      setToast({ isOpen: true, message: "Add a subject and a message.", type: "error" });
+      return;
+    }
+    setRecruiterSending(true);
+    try {
+      await notifications.create({
+        title: subject,
+        message: body,
+        priority: "info",
+        type: "personal",
+        recipient: parseInt(recruiterId, 10),
+      });
+      setRecruiterSubject("");
+      setRecruiterMessage("");
+      setRecruiterOpen(false);
+      setToast({ isOpen: true, message: "Message sent. The organisation will be notified.", type: "success" });
+    } catch (error) {
+      console.error("Error messaging recruiter:", error);
+      setToast({ isOpen: true, message: "The message could not be sent.", type: "error" });
+    } finally {
+      setRecruiterSending(false);
     }
   };
 
@@ -196,7 +259,9 @@ const VolunteerDetails = () => {
   const displayWorkModel = parsedDescription.workModel || jobData?._raw?.work_mode || "";
   const displayTimeCommitment = parsedDescription.timeCommitment || jobData?._raw?.time_commitment || "";
   const displayDeadline = jobData?._raw?.deadline || jobData?._raw?.application_deadline || "";
-  const isOpen = jobData?.is_open ?? jobData?._raw?.is_open ?? true;
+  const openFlag = jobData?.is_open ?? jobData?._raw?.is_open;
+  const isOpen = openFlag === true;
+  const isClosed = openFlag === false;
   const jobId = jobData?.id;
   // Scraped listings have no AfriVate owner: users apply on the original site.
   const isExternal = !!jobData?._raw?.is_external;
@@ -209,8 +274,24 @@ const VolunteerDetails = () => {
         <NavBar />
         <div className="pt-20 px-4 py-20 text-center">
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-          <p className="text-xl font-bold text-gray-800 mb-2">This opportunity has been removed</p>
-          <p className="text-gray-500 mb-6">The opportunity you're looking for no longer exists.</p>
+          <p className="text-xl font-bold text-gray-800 mb-2">This role could not be found</p>
+          <p className="text-gray-500 mb-6">It may have been removed, or the link may be wrong.</p>
+          <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
+            className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
+            Browse Available Opportunities
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] font-sans">
+        <NavBar />
+        <div className="pt-20 px-4 py-20 text-center">
+          <p className="text-xl font-bold text-gray-800 mb-2">{loadError}</p>
+          <p className="text-gray-500 mb-6">Refresh the page to try again.</p>
           <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
             className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
             Browse Available Opportunities
@@ -243,11 +324,13 @@ const VolunteerDetails = () => {
               ← Back
             </button>
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-semibold bg-white/20 text-white px-3 py-1 rounded-full">{jobData.type || "Volunteering"}</span>
+              <span className="text-xs font-semibold bg-white/20 text-white px-3 py-1 rounded-full">{jobData.type || "—"}</span>
               {isOpen ? (
                 <span className="text-xs font-bold bg-green-400 text-green-950 px-3 py-1 rounded-full">Open</span>
-              ) : (
+              ) : isClosed ? (
                 <span className="text-xs font-bold bg-red-400 text-red-950 px-3 py-1 rounded-full">Closed</span>
+              ) : (
+                <span className="text-xs font-bold bg-white/20 text-white px-3 py-1 rounded-full">Status not recorded</span>
               )}
             </div>
             <h1 className="text-3xl font-bold text-white mb-2">{jobData.title}</h1>
@@ -303,9 +386,10 @@ const VolunteerDetails = () => {
             )}
 
             {/* About the Organization */}
-            {(parsedDescription.aboutCompany || orgProfile) && (
+            {(parsedDescription.aboutCompany || orgProfile || orgNote) && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <h2 className="font-bold text-gray-900 mb-4">About the Organisation</h2>
+                {orgNote && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{orgNote}</p>}
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center overflow-hidden shrink-0">
                     {orgProfile?.base_details?.profile_pic ? (
@@ -315,7 +399,7 @@ const VolunteerDetails = () => {
                     )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900">{jobData.company || "Organization"}</h3>
+                    {jobData.company && <h3 className="font-bold text-gray-900">{jobData.company}</h3>}
                     {orgProfile?.industry && <p className="text-xs text-gray-500">{orgProfile.industry}</p>}
                   </div>
                 </div>
@@ -345,9 +429,10 @@ const VolunteerDetails = () => {
             )}
 
             {/* Similar Opportunities */}
-            {similarOpportunities.length > 0 && (
+            {(similarOpportunities.length > 0 || similarNote) && (
               <div>
                 <h2 className="font-bold text-gray-900 mb-4">Similar opportunities</h2>
+                {similarNote && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{similarNote}</p>}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {similarOpportunities.map((opp) => (
                     <div key={opp.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
@@ -433,7 +518,7 @@ const VolunteerDetails = () => {
                   </a>
                 ) : (
                   <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
-                    {isOpen ? "Application link unavailable" : "Applications Closed"}
+                    {isOpen ? "Application link unavailable" : isClosed ? "Applications Closed" : "Open status could not be confirmed"}
                   </button>
                 )}
                 <p className="text-xs text-gray-400 text-center -mt-2">
@@ -442,6 +527,11 @@ const VolunteerDetails = () => {
               </>
             ) : !!parsedDescription.description && (
               isOpen ? (
+                applicationNote && !existingApplication ? (
+                  <button disabled className="w-full bg-gray-200 text-gray-500 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
+                    {applicationNote}
+                  </button>
+                ) : (
                 <button
                   onClick={() => {
                     if (!getAccessToken()) {
@@ -457,9 +547,10 @@ const VolunteerDetails = () => {
                   className="w-full bg-[#651F5F] text-white py-4 rounded-2xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
                   {existingApplication ? "View application" : getAccessToken() ? "Apply now" : "Sign in to apply"}
                 </button>
+                )
               ) : (
                 <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
-                  Applications Closed
+                  {isClosed ? "Applications Closed" : "Open status could not be confirmed"}
                 </button>
               )
             )}
@@ -473,22 +564,14 @@ const VolunteerDetails = () => {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 {isBookmarked ? "Saved" : "Save"}
               </button>
-              <button onClick={async () => {
-                  const shareData = { title: jobData.title, text: `Check out this opportunity: ${jobData.title}`, url: window.location.href };
-                  if (navigator.share) {
-                    try { await navigator.share(shareData); } catch (_) {}
-                  } else {
-                    try {
-                      await navigator.clipboard.writeText(window.location.href);
-                      setToast({ isOpen: true, message: "Link copied to clipboard.", type: "success" });
-                    } catch (_) {
-                      setToast({ isOpen: true, message: "Could not copy link.", type: "error" });
-                    }
-                  }
-                }}
-                className="flex-1 flex items-center justify-center gap-2 border border-gray-200 text-gray-600 py-3 rounded-xl text-sm font-semibold hover:border-[#8D4087] hover:text-[#8D4087] transition-colors">
-                Share
-              </button>
+              <ShareMenu
+                className="flex-1"
+                title={jobData.title}
+                text={`Check out this opportunity on AfriVate: ${jobData.title}${jobData.company ? ` at ${jobData.company}` : ""}`}
+                url={`${window.location.origin}/volunteer-details?id=${encodeURIComponent(String(jobData.id))}`}
+                onCopied={() => setToast({ isOpen: true, message: "Link copied.", type: "success" })}
+                onCopyFailed={() => setToast({ isOpen: true, message: "Could not copy the link.", type: "error" })}
+              />
             </div>
 
             {/* Have questions? (scraped listings have no AfriVate recruiter to message) */}
@@ -496,9 +579,35 @@ const VolunteerDetails = () => {
             <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="rounded-2xl p-5">
               <p className="font-bold text-white mb-1">Have questions?</p>
               <p className="text-purple-200 text-xs mb-3">Reach out to the organisation directly for more information.</p>
-              <button className="text-white text-sm font-semibold flex items-center gap-1 hover:gap-2 transition-all">
-                Message recruiter →
-              </button>
+              {recruiterOpen ? (
+                <form onSubmit={sendRecruiterMessage} className="space-y-2">
+                  <input
+                    value={recruiterSubject}
+                    onChange={(event) => setRecruiterSubject(event.target.value)}
+                    placeholder="Subject"
+                    className="w-full rounded-lg px-3 py-2 text-sm text-gray-900"
+                  />
+                  <textarea
+                    value={recruiterMessage}
+                    onChange={(event) => setRecruiterMessage(event.target.value)}
+                    placeholder="Your message"
+                    rows={3}
+                    className="w-full rounded-lg px-3 py-2 text-sm text-gray-900"
+                  />
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={recruiterSending} className="bg-white text-[#651F5F] px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-60">
+                      {recruiterSending ? "Sending…" : "Send"}
+                    </button>
+                    <button type="button" onClick={() => setRecruiterOpen(false)} className="text-white text-sm font-semibold">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button type="button" onClick={openRecruiter} className="text-white text-sm font-semibold flex items-center gap-1 hover:gap-2 transition-all">
+                  Message recruiter →
+                </button>
+              )}
             </div>
             )}
           </div>

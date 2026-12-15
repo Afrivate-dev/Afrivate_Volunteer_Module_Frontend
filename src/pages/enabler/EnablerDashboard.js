@@ -18,25 +18,46 @@ import {
   applications,
   engagements,
   notifications,
+  collectPaged,
 } from "../../services/api";
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
+import { describeApplicationStatus, describeEngagementStatus } from "../../utils/engagementStatus";
 
 const BRAND_PURPLE = "#843A7F";
 
+function activityWhen(value) {
+  if (!value) return "—";
+  const then = new Date(value);
+  if (Number.isNaN(then.getTime())) return "—";
+  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export default function EnablerDashboard() {
   const navigate = useNavigate();
+  const openActivity = (row) => {
+    if (row.kind === "engagement" && row.id != null) {
+      navigate(`/enabler/engagement/${row.id}`);
+      return;
+    }
+    if (row.kind === "application" && row.opportunityId != null) {
+      navigate(`/enabler/applicants/${row.opportunityId}`);
+    }
+  };
   const { user } = useUser();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [successToast, setSuccessToast] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
+  const [engagementsNote, setEngagementsNote] = useState("");
+  const [activityNote, setActivityNote] = useState("");
+  const [orgLoadFailed, setOrgLoadFailed] = useState(false);
 
   // Real backend states
   const [org, setOrg] = useState(null);
   const [metrics, setMetrics] = useState({
-    totalEngagements: 0,
-    activeVolunteers: 0,
-    credentialsIssued: 0,
-    pendingConfirmations: 0,
+    totalEngagements: null,
+    activeVolunteers: null,
+    credentialsIssued: null,
+    pendingConfirmations: null,
   });
   const [recentEngagements, setRecentEngagements] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
@@ -54,34 +75,46 @@ export default function EnablerDashboard() {
         const [orgsRes, oppsRes, appsRes, engsRes, pendingAttsRes, notifsRes] =
           await Promise.allSettled([
             organization.mine(),
-            opportunities.mine(),
-            applications.list(),
-            engagements.list(),
+            collectPaged((page) => opportunities.mine({ page, page_size: 50 })),
+            collectPaged((page) => applications.list({ page, page_size: 50 })),
+            collectPaged((page) => engagements.list({ page, page_size: 50 })),
             engagements.pendingAttestations(),
-            notifications.list(),
+            collectPaged((page) => notifications.list({ page, page_size: 50 })),
           ]);
 
         if (!isMounted) return;
 
+        const orgFailed = orgsRes.status !== "fulfilled";
+        const oppsFailed = oppsRes.status !== "fulfilled";
+        const appsFailed = appsRes.status !== "fulfilled";
+        const engsFailed = engsRes.status !== "fulfilled";
+        const pendingFailed = pendingAttsRes.status !== "fulfilled";
+        const notifsFailed = notifsRes.status !== "fulfilled";
+
         // 1. Organization
-        const orgList = orgsRes.status === "fulfilled" && Array.isArray(orgsRes.value) ? orgsRes.value : [];
+        const orgList = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
         const currentOrg = orgList[0] || null;
         setOrg(currentOrg);
+        setOrgLoadFailed(orgFailed);
 
         // 2. Counts & collections
-        const opps = oppsRes.status === "fulfilled" && Array.isArray(oppsRes.value) ? oppsRes.value : [];
-        const apps = appsRes.status === "fulfilled" && Array.isArray(appsRes.value) ? appsRes.value : [];
-        const engs = engsRes.status === "fulfilled" && Array.isArray(engsRes.value) ? engsRes.value : [];
-        const pendingAtts =
-          pendingAttsRes.status === "fulfilled" && Array.isArray(pendingAttsRes.value)
-            ? pendingAttsRes.value
-            : [];
-        const notifs =
-          notifsRes.status === "fulfilled" && Array.isArray(notifsRes.value)
-            ? notifsRes.value
-            : notifsRes.status === "fulfilled" && Array.isArray(notifsRes.value?.results)
-            ? notifsRes.value.results
-            : [];
+        const opps = !oppsFailed && Array.isArray(oppsRes.value) ? oppsRes.value : [];
+        const apps = !appsFailed && Array.isArray(appsRes.value) ? appsRes.value : [];
+        const engs = !engsFailed && Array.isArray(engsRes.value) ? engsRes.value : [];
+        const pendingAtts = !pendingFailed && Array.isArray(pendingAttsRes.value) ? pendingAttsRes.value : [];
+        const notifs = !notifsFailed && Array.isArray(notifsRes.value)
+          ? notifsRes.value
+          : !notifsFailed && Array.isArray(notifsRes.value?.results)
+          ? notifsRes.value.results
+          : [];
+
+        const notes = [];
+        if (orgFailed) notes.push("Your organisation could not be loaded.");
+        if (oppsFailed || engsFailed) notes.push("Engagement counts could not be loaded.");
+        if (appsFailed) notes.push("Volunteer applications could not be loaded.");
+        if (pendingFailed) notes.push("Pending confirmations could not be loaded.");
+        if (notifsFailed) notes.push("Recent activity could not be loaded.");
+        setLoadNote(notes.join(" "));
 
         // Compute metrics
         const totalEngagementsCount = opps.length + engs.length;
@@ -98,10 +131,10 @@ export default function EnablerDashboard() {
           apps.filter((a) => a.status === "pending" || a.status === "submitted").length;
 
         setMetrics({
-          totalEngagements: totalEngagementsCount,
-          activeVolunteers: activeVolunteersCount,
-          credentialsIssued: credentialsIssuedCount,
-          pendingConfirmations: pendingConfirmationsCount,
+          totalEngagements: oppsFailed || engsFailed ? null : totalEngagementsCount,
+          activeVolunteers: appsFailed || engsFailed ? null : activeVolunteersCount,
+          credentialsIssued: engsFailed ? null : credentialsIssuedCount,
+          pendingConfirmations: pendingFailed || appsFailed ? null : pendingConfirmationsCount,
         });
 
         // 3. Format recent engagements list
@@ -109,107 +142,122 @@ export default function EnablerDashboard() {
 
         // Add pending attestations first (highest priority)
         pendingAtts.forEach((record) => {
-          const vName = record.volunteer_name || "Volunteer";
-          const initials = vName
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase() || "VO";
+          const vName = record.volunteer_name || "Name not recorded";
+          const initials = record.volunteer_name
+            ? vName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
+            : "—";
           formattedList.push({
             id: record.id,
+            kind: "engagement",
             name: vName,
             initials,
-            email: record.volunteer_email || "volunteer@afrivate.com",
+            email: record.volunteer_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
-            engagement: record.role_title || "Volunteer Engagement",
+            engagement: record.role_title || "Untitled engagement",
             status: "Awaiting review",
             statusCls: "bg-amber-50 text-amber-700 border-amber-200/60",
             dotCls: "bg-amber-500",
             updated: "Requires review",
-            timeAgo: "2h ago",
+            timeAgo: record.updated_at || record.created_at || "",
           });
         });
 
         // Add other engagements
         engs.forEach((e) => {
           if (formattedList.some((item) => String(item.id) === String(e.id))) return;
-          const vName = e.volunteer_name || e.pathfinder_name || "Volunteer";
-          const initials = vName
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase() || "VO";
+          const named = e.volunteer_name || e.pathfinder_name || "";
+          const vName = named || "Name not recorded";
+          const initials = named
+            ? named.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
+            : "—";
 
-          const isAttested = e.status === "attested" || e.certificate_id;
+          const described = describeEngagementStatus(e.status, e.certificate_id);
           formattedList.push({
             id: e.id,
+            kind: "engagement",
             name: vName,
             initials,
             email: e.volunteer_email || "",
-            avatarBg: isAttested ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800",
-            engagement: e.role_title || "Volunteer Engagement",
-            status: isAttested ? "Credential issued" : "Confirmed",
-            statusCls: isAttested
-              ? "bg-blue-50 text-blue-700 border-blue-200/60"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200/60",
-            dotCls: isAttested ? "bg-blue-500" : "bg-emerald-500",
-            updated: e.updated_at ? "Recently" : "Active",
-            timeAgo: isAttested ? "4 days ago" : "Yesterday",
+            avatarBg: described.tone === "blue" ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800",
+            engagement: e.role_title || "Untitled engagement",
+            status: described.text,
+            statusCls: described.statusCls,
+            dotCls: described.dotCls,
+            updated: e.updated_at || e.created_at || "",
+            timeAgo: e.updated_at || e.created_at || "",
           });
         });
 
         // Add applicant activities if list has few items
         apps.slice(0, 5).forEach((app) => {
           if (formattedList.length >= 5) return;
-          const vName = app.pathfinder_name || app.applicant_name || "Applicant";
-          const initials = vName
+          const named = app.pathfinder_name || app.applicant_name || "";
+          const vName = named || "Name not recorded";
+          const initials = named
+            ? named
             .split(" ")
             .map((n) => n[0])
             .join("")
             .slice(0, 2)
-            .toUpperCase() || "AP";
+            .toUpperCase() || "—"
+            : "—";
+          const appStatus = describeApplicationStatus(app.status);
           formattedList.push({
             id: app.id,
+            kind: "application",
+            opportunityId: app.opportunity,
             name: vName,
             initials,
-            email: app.applicant_email || "",
+            email: app.email || app.applicant_email || "",
             avatarBg: "bg-teal-100 text-teal-800",
-            engagement: app.opportunity_title || "Volunteer Application",
-            status:
-              app.status === "accepted"
-                ? "Confirmed"
-                : app.status === "pending"
-                ? "Awaiting review"
-                : "Application",
-            statusCls:
-              app.status === "accepted"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-                : "bg-amber-50 text-amber-700 border-amber-200/60",
-            dotCls: app.status === "accepted" ? "bg-emerald-500" : "bg-amber-500",
-            updated: "Application",
-            timeAgo: "3 days ago",
+            engagement: app.opportunity_title || "Untitled application",
+            status: appStatus.text,
+            statusCls: appStatus.statusCls,
+            dotCls: appStatus.dotCls,
+            updated: app.applied_at || "",
+            timeAgo: app.applied_at || "",
           });
         });
 
-        setRecentEngagements(formattedList.slice(0, 6));
+        const recentRows = formattedList.slice(0, 6);
+        setRecentEngagements(recentRows);
+        const recentSourcesFailed = engsFailed || pendingFailed || appsFailed;
+        setEngagementsNote(
+          recentSourcesFailed && recentRows.length === 0
+            ? "Recent engagements could not be loaded."
+            : ""
+        );
 
         // 4. Format recent activity
         const activities = [];
-        if (notifs.length > 0) {
+        if (!notifsFailed && notifs.length > 0) {
           notifs.slice(0, 4).forEach((n) => {
             activities.push({
               title: n.title || n.verb || "Notification",
-              subtitle: n.description || n.message || "Recent notification in your workspace",
+              subtitle: n.description || n.message || "",
               icon: "bell",
             });
           });
         }
 
         setRecentActivities(activities);
+        setActivityNote(notifsFailed ? "Recent activity could not be loaded." : "");
       } catch (err) {
         console.error("Error loading dashboard data:", err);
+        if (isMounted) {
+          setLoadNote("The overview could not be loaded.");
+          setOrgLoadFailed(true);
+          setMetrics({
+            totalEngagements: null,
+            activeVolunteers: null,
+            credentialsIssued: null,
+            pendingConfirmations: null,
+          });
+          setRecentEngagements([]);
+          setRecentActivities([]);
+          setEngagementsNote("Recent engagements could not be loaded.");
+          setActivityNote("Recent activity could not be loaded.");
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -227,7 +275,7 @@ export default function EnablerDashboard() {
     user?.organization_name ||
     user?.raw?.name ||
     user?.name ||
-    "Organization";
+    "";
 
   // Tier representation mapping
   const tier = org?.tier || null;
@@ -262,18 +310,11 @@ export default function EnablerDashboard() {
   };
 
   // Values for display (strictly from backend)
-  const totalEngagementsDisplay = loading
-    ? "—"
-    : metrics.totalEngagements.toLocaleString();
-  const activeVolunteersDisplay = loading
-    ? "—"
-    : metrics.activeVolunteers.toLocaleString();
-  const credentialsIssuedDisplay = loading
-    ? "—"
-    : metrics.credentialsIssued.toLocaleString();
-  const pendingConfirmationsDisplay = loading
-    ? "—"
-    : metrics.pendingConfirmations.toLocaleString();
+  const formatCount = (value) => (loading || value == null ? "—" : value.toLocaleString());
+  const totalEngagementsDisplay = formatCount(metrics.totalEngagements);
+  const activeVolunteersDisplay = formatCount(metrics.activeVolunteers);
+  const credentialsIssuedDisplay = formatCount(metrics.credentialsIssued);
+  const pendingConfirmationsDisplay = formatCount(metrics.pendingConfirmations);
 
   return (
     <OrganizationLayout activeItem="Over View">
@@ -283,23 +324,7 @@ export default function EnablerDashboard() {
       <CreateEngagementModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={(newRec, isDraft) => {
-          setSuccessToast(
-            isDraft
-              ? "Engagement saved as draft."
-              : `Volunteer engagement "${newRec.engagement}" created successfully!`
-          );
-          setTimeout(() => setSuccessToast(""), 4000);
-        }}
       />
-
-      {/* Success Banner */}
-      {successToast && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200">
-          <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-          <span>{successToast}</span>
-        </div>
-      )}
 
       {/* ══════════════════════════════════════════════════════
           PAGE HEADER
@@ -311,11 +336,16 @@ export default function EnablerDashboard() {
               Overview
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Good morning, {organizationName}
+              {organizationName
+                ? `${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}, ${organizationName}`
+                : (new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening")}
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
               Here's how your organization's trust profile and volunteer programme are doing
             </p>
+            {loadNote && (
+              <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-4">{loadNote}</p>
+            )}
           </div>
 
           <button
@@ -359,16 +389,16 @@ export default function EnablerDashboard() {
               </div>
               <div>
                 <p className="text-xs text-white/80 font-medium">
-                  {tierConfig.tierNumber}
+                  {orgLoadFailed ? "Unavailable" : tierConfig.tierNumber}
                 </p>
                 <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                  {tierConfig.title}
+                  {orgLoadFailed ? "Organisation profile unavailable" : tierConfig.title}
                 </h3>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-white/90 max-w-xl leading-relaxed mb-5">
-              {tierConfig.desc}
+              {orgLoadFailed ? "Your organisation could not be loaded, so the verification status is hidden." : tierConfig.desc}
             </p>
 
             {/* Progress bar */}
@@ -385,10 +415,10 @@ export default function EnablerDashboard() {
               RECOMMENDED NEXT STEP
             </span>
             <p className="text-sm sm:text-base font-bold text-white text-left lg:text-right">
-              {tierConfig.nextStepTitle}
+              {orgLoadFailed ? "Try loading the overview again" : tierConfig.nextStepTitle}
             </p>
             <p className="text-xs text-white/70 mb-3 text-left lg:text-right">
-              {tierConfig.nextStepSub}
+              {orgLoadFailed ? "Verification status stays hidden until the organisation profile loads." : tierConfig.nextStepSub}
             </p>
             <button
               onClick={() => navigate("/enabler/verification-status")}
@@ -495,9 +525,10 @@ export default function EnablerDashboard() {
 
           {recentEngagements.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-xs sm:text-sm text-gray-400">
-                No volunteer activity recorded yet.
+              <p className={`text-xs sm:text-sm ${engagementsNote ? "text-amber-800" : "text-gray-400"}`}>
+                {engagementsNote || "No volunteer activity recorded yet."}
               </p>
+              {!engagementsNote && (
               <button
                 onClick={() => setIsCreateModalOpen(true)}
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#843A7F] hover:underline"
@@ -505,6 +536,7 @@ export default function EnablerDashboard() {
                 <Plus size={14} />
                 <span>Create an engagement</span>
               </button>
+              )}
             </div>
           ) : (
             <>
@@ -512,8 +544,8 @@ export default function EnablerDashboard() {
               <div className="lg:hidden divide-y divide-gray-100">
                 {recentEngagements.slice(0, 4).map((row) => (
                   <div
-                    key={row.id}
-                    onClick={() => navigate(`/enabler/opportunity/${row.id}`)}
+                    key={`${row.kind}-${row.id}`}
+                    onClick={() => openActivity(row)}
                     className="py-3.5 first:pt-0 last:pb-0 cursor-pointer active:bg-gray-50/70 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -535,7 +567,7 @@ export default function EnablerDashboard() {
                         </div>
                       </div>
                       <span className="text-[10px] text-gray-400 shrink-0 font-medium">
-                        {row.timeAgo || "2h ago"}
+                        {activityWhen(row.timeAgo)}
                       </span>
                     </div>
 
@@ -568,8 +600,8 @@ export default function EnablerDashboard() {
                   <tbody className="divide-y divide-gray-50">
                     {recentEngagements.map((row) => (
                       <tr
-                        key={row.id}
-                        onClick={() => navigate(`/enabler/opportunity/${row.id}`)}
+                        key={`${row.kind}-${row.id}`}
+                        onClick={() => openActivity(row)}
                         className="hover:bg-gray-50/70 transition-colors cursor-pointer"
                       >
                         <td className="py-3.5 pr-3">
@@ -606,7 +638,7 @@ export default function EnablerDashboard() {
                         </td>
 
                         <td className="py-3.5 text-gray-500 font-medium">
-                          {row.updated}
+                          {activityWhen(row.updated)}
                         </td>
                       </tr>
                     ))}
@@ -625,7 +657,11 @@ export default function EnablerDashboard() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {recentActivities.length === 0 ? (
+            {activityNote ? (
+              <p className="text-xs text-amber-800 py-6 text-center">
+                {activityNote}
+              </p>
+            ) : recentActivities.length === 0 ? (
               <p className="text-xs text-gray-400 py-6 text-center">
                 No recent activity recorded yet.
               </p>

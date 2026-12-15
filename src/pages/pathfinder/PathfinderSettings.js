@@ -4,7 +4,7 @@ import NavBar from "../../components/auth/Navbar";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import { profile, auth, getApiErrorMessage } from "../../services/api";
+import { profile, auth, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
@@ -27,9 +27,11 @@ const PathfinderSettings = () => {
   const [deleteModal, setDeleteModal] = useState({ isOpen: false });
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
+    const notes = [];
     try {
       const data = await profile.pathfinderGet();
       if (data) {
@@ -48,11 +50,18 @@ const PathfinderSettings = () => {
           bio: base.bio || "",
         }));
       }
-    } catch (err) { console.error("Error loading pathfinder profile:", err); }
+    } catch (err) {
+      console.error("Error loading pathfinder profile:", err);
+      notes.push("Your profile could not be loaded.");
+    }
     try {
       const picData = await profile.pictureGet();
       if (picData && picData.profile_pic) setProfilePhotoUrl(picData.profile_pic);
-    } catch (_) {}
+    } catch (err) {
+      console.error("Error loading profile photo:", err);
+      notes.push("Your photo could not be loaded.");
+    }
+    setLoadNote(notes.join(" "));
     setLoading(false);
   }, []);
 
@@ -95,11 +104,20 @@ const PathfinderSettings = () => {
       setToast({ isOpen: true, message: "Your account has been deleted.", type: "success" });
       navigate("/login", { replace: true });
     } catch (err) {
-      setToast({ isOpen: true, message: err.message || "Could not delete account. Try again or contact support.", type: "error" });
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not delete account. Try again or contact support.", type: "error" });
     }
   };
 
-  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Volunteer";
+  const handleDownloadData = async () => {
+    try {
+      await downloadAccountData();
+      setToast({ isOpen: true, message: "Your data download has started.", type: "success" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Could not download your data.", type: "error" });
+    }
+  };
+
+  const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Name not recorded";
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
@@ -118,13 +136,16 @@ const PathfinderSettings = () => {
           </div>
         ) : (
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-4">
+          {loadNote && (
+            <div className="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl px-4 py-3 text-sm">{loadNote}</div>
+          )}
           {/* Profile summary */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
             <div className="w-14 h-14 rounded-xl overflow-hidden bg-purple-100 flex items-center justify-center shrink-0">
               {profilePhotoUrl ? (
                 <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-[#8D4087] font-bold text-xl">{displayName.charAt(0)}</span>
+                <span className="text-[#8D4087] font-bold text-xl">{displayName === "Name not recorded" ? "—" : displayName.charAt(0)}</span>
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -173,6 +194,12 @@ const PathfinderSettings = () => {
 
           {/* Delete account */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <h2 className="font-bold text-gray-900 mb-1">Your data</h2>
+            <p className="text-sm text-gray-500 mb-4">Download a copy of your account, profile, applications, and saved opportunities.</p>
+            <button type="button" onClick={handleDownloadData}
+              className="border border-gray-200 text-gray-800 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors mb-6">
+              Download my data
+            </button>
             <h2 className="font-bold text-red-600 mb-1">Delete Account</h2>
             <p className="text-sm text-gray-500 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
             <button onClick={handleDeleteAccount}
