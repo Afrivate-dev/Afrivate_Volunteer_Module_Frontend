@@ -47,7 +47,7 @@ const PathfinderProfile = () => {
         }
         if (data) {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Name not recorded";
           const skills = Array.isArray(data.skills) ? data.skills.map((s) => (typeof s === "string" ? s : s?.name || s?.skill || "")).filter(Boolean) : [];
           const educations = Array.isArray(data.educations) ? data.educations.map((e) => (typeof e === "string" ? e : e?.name || e?.institution || e?.degree || "")).filter(Boolean) : [];
           const certifications = Array.isArray(data.certifications) ? data.certifications.map((c) => (typeof c === "string" ? c : c?.name || c?.title || c?.certificate || "")).filter(Boolean) : [];
@@ -145,7 +145,7 @@ const PathfinderProfile = () => {
                 {pathfinder.profilePic ? (
                   <img src={pathfinder.profilePic} alt={pathfinder.name} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-3xl font-bold text-white">{pathfinder.name.charAt(0)}</span>
+                  <span className="text-3xl font-bold text-white">{pathfinder.name === "Name not recorded" ? "—" : pathfinder.name.charAt(0)}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">

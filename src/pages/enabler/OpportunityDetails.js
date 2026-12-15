@@ -38,20 +38,18 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
         try {
           const engData = await engagements.get(numericId);
           if (engData && engData.id) {
-            const volName =
+            const named =
               engData.pathfinder_name ||
               engData.volunteer_name ||
               engData.pathfinder?.user?.email ||
-              "Volunteer";
+              "";
+            const volName = named || "Name not recorded";
 
-            const initials = volName
-              .split(" ")
-              .map((w) => w[0])
-              .join("")
-              .toUpperCase()
-              .slice(0, 2) || "VO";
+            const initials = named
+              ? named.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "—"
+              : "—";
 
-            const rawStatus = (engData.status || "active").toLowerCase();
+            const rawStatus = (engData.status || "").toLowerCase();
             let statusText = "Confirmed";
             let statusType = "emerald";
 
@@ -64,19 +62,22 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
             } else if (rawStatus === "draft") {
               statusText = "Draft";
               statusType = "gray";
+            } else if (!rawStatus) {
+              statusText = "Status not recorded";
+              statusType = "gray";
             }
 
             const startDateStr = engData.start_date
               ? new Date(engData.start_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-              : "Ongoing";
+              : "—";
             const endDateStr = engData.end_date
               ? new Date(engData.end_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-              : "Present";
+              : "—";
 
             found = {
               id: engData.id,
               title: engData.title || engData.opportunity_title || "Untitled engagement",
-              role: engData.role || "Volunteer",
+              role: engData.role || "Role not recorded",
               organization: engData.organization_name || "Organisation not named",
               status: statusText,
               statusType,
@@ -85,7 +86,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
                 engData.summary ||
                 engData.responsibilities ||
                 "No summary has been recorded for this engagement.",
-              dates: `${startDateStr} – ${endDateStr}`,
+              dates: engData.start_date || engData.end_date ? `${startDateStr} – ${endDateStr}` : "Dates not recorded",
               hours: engData.hours_contributed ? `${engData.hours_contributed} hrs` : "—",
               project: engData.project_name || "—",
               skills: Array.isArray(engData.skills) ? engData.skills.filter(Boolean) : [],
@@ -134,18 +135,18 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
                 title: apiData.title || "Untitled engagement",
                 role: apiData.opportunity_type || "Role not recorded",
                 organization: getOrgName(apiData),
-                status: apiData.is_open ? "Open" : "Hidden",
-                statusType: apiData.is_open ? "emerald" : "gray",
+                status: apiData.is_open === true ? "Open" : apiData.is_open === false ? "Hidden" : "Status not recorded",
+                statusType: apiData.is_open === true ? "emerald" : "gray",
                 summary: parsed.description || apiData.description || "No description yet.",
                 dates: postedLabel,
                 hours: parsed.timeCommitment || "—",
                 project: parsed.location || parsed.workModel || "—",
                 skills: skillTags,
-                applicationsCount: apiData.applications_count ?? 0,
+                applicationsCount: apiData.applications_count == null || apiData.applications_count === "" || !Number.isFinite(Number(apiData.applications_count)) ? null : Number(apiData.applications_count),
                 volunteer: null,
                 timeline: [
                   { title: "Opportunity posted", time: postedLabel, done: true },
-                  { title: apiData.is_open ? "Open for applications" : "Hidden from volunteers", time: apiData.is_open ? "Visible on the public list" : "Publish it when you are ready", done: !!apiData.is_open },
+                  { title: apiData.is_open === true ? "Open for applications" : apiData.is_open === false ? "Hidden from volunteers" : "Open status not recorded", time: apiData.is_open === true ? "Visible on the public list" : apiData.is_open === false ? "Publish it when you are ready" : "—", done: apiData.is_open === true },
                 ],
               };
             }
@@ -473,7 +474,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
             </div>
             ) : (
             <div className="text-center">
-              <p className="text-3xl font-bold text-gray-900">{opportunity.applicationsCount ?? 0}</p>
+              <p className="text-3xl font-bold text-gray-900">{opportunity.applicationsCount == null ? "—" : opportunity.applicationsCount}</p>
               <p className="text-[11px] text-gray-400 mt-1">applications so far</p>
               <button
                 type="button"

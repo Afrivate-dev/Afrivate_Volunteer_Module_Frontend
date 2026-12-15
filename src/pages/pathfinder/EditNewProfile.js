@@ -308,19 +308,23 @@ const EditNewProfile = () => {
       }
 
       // Persist any inline credential name edits
-      await Promise.all(
+      const renameResults = await Promise.allSettled(
         credentials
           .filter((c) => c.id != null)
           .map((c) =>
-            profile.credentialsPatch(c.id, { document_name: c.document_name ?? c.name ?? "" }).catch(() => {})
+            profile.credentialsPatch(c.id, { document_name: c.document_name ?? c.name ?? "" })
           )
       );
+      const failedRenames = renameResults.filter((result) => result.status === "rejected").length;
 
       await refetchUser();
       isFirstSaveRef.current = false;
       setError(null);
-      setSuccessMessage("Profile saved successfully.");
-      setToast({ isOpen: true, message: "Profile saved successfully.", type: "success" });
+      const savedMessage = failedRenames
+        ? "Your profile was saved, but the document names could not be updated."
+        : "Profile saved successfully.";
+      setSuccessMessage(savedMessage);
+      setToast({ isOpen: true, message: savedMessage, type: failedRenames ? "error" : "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
       // Only start the countdown after the very first profile save so returning
@@ -429,7 +433,7 @@ const EditNewProfile = () => {
 
   if (isPreviewMode) {
     const displayName = [formData.first_name, formData.last_name, formData.other_name]
-      .filter(Boolean).join(" ") || "Volunteer";
+      .filter(Boolean).join(" ") || "Name not recorded";
     const PreviewSection = ({ title, children }) => (
       <div className="mb-6">
         <h2 className="text-base font-bold text-[#8D4087] uppercase tracking-wide mb-3 pb-1 border-b border-gray-200">
@@ -479,7 +483,7 @@ const EditNewProfile = () => {
                 {profilePhotoUrl ? (
                   <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-3xl font-bold text-white">{displayName.charAt(0)}</span>
+                  <span className="text-3xl font-bold text-white">{displayName === "Name not recorded" ? "—" : displayName.charAt(0)}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">

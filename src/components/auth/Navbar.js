@@ -48,7 +48,7 @@ const NavBar = () => {
 
   const profileInfo = useMemo(() => {
     const raw = user?.raw;
-    let name = userLoading ? "" : (user?.name || "Volunteer");
+    let name = userLoading ? "" : (user?.name || "Name not recorded");
     let title = '';
     if (raw) {
       if (raw.first_name || raw.last_name) {
@@ -125,11 +125,13 @@ const NavBar = () => {
               <div className="w-[50px] h-[50px] bg-gray-200 animate-pulse mx-auto rounded-full" />
             ) : (
               <div className="w-[50px] h-[50px] bg-gray-300 mx-auto rounded-full flex items-center justify-center text-[#8D4087] font-bold text-lg">
-                {(profileInfo.name || "V").charAt(0).toUpperCase()}
+                {profileInfo.name && profileInfo.name !== "Name not recorded" ? profileInfo.name.charAt(0).toUpperCase() : "—"}
               </div>
             )}
             <p className="font-sans text-xl text-black mt-3 font-bold truncate px-2">{userLoading ? " " : profileInfo.name}</p>
-            <p className="font-sans text-sm text-[#797979] truncate px-2">{userLoading ? " " : (profileInfo.title || "Volunteer")}</p>
+            {!userLoading && profileInfo.title ? (
+              <p className="font-sans text-sm text-[#797979] truncate px-2">{profileInfo.title}</p>
+            ) : null}
           </div>
 
           <ul className="p-4 space-y-5 text-sm text-black font-medium font-sans">

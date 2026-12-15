@@ -16,12 +16,12 @@ function normalizeEnablerProfile(data) {
   const base = data.base_details || {};
   return {
     id: data.id,
-    name: data.name || base.contact_email || 'Enabler',
+    name: data.name || base.contact_email || 'Name not recorded',
     role: 'Enabler',
     hasProfile: true,
-    profileCompletion: 75,
-    profileViews: 0,
-    earningsThisMonth: 0,
+    profileCompletion: null,
+    profileViews: null,
+    earningsThisMonth: null,
     activeProjects: [],
     recentEarnings: [],
     raw: data,
@@ -31,15 +31,15 @@ function normalizeEnablerProfile(data) {
 function normalizePathfinderProfile(data) {
   if (!data) return null;
   const base = data.base_details || {};
-  const name = [data.first_name, data.last_name].filter(Boolean).join(' ') || base.contact_email || 'Volunteer';
+  const name = [data.first_name, data.last_name].filter(Boolean).join(' ') || base.contact_email || 'Name not recorded';
   return {
     id: data.id,
     name,
     role: 'Pathfinder',
     hasProfile: true,
-    profileCompletion: 75,
-    profileViews: 0,
-    earningsThisMonth: 0,
+    profileCompletion: null,
+    profileViews: null,
+    earningsThisMonth: null,
     activeProjects: [],
     recentEarnings: [],
     raw: data,
