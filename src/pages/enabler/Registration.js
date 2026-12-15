@@ -66,31 +66,45 @@ export default function Registration() {
   const [scumlCertificate, setScumlCertificate] = useState(null);
   const [scumlNumber, setScumlNumber] = useState('');
   const [scumlVerifiedAt, setScumlVerifiedAt] = useState(null);
+  const [loadNote, setLoadNote] = useState('');
+  const [orgsUnavailable, setOrgsUnavailable] = useState(false);
 
   useEffect(() => {
     const init = async () => {
       try {
-        const [profileData, orgs] = await Promise.all([
-          profile.enablerGet().catch(() => null),
-          organization.mine().catch(() => []),
+        const [profileRes, orgsRes] = await Promise.allSettled([
+          profile.enablerGet(),
+          organization.mine(),
         ]);
-        if (profileData) {
+        const notes = [];
+        if (profileRes.status === "fulfilled" && profileRes.value) {
+          const profileData = profileRes.value;
           setOrgName(profileData.name || '');
           const profileCountry = profileData.base_details?.country;
           if (profileCountry) setCountry(profileCountry);
+        } else if (profileRes.status === "rejected") {
+          notes.push("Your profile could not be loaded.");
         }
 
-        const draftId = getDraftOrgId();
-        const existing = (orgs || []).find((o) => String(o.id) === String(draftId)) || (orgs || [])[0];
-        if (existing) {
-          setOrgId(existing.id);
-          setDraftOrgId(existing.id);
-          setOrgName(existing.name || orgName);
-          setCountry(existing.country || country);
-          if (existing.organization_type) setOrganizationType(existing.organization_type);
-          if (existing.scuml_id) setScumlNumber(existing.scuml_id);
-          if (existing.scuml_verified_at) setScumlVerifiedAt(existing.scuml_verified_at);
+        if (orgsRes.status === "fulfilled") {
+          const orgs = orgsRes.value || [];
+          setOrgsUnavailable(false);
+          const draftId = getDraftOrgId();
+          const existing = orgs.find((o) => String(o.id) === String(draftId)) || orgs[0];
+          if (existing) {
+            setOrgId(existing.id);
+            setDraftOrgId(existing.id);
+            if (existing.name) setOrgName(existing.name);
+            if (existing.country) setCountry(existing.country);
+            if (existing.organization_type) setOrganizationType(existing.organization_type);
+            if (existing.scuml_id) setScumlNumber(existing.scuml_id);
+            if (existing.scuml_verified_at) setScumlVerifiedAt(existing.scuml_verified_at);
+          }
+        } else {
+          setOrgsUnavailable(true);
+          notes.push("Your organisations could not be loaded. Continue stays off so a second organisation is not created by mistake.");
         }
+        setLoadNote(notes.join(" "));
       } finally {
         setInitialLoading(false);
       }
@@ -163,6 +177,10 @@ export default function Registration() {
   };
 
   const handleContinue = async () => {
+    if (orgsUnavailable) {
+      setToast({ isOpen: true, message: 'Your organisations could not be loaded. Refresh this page before continuing.', type: 'error' });
+      return;
+    }
     if (isRegistered === 'yes' && !cacCertificate) {
       setToast({ isOpen: true, message: 'Please upload your CAC Certificate to continue.', type: 'error' });
       return;
@@ -172,8 +190,13 @@ export default function Registration() {
     try {
       let currentOrgId = orgId;
       if (!currentOrgId) {
+        const name = orgName.trim();
+        if (!name) {
+          setToast({ isOpen: true, message: 'An organisation name is needed before this step can be saved.', type: 'error' });
+          return;
+        }
         const created = await organization.create({
-          name: orgName || 'My Organization',
+          name,
           organization_type: organizationType,
           country,
         });
@@ -181,7 +204,7 @@ export default function Registration() {
         setOrgId(currentOrgId);
         setDraftOrgId(currentOrgId);
       } else if (orgName) {
-        await organization.update(currentOrgId, { name: orgName, country }).catch(() => {});
+        await organization.update(currentOrgId, { name: orgName, country });
       }
 
       if (isRegistered === 'yes' && cacCertificate?.file) {
@@ -256,6 +279,11 @@ export default function Registration() {
 
         {/* Content Container */}
         <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+          {loadNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+              {loadNote}
+            </p>
+          )}
           {/* Main Card */}
           <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-8 shadow-sm space-y-8">
             {/* Section 1: Is your organization formally registered? */}
@@ -604,7 +632,7 @@ export default function Registration() {
             <button
               type="button"
               onClick={handleContinue}
-              disabled={submitting}
+              disabled={submitting || orgsUnavailable}
               className="bg-[#70236A] hover:bg-[#591B54] text-white font-semibold text-xs sm:text-sm px-7 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition disabled:opacity-60"
             >
               <span>{submitting ? 'Saving…' : 'Continue'}</span>

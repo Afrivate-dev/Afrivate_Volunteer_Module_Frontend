@@ -31,6 +31,7 @@ const VolunteerDetails = () => {
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [recruiterOpen, setRecruiterOpen] = useState(false);
   const [recruiterSubject, setRecruiterSubject] = useState("");
   const [recruiterMessage, setRecruiterMessage] = useState("");
@@ -42,6 +43,8 @@ const VolunteerDetails = () => {
 
   useEffect(() => {
     const loadJobData = async () => {
+      setLoadError("");
+      setNotFound(false);
       const stateJob = location.state?.job;
 
       if (stateJob && stateJob.id != null) {
@@ -68,8 +71,8 @@ const VolunteerDetails = () => {
             const data = await opportunities.get(jobId);
             if (data) {
               const job = {
-                id: String(data.id), title: data.title, company: getOrgName(data),
-                type: data.opportunity_type || "Volunteering", location: data.location || "",
+                id: String(data.id), title: (data.title || "").trim() || "Untitled role", company: getOrgName(data),
+                type: data.opportunity_type || "—", location: data.location || "",
                 description: data.description, is_open: data.is_open, created_by: data.created_by,
                 link: data.link, _raw: data,
               };
@@ -82,10 +85,7 @@ const VolunteerDetails = () => {
           } catch (err) {
             console.error("Error loading opportunity:", err);
             if (err.status === 404) setNotFound(true);
-            else {
-              setToast({ isOpen: true, message: "Unable to load opportunity details. Please try again.", type: "error" });
-              navigate("/available-opportunities");
-            }
+            else setLoadError("This role could not be loaded.");
           }
         } else {
           navigate("/available-opportunities");
@@ -122,7 +122,7 @@ const VolunteerDetails = () => {
         .slice(0, 3)
         .map((item) => ({
           id: String(item.id), title: item.title, company: getOrgName(item),
-          type: item.opportunity_type || "Volunteering", location: item.location || "", _raw: item,
+          type: item.opportunity_type || "—", location: item.location || "", _raw: item,
         }));
       setSimilarOpportunities(similar);
       setSimilarNote("");
@@ -259,7 +259,9 @@ const VolunteerDetails = () => {
   const displayWorkModel = parsedDescription.workModel || jobData?._raw?.work_mode || "";
   const displayTimeCommitment = parsedDescription.timeCommitment || jobData?._raw?.time_commitment || "";
   const displayDeadline = jobData?._raw?.deadline || jobData?._raw?.application_deadline || "";
-  const isOpen = jobData?.is_open ?? jobData?._raw?.is_open ?? true;
+  const openFlag = jobData?.is_open ?? jobData?._raw?.is_open;
+  const isOpen = openFlag === true;
+  const isClosed = openFlag === false;
   const jobId = jobData?.id;
   // Scraped listings have no AfriVate owner: users apply on the original site.
   const isExternal = !!jobData?._raw?.is_external;
@@ -272,8 +274,24 @@ const VolunteerDetails = () => {
         <NavBar />
         <div className="pt-20 px-4 py-20 text-center">
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-          <p className="text-xl font-bold text-gray-800 mb-2">This opportunity has been removed</p>
-          <p className="text-gray-500 mb-6">The opportunity you're looking for no longer exists.</p>
+          <p className="text-xl font-bold text-gray-800 mb-2">This role could not be found</p>
+          <p className="text-gray-500 mb-6">It may have been removed, or the link may be wrong.</p>
+          <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
+            className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
+            Browse Available Opportunities
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] font-sans">
+        <NavBar />
+        <div className="pt-20 px-4 py-20 text-center">
+          <p className="text-xl font-bold text-gray-800 mb-2">{loadError}</p>
+          <p className="text-gray-500 mb-6">Refresh the page to try again.</p>
           <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
             className="bg-[#651F5F] text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-[#4a1647] transition-colors">
             Browse Available Opportunities
@@ -306,11 +324,13 @@ const VolunteerDetails = () => {
               ← Back
             </button>
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-semibold bg-white/20 text-white px-3 py-1 rounded-full">{jobData.type || "Volunteering"}</span>
+              <span className="text-xs font-semibold bg-white/20 text-white px-3 py-1 rounded-full">{jobData.type || "—"}</span>
               {isOpen ? (
                 <span className="text-xs font-bold bg-green-400 text-green-950 px-3 py-1 rounded-full">Open</span>
-              ) : (
+              ) : isClosed ? (
                 <span className="text-xs font-bold bg-red-400 text-red-950 px-3 py-1 rounded-full">Closed</span>
+              ) : (
+                <span className="text-xs font-bold bg-white/20 text-white px-3 py-1 rounded-full">Status not recorded</span>
               )}
             </div>
             <h1 className="text-3xl font-bold text-white mb-2">{jobData.title}</h1>
@@ -498,7 +518,7 @@ const VolunteerDetails = () => {
                   </a>
                 ) : (
                   <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
-                    {isOpen ? "Application link unavailable" : "Applications Closed"}
+                    {isOpen ? "Application link unavailable" : isClosed ? "Applications Closed" : "Open status could not be confirmed"}
                   </button>
                 )}
                 <p className="text-xs text-gray-400 text-center -mt-2">
@@ -530,7 +550,7 @@ const VolunteerDetails = () => {
                 )
               ) : (
                 <button disabled className="w-full bg-gray-200 text-gray-400 py-4 rounded-2xl font-bold text-sm cursor-not-allowed">
-                  Applications Closed
+                  {isClosed ? "Applications Closed" : "Open status could not be confirmed"}
                 </button>
               )
             )}

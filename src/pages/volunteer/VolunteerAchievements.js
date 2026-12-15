@@ -142,7 +142,7 @@ export default function VolunteerAchievements() {
         if (engagementsFailed) {
           setLoadNote("Achievements could not be loaded.");
           setAchievementsList([]);
-          setVerifiedCount(0);
+          setVerifiedCount(null);
         } else {
           setLoadNote("");
           setAchievementsList(dynamicAchievements);
@@ -156,16 +156,17 @@ export default function VolunteerAchievements() {
           console.warn("Could not load the saved personal goal", profileError);
         }
         setShowPublic(stored?.public === true);
-        const described = describeGoal(stored, engagementsFailed ? 0 : verifiedCount);
+        const described = describeGoal(stored, engagementsFailed ? null : verifiedCount);
         setActiveGoal(
           engagementsFailed && described
-            ? { ...described, progress: 0, progressText: "Progress is hidden because engagements could not be loaded." }
+            ? { ...described, current: null, progress: null, progressText: "Progress is hidden because engagements could not be loaded." }
             : described
         );
       } catch (err) {
         console.warn("Could not load engagements for achievements", err);
         setLoadNote("Achievements could not be loaded.");
         setAchievementsList([]);
+        setVerifiedCount(null);
       } finally {
         setLoading(false);
       }
@@ -565,12 +566,14 @@ export default function VolunteerAchievements() {
                     {activeGoal.period}
                   </p>
 
+                  {activeGoal.progress != null && (
                   <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden mt-3 mb-1.5">
                     <div
                       className="bg-[#0B7B69] h-full rounded-full"
                       style={{ width: `${activeGoal.progress}%` }}
                     />
                   </div>
+                  )}
                   <p className="text-[9px] text-gray-400">
                     {activeGoal.progressText}
                   </p>

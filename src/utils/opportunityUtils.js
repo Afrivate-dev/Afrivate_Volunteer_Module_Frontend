@@ -65,7 +65,7 @@ export function getSafeTel(phone) {
 // Direct navigation passed the abbreviated preview object which stripped the `description`
 // field, breaking custom question parsing in ApplyApplication.
 export async function navigateToVolunteerDetails(navigate, opportunityId, options = {}) {
-  const { existingApplication = null, fallbackJob = null } = options;
+  const { existingApplication = null } = options;
 
   const safeJob = (data) => ({
     id: String(data.id),
@@ -96,16 +96,8 @@ export async function navigateToVolunteerDetails(navigate, opportunityId, option
     });
   } catch (err) {
     console.error("Error loading opportunity:", err);
-    const job =
-      fallbackJob ||
-      (typeof opportunityId !== "undefined"
-        ? { id: opportunityId, title: "Untitled role", company: ORG_NAME_UNKNOWN, location: "", _raw: {} }
-        : { id: null, title: "Untitled role", company: ORG_NAME_UNKNOWN, location: "", _raw: {} });
-    navigate(detailsPath(job.id), {
-      state: {
-        job,
-        existingApplication,
-      },
+    navigate(detailsPath(opportunityId), {
+      state: { existingApplication },
     });
   }
 }

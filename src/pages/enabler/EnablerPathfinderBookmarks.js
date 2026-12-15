@@ -33,8 +33,8 @@ const EnablerPathfinderBookmarks = () => {
           const baseDetails = details.base_details || {};
           const first = details.first_name || "";
           const last = details.last_name || "";
-          const name = [first, last].filter(Boolean).join(" ").trim() || "Volunteer";
-          const role = details.title || "Volunteer";
+          const name = [first, last].filter(Boolean).join(" ").trim() || "Name not recorded";
+          const role = details.title || "—";
           const locationStr = [baseDetails.state, baseDetails.country].filter(Boolean).join(", ");
           const pathfinderUserId = row.pathfinder_user_id ?? null;
           return { bookmarkId: row.id, pathfinderUserId, name, role, location: locationStr };
@@ -99,7 +99,7 @@ const EnablerPathfinderBookmarks = () => {
                 <div key={String(pf.pathfinderUserId)} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 ${avatarBg(pf.name)}`}>
-                      {pf.name.charAt(0).toUpperCase()}
+                      {pf.name === "Name not recorded" ? "—" : pf.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <h2 className="font-bold text-gray-900 truncate">{pf.name}</h2>

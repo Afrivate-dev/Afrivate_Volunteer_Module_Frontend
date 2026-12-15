@@ -37,9 +37,7 @@ export default function VolunteerOverview() {
 
   const firstName =
     user?.first_name ||
-    (user?.name ? user.name.split(" ")[0] : null) ||
-    user?.email?.split("@")[0] ||
-    "Volunteer";
+    (user?.name ? user.name.split(" ")[0] : "");
 
   useEffect(() => {
     document.title = "Overview - Volunteer - AfriVate";
@@ -210,7 +208,7 @@ export default function VolunteerOverview() {
           Overview
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-          {`${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}, ${firstName}`}
+          {`${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}${firstName ? `, ${firstName}` : ""}`}
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
           Track your contributions and share verified records of your experience.
@@ -486,14 +484,14 @@ export default function VolunteerOverview() {
                 <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">
                   {pendingItem.organization_name
                     ? pendingItem.organization_name.slice(0, 2).toUpperCase()
-                    : "PE"}
+                    : "—"}
                 </div>
                 <div className="truncate">
                   <p className="text-xs font-semibold text-gray-900 truncate">
-                    {pendingItem.title || pendingItem.role || "Volunteer engagement"} is awaiting confirmation
+                    {pendingItem.title || pendingItem.role || "Untitled engagement"} is awaiting confirmation
                   </p>
                   <p className="text-[11px] text-gray-400 truncate mt-0.5">
-                    {pendingItem.organization_name || "Organization"} · {pendingItem.hours_contributed || "0"} recorded hours
+                    {pendingItem.organization_name || "Organisation not named"} · {pendingItem.hours_contributed == null || pendingItem.hours_contributed === "" ? "Hours not recorded" : `${pendingItem.hours_contributed} recorded hours`}
                   </p>
                 </div>
               </div>
@@ -555,7 +553,7 @@ export default function VolunteerOverview() {
                         month: "short",
                         year: "numeric",
                       }).toUpperCase()
-                    : "VERIFIED";
+                    : "DATE NOT RECORDED";
 
                   return (
                     <div key={item.id || idx} className="relative">
@@ -579,7 +577,7 @@ export default function VolunteerOverview() {
                           {item.title || item.role || "Untitled engagement"}
                         </h3>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          {item.role || "Volunteer"} · {item.organization_name || "Verified Organization"}
+                          {item.role || "Role not recorded"} · {item.organization_name || "Organisation not named"}
                         </p>
 
                         <div className="flex flex-wrap items-center gap-1.5 mt-2.5">

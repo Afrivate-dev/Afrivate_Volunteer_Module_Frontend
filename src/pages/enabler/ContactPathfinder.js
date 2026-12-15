@@ -22,9 +22,9 @@ const ContactPathfinder = () => {
         const data = await profile.pathfinderGetById(id);
         if (data) {
           const base = data.base_details || {};
-          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Volunteer";
+          const name = [data.first_name, data.last_name].filter(Boolean).join(" ") || data.name || base.contact_email || "Name not recorded";
           const locationParts = [base.state, base.country].filter(Boolean);
-          setPathfinder({ id: data.id, name, role: data.title || "Volunteer", location: locationParts.join(", ") });
+          setPathfinder({ id: data.id, name, role: data.title || "—", location: locationParts.join(", ") });
         }
       } catch (err) {
         console.error("Error loading pathfinder:", err);
@@ -104,7 +104,7 @@ const ContactPathfinder = () => {
           {/* Pathfinder card */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center font-bold text-[#8D4087] text-lg shrink-0">
-              {pathfinder.name.charAt(0).toUpperCase()}
+              {pathfinder.name === "Name not recorded" ? "—" : pathfinder.name.charAt(0).toUpperCase()}
             </div>
             <div>
               <h3 className="font-bold text-gray-900">{pathfinder.name}</h3>

@@ -76,14 +76,14 @@ export default function OrganizationLayout({
       user?.organization_name ||
       user?.raw?.name ||
       user?.name ||
-      "Your organization";
+      "Organisation not named";
 
   const displayName =
     user?.name ||
     user?.raw?.name ||
     user?.raw?.base_details?.name ||
-    orgName ||
-    "Organization";
+    (orgLoaded ? orgName : "") ||
+    "Name not recorded";
   const displayEmail =
     user?.email ||
     user?.raw?.base_details?.contact_email ||
