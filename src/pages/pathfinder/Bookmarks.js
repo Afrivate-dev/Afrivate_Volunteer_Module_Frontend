@@ -16,7 +16,7 @@ function mapSavedToJob(s) {
     bookmarkId: s.id,
     title: opp.title || s.title || "Untitled role",
     company: getOrgName(opp),
-    type: opp.opportunity_type || s.opportunity_type || "Volunteering",
+    type: opp.opportunity_type || s.opportunity_type || "Type not recorded",
     location: opp.location || s.location || "",
     workMode: opp.work_mode || "",
     description: (opp.description || "").replace(/\s+/g, " ").slice(0, 200).trim(),
@@ -86,7 +86,7 @@ const Bookmarks = () => {
       setBookmarkedOrgs(raw.map((row) => {
         const details = row.enabler_details || {};
         const baseDetails = details.base_details || {};
-        const name = details.name || details.organization_name || "Organisation";
+        const name = details.name || details.organization_name || "Organisation not named";
         const location = [baseDetails.state, baseDetails.country].filter(Boolean).join(", ");
         const enablerUserId = row.enabler_user_id ?? row.enabler_id ?? row.enabler ?? null;
         return { enablerUserId, bookmarkId: row.id, name, location };

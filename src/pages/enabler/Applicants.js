@@ -8,23 +8,26 @@ import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
 
 const statusBadge = (status = "") => {
-  const s = status.toLowerCase();
+  const s = String(status || "").toLowerCase();
   if (s === "accepted") return { label: "Accepted", cls: "bg-green-100 text-green-700" };
   if (s === "shortlisted") return { label: "Shortlisted", cls: "bg-purple-100 text-purple-700" };
   if (s === "rejected") return { label: "Rejected", cls: "bg-gray-100 text-gray-500" };
-  return { label: "Pending", cls: "bg-orange-100 text-orange-600" };
+  if (s === "pending" || s === "submitted") return { label: "Pending", cls: "bg-orange-100 text-orange-600" };
+  if (!s) return { label: "Status not recorded", cls: "bg-gray-100 text-gray-600" };
+  const label = s.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return { label, cls: "bg-gray-100 text-gray-600" };
 };
 
 const parseContactDetails = (coverLetter) => {
-  if (!coverLetter) return { name: "Applicant", email: "" };
+  if (!coverLetter) return { name: "Name not recorded", email: "" };
   const lines = coverLetter.split("\n");
-  let name = "Applicant", email = "", inContact = false;
+  let name = "Name not recorded", email = "", inContact = false;
   for (const line of lines) {
     const t = line.trim();
     if (t.toLowerCase().startsWith("contact details:")) { inContact = true; continue; }
     if (inContact && t.toLowerCase().endsWith(":") && !t.includes("@")) break;
     if (inContact) {
-      if (t.toLowerCase().startsWith("full name:")) name = t.replace(/^full name:\s*/i, "").trim() || "Applicant";
+      if (t.toLowerCase().startsWith("full name:")) name = t.replace(/^full name:\s*/i, "").trim() || "Name not recorded";
       else if (t.toLowerCase().startsWith("email:")) email = t.replace(/^email:\s*/i, "").trim() || "";
     }
   }

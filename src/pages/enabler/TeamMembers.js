@@ -62,7 +62,7 @@ export default function TeamMembers() {
         members.push({
           id: "owner",
           name: ownerName || "Name not recorded",
-          role: "Workspace Owner & Lead",
+          role: "Account owner",
           email: ownerEmail,
           photo: null,
         });
@@ -82,7 +82,7 @@ export default function TeamMembers() {
               members.push({
                 id: String(rep.id),
                 name: repName || "Name not recorded",
-                role: rep.role || "Authorized Attestor",
+                role: rep.role || "Role not recorded",
                 email: repEmail,
                 photo: null,
               });
@@ -311,12 +311,9 @@ export default function TeamMembers() {
                     />
                   ) : (
                     <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-purple-100 text-[#843A7F] font-bold text-base sm:text-xl flex items-center justify-center shadow-sm ring-2 sm:ring-4 ring-gray-50 group-hover:ring-purple-50 transition-all">
-                      {member.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                        .slice(0, 2) || "TM"}
+                      {member.name && member.name !== "Name not recorded"
+                        ? member.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "—"
+                        : "—"}
                     </div>
                   )}
                 </div>

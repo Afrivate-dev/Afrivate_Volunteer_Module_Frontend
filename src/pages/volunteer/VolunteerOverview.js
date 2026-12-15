@@ -426,7 +426,9 @@ export default function VolunteerOverview() {
               )}
             </div>
             <p className="text-xs text-gray-400 mb-4">
-              Private · Continuous tracking
+              {goal
+                ? `Private · ${goal.period || "Period not recorded"}`
+                : "Private until you choose to share a goal."}
             </p>
 
             {goal ? (

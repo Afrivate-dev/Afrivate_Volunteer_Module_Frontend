@@ -49,7 +49,7 @@ const CreateOpportunity = () => {
   const [formData, setFormData] = useState({
     title: "", description: "", keyResponsibilities: "", requirementsBenefits: "",
     aboutCompany: "", applicationInstructions: "", workModel: "", location: "",
-    timeCommitment: "", opportunityType: "volunteering", targetApplicants: "",
+    timeCommitment: "", opportunityType: "", targetApplicants: "",
   });
   const [customQuestions, setCustomQuestions] = useState([]);
   const [newQuestion, setNewQuestion] = useState("");
@@ -96,7 +96,7 @@ const CreateOpportunity = () => {
     const targetVal = parseInt(formData.targetApplicants, 10);
     return {
       title: formData.title.trim(), description: combinedDesc,
-      opportunity_type: formData.opportunityType || "volunteering",
+      opportunity_type: formData.opportunityType,
       link, is_open: isOpen,
       target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
       custom_questions: customQuestions.map((question) => question.question).filter(Boolean),
@@ -106,6 +106,9 @@ const CreateOpportunity = () => {
   const persistOpportunity = async (isOpen) => {
     if (!formData.title.trim() || !formData.description.trim()) {
       throw new Error("Add a title and a description before saving.");
+    }
+    if (!formData.opportunityType) {
+      throw new Error("Choose a type before saving. A missing type is not saved as volunteering.");
     }
     const link = createOpportunityLink(formData.title, formData.opportunityType);
     if (!link.startsWith("https://")) throw new Error("Generated opportunity link must use HTTPS.");
@@ -183,7 +186,7 @@ const CreateOpportunity = () => {
             <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-4 text-xl">➕</div>
             <h3 className="font-bold text-gray-900 mb-1">Post Another</h3>
             <p className="text-sm text-gray-500">Create another opportunity for volunteers to find.</p>
-            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"",location:"",timeCommitment:"",opportunityType:"volunteering" }); setCustomQuestions([]); }}
+            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"",location:"",timeCommitment:"",opportunityType:"" }); setCustomQuestions([]); }}
               className="mt-3 text-[#8D4087] text-sm font-semibold hover:underline">Post now →</button>
           </div>
         </div>
@@ -290,6 +293,7 @@ const CreateOpportunity = () => {
                     <div className="relative">
                       <select name="opportunityType" value={formData.opportunityType} onChange={handleInputChange}
                         className={inputCls + " appearance-none pr-8 capitalize"}>
+                        <option value="">Select a type</option>
                         {OPP_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                       </select>
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>

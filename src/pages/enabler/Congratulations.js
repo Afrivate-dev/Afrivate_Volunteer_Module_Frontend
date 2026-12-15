@@ -1,11 +1,12 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import EnablerNavbar from '../../components/auth/EnablerNavbar';
 import { clearDraftOrgId } from '../../utils/orgDraft';
 import { Clock } from 'lucide-react';
 
 export default function Congratulations() {
   const navigate = useNavigate();
+  const submitted = useLocation().state?.submitted === true;
 
   const handleViewStatus = () => {
     clearDraftOrgId();
@@ -24,16 +25,22 @@ export default function Congratulations() {
         <div className="bg-white rounded-[28px] border border-gray-100/90 shadow-sm max-w-[480px] w-full px-6 py-9 sm:px-10 sm:py-11 text-center transition-all animate-in fade-in zoom-in-95 duration-200">
           {/* Header Title */}
           <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 tracking-tight mb-3">
-            Congratulations
+            {submitted ? "Congratulations" : "Submission not confirmed"}
           </h1>
 
           {/* Subtitle Message */}
           <p className="text-gray-500 text-xs sm:text-sm leading-relaxed max-w-[340px] mx-auto mb-7">
-            Your professional information and documents have been successfully submitted.{' '}
-            <span className="text-[#8D4087] font-semibold">AfriVate</span> will review your credentials.
+            {submitted ? (
+              <>
+                Your professional information and documents have been successfully submitted.{' '}
+                <span className="text-[#8D4087] font-semibold">AfriVate</span> will review your credentials.
+              </>
+            ) : (
+              "This page cannot confirm a submission on its own. Open the Verification Center to see the documents that were actually sent."
+            )}
           </p>
 
-          {/* Verification Time Card */}
+          {submitted && (
           <div className="bg-white border border-[#EBE3EE] rounded-2xl p-4 flex items-center gap-3.5 text-left mb-8 shadow-xs">
             <div className="w-11 h-11 rounded-xl bg-[#FAF5FB] flex items-center justify-center shrink-0 border border-purple-100/80">
               <Clock className="w-5 h-5 text-[#8D4087]" />
@@ -47,6 +54,7 @@ export default function Congratulations() {
               </p>
             </div>
           </div>
+          )}
 
           {/* Action Buttons */}
           <div className="space-y-3">

@@ -751,6 +751,9 @@ export const engagements = {
   pendingAttestations() {
     return request("GET", "/engagements/engagements/pending_attestations/");
   },
+  record(body) {
+    return request("POST", "/engagements/engagements/record/", { data: body });
+  },
   attest(id, notes = "") {
     return request("POST", `/engagements/engagements/${id}/attest/`, { data: { attestation_notes: notes } });
   },

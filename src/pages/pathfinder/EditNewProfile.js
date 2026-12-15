@@ -229,10 +229,10 @@ const EditNewProfile = () => {
     setError(null);
     const wasFirstSave = isFirstSaveRef.current;
 
-    const first = (formData.first_name || "").trim() || "User";
+    const first = (formData.first_name || "").trim();
     const last = (formData.last_name || "").trim();
-    if (!last) {
-      setError("Last name is required.");
+    if (!first || !last) {
+      setError("First name and last name are required.");
       setSaving(false);
       return;
     }

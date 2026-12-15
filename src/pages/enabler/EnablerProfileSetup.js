@@ -162,8 +162,11 @@ const EnablerProfileSetup = () => {
         try {
           const fd = new FormData();
           const docName = formData.document_name.trim()
-            || formData.document.name.replace(/\.[^/.]+$/, "")
-            || "Company Document";
+            || formData.document.name.replace(/\.[^/.]+$/, "");
+          if (!docName) {
+            setToast({ isOpen: true, message: "Your profile was saved, but the document needs a name before it can be uploaded.", type: "error" });
+            return;
+          }
           fd.append("document_name", docName);
           fd.append("document", formData.document);
           await profile.credentialsCreate(fd);

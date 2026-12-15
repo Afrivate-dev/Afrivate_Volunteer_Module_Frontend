@@ -8,7 +8,7 @@ export function loadPersonalGoal() {
     if (!Number.isFinite(target) || target <= 0) return null;
     return {
       title: parsed.title.trim(),
-      period: parsed.period || "Continuous tracking",
+      period: typeof parsed.period === "string" ? parsed.period.trim() : "",
       target,
       public: parsed.public === true,
     };
@@ -24,7 +24,7 @@ export function goalFromProfile(profile) {
   if (!Number.isFinite(target) || target <= 0) return loadPersonalGoal();
   return {
     title: goal.title.trim(),
-    period: goal.period || "Continuous tracking",
+    period: typeof goal.period === "string" ? goal.period.trim() : "",
     target,
     public: goal.public === true,
   };
