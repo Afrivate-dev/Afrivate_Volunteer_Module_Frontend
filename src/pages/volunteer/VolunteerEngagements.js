@@ -14,6 +14,7 @@ export default function VolunteerEngagements() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [engagements, setEngagements] = useState([]);
 
   useEffect(() => {
@@ -95,9 +96,11 @@ export default function VolunteerEngagements() {
       } else {
         setEngagements([]);
       }
+      setLoadError("");
     } catch (err) {
       console.warn("Could not load backend engagements", err);
       setEngagements([]);
+      setLoadError("Engagements could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -215,6 +218,17 @@ export default function VolunteerEngagements() {
         {loading ? (
           <div className="py-20 flex justify-center items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+          </div>
+        ) : loadError ? (
+          <div className="py-16 px-6 text-center">
+            <h3 className="text-sm font-bold text-gray-900">{loadError}</h3>
+            <button
+              type="button"
+              onClick={loadEngagements}
+              className="mt-4 inline-flex items-center bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            >
+              Try again
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">

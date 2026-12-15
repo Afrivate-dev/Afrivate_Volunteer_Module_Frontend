@@ -17,6 +17,7 @@ export default function VolunteerCredentials() {
   const [selectedCredential, setSelectedCredential] = useState(null);
   const [credentialsList, setCredentialsList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   useEffect(() => {
     document.title = "Credentials - Volunteer - AfriVate";
@@ -29,14 +30,16 @@ export default function VolunteerCredentials() {
           profile.credentialsListAll(),
         ]);
 
+        const engagementsFailed = engRes.status !== "fulfilled";
+        const documentsFailed = credRes.status !== "fulfilled";
         const engList =
-          engRes.status === "fulfilled" && Array.isArray(engRes.value)
-            ? engRes.value
-            : [];
+          !engagementsFailed && Array.isArray(engRes.value) ? engRes.value : [];
         const credDocs =
-          credRes.status === "fulfilled" && Array.isArray(credRes.value)
-            ? credRes.value
-            : [];
+          !documentsFailed && Array.isArray(credRes.value) ? credRes.value : [];
+        const notes = [];
+        if (engagementsFailed) notes.push("Verified engagements could not be loaded.");
+        if (documentsFailed) notes.push("Uploaded documents could not be loaded.");
+        setLoadNote(notes.join(" "));
 
         const attested = engList.filter(
           (e) =>
@@ -113,6 +116,7 @@ export default function VolunteerCredentials() {
       } catch (e) {
         console.warn("Could not load volunteer credentials", e);
         setCredentialsList([]);
+        setLoadNote("Credentials could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -145,6 +149,10 @@ export default function VolunteerCredentials() {
         <div className="py-20 flex justify-center items-center">
           <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
         </div>
+      ) : credentialsList.length === 0 && loadNote ? (
+        <div className="bg-white rounded-3xl border border-amber-100 p-12 text-center shadow-sm max-w-xl mx-auto">
+          <h3 className="text-base font-bold text-gray-900 mb-1">{loadNote}</h3>
+        </div>
       ) : credentialsList.length === 0 ? (
         <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center shadow-sm max-w-xl mx-auto">
           <div className="w-14 h-14 rounded-full bg-purple-50 text-[#843A7F] flex items-center justify-center mx-auto mb-4">
@@ -164,6 +172,10 @@ export default function VolunteerCredentials() {
           </button>
         </div>
       ) : (
+        <div>
+        {loadNote && (
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-6">{loadNote}</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {credentialsList.map((item) => (
           <div
@@ -271,6 +283,7 @@ export default function VolunteerCredentials() {
           </div>
         ))}
       </div>
+        </div>
       )}
 
       {/* ══════════════════════════════════════════════════════
