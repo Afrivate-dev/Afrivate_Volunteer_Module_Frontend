@@ -11,6 +11,7 @@ export default function VerifyCertificate() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyNote, setCopyNote] = useState("");
   const [pdfNote, setPdfNote] = useState("");
 
   useEffect(() => {
@@ -201,16 +202,26 @@ export default function VerifyCertificate() {
         </button>
         <button
           onClick={() => {
-            navigator.clipboard.writeText(window.location.href).then(() => {
+            const text = window.location.href;
+            const markCopied = () => {
               setCopied(true);
-            }).catch(() => {
+              setCopyNote("");
+            };
+            const markFailed = () => {
               setCopied(false);
-            });
+              setCopyNote("This link could not be copied. Select the address in the browser bar instead.");
+            };
+            if (!navigator.clipboard?.writeText) {
+              markFailed();
+              return;
+            }
+            navigator.clipboard.writeText(text).then(markCopied).catch(markFailed);
           }}
           className="w-full sm:w-auto px-8 py-3.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 rounded-xl font-bold transition shadow-md flex items-center justify-center gap-2"
         >
           <FileText className="w-5 h-5" /> {copied ? "Link copied" : "Copy Link"}
         </button>
+        {copyNote && <p className="w-full text-center text-sm text-red-600">{copyNote}</p>}
         {pdfNote && <p className="w-full text-center text-sm text-red-600">{pdfNote}</p>}
       </div>
 

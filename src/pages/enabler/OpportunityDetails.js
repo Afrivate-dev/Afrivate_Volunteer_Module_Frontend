@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, AlertCircle, X } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { engagements, opportunities } from "../../services/api";
 import { getOrgName } from "../../utils/opportunityUtils";
+import { describeEngagementStatus } from "../../utils/engagementStatus";
 import { parseDescription } from "../../utils/descriptionUtils";
 
 export default function OpportunityDetails({ mode = "opportunity" }) {
@@ -19,11 +20,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
   const [overrideStatus, setOverrideStatus] = useState(null);
   const [overrideStatusType, setOverrideStatusType] = useState(null);
 
-  const numericId = useMemo(() => {
-    if (!id) return null;
-    const match = id.match(/^(\d+)/);
-    return match ? match[1] : id;
-  }, [id]);
+  const recordId = id || null;
 
   useEffect(() => {
     document.title = "Volunteer Engagement Details - AfriVate";
@@ -34,9 +31,9 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
       setLoading(true);
       let found = null;
 
-      if (numericId && mode === "engagement") {
+      if (recordId && mode === "engagement") {
         try {
-          const engData = await engagements.get(numericId);
+          const engData = await engagements.get(recordId);
           if (engData && engData.id) {
             const named =
               engData.pathfinder_name ||
@@ -49,23 +46,9 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
               ? named.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "—"
               : "—";
 
-            const rawStatus = (engData.status || "").toLowerCase();
-            let statusText = "Confirmed";
-            let statusType = "emerald";
-
-            if (rawStatus.includes("pending") || rawStatus.includes("attest")) {
-              statusText = "Awaiting review";
-              statusType = "amber";
-            } else if (rawStatus === "attested" || rawStatus === "certified" || engData.certificate_id) {
-              statusText = "Credential issued";
-              statusType = "blue";
-            } else if (rawStatus === "draft") {
-              statusText = "Draft";
-              statusType = "gray";
-            } else if (!rawStatus) {
-              statusText = "Status not recorded";
-              statusType = "gray";
-            }
+            const described = describeEngagementStatus(engData.status, engData.certificate_id);
+            const statusText = described.text;
+            const statusType = described.tone;
 
             const startDateStr = engData.start_date
               ? new Date(engData.start_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
@@ -105,8 +88,8 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
                   done: true,
                 },
                 {
-                  title: statusText === "Credential issued" ? "Credential issued" : "Organization review",
-                  time: statusText === "Credential issued" ? "Issued with public verification" : "Awaiting authorized attestor",
+                  title: statusText,
+                  time: statusText === "Credential issued" ? "Issued with a public verification link" : "—",
                   done: statusText === "Credential issued",
                 },
               ],
@@ -118,9 +101,9 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
         }
       }
 
-      if (numericId && mode === "opportunity") {
+      if (recordId && mode === "opportunity") {
           try {
-            const apiData = await opportunities.get(numericId);
+            const apiData = await opportunities.get(recordId);
             if (apiData && apiData.id) {
               const parsed = parseDescription(apiData.description || "");
               const posted = apiData.posted_at || apiData.created_at;
@@ -161,7 +144,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
     };
 
     load();
-  }, [id, numericId, mode]);
+  }, [id, recordId, mode]);
 
   if (loading) {
     return (
@@ -198,16 +181,16 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
     title = "Untitled engagement",
     role = "Role not recorded",
     organization: orgName = "Organisation not named",
-    status = "Active",
-    statusType = "emerald",
+    status = "Status not recorded",
+    statusType = "gray",
     summary = "No summary has been recorded for this engagement.",
     dates = "—",
     hours = "—",
     project = "—",
     skills = [],
     volunteer = {
-      name: "Volunteer",
-      initials: "VO",
+      name: "Name not recorded",
+      initials: "—",
       avatarBg: "bg-teal-100 text-teal-800",
       verified: true,
     },
@@ -222,15 +205,17 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
     emerald: "bg-emerald-50 text-emerald-700 border-emerald-200/60",
     amber: "bg-amber-50 text-amber-700 border-amber-200/60",
     blue: "bg-blue-50 text-blue-700 border-blue-200/60",
+    rose: "bg-rose-50 text-rose-700 border-rose-200/60",
     gray: "bg-gray-100 text-gray-700 border-gray-200/60",
-  }[activeStatusType] || "bg-emerald-50 text-emerald-700 border-emerald-200/60";
+  }[activeStatusType] || "bg-gray-100 text-gray-700 border-gray-200/60";
 
   const statusDotStyle = {
     emerald: "bg-emerald-500",
     amber: "bg-amber-500",
     blue: "bg-blue-500",
+    rose: "bg-rose-500",
     gray: "bg-gray-400",
-  }[activeStatusType] || "bg-emerald-500";
+  }[activeStatusType] || "bg-gray-400";
 
   const handleIssueCredential = () => {
     setActionError(null);
@@ -242,8 +227,8 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
       setIssuing(true);
       setActionError(null);
 
-      if (!numericId) throw new Error("This record cannot be attested.");
-      await engagements.attest(numericId, "Attested and confirmed by organization.");
+      if (!recordId) throw new Error("This record cannot be attested.");
+      await engagements.attest(recordId, "Attested and confirmed by organization.");
 
       setOverrideStatus("Credential issued");
       setOverrideStatusType("blue");
@@ -356,14 +341,14 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
+          {opportunity.kind === "opportunity" && recordId && (
           <button
-            onClick={() =>
-              navigate(`/enabler/edit-opportunity/${numericId || id || "2"}`)
-            }
+            onClick={() => navigate(`/enabler/edit-opportunity/${recordId}`)}
             className="w-full sm:w-auto border border-gray-200 bg-white hover:bg-gray-50 active:scale-[0.98] text-gray-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm text-center"
           >
             Edit details
           </button>
+          )}
 
           {opportunity.kind !== "opportunity" && activeStatus !== "Credential issued" && (
             <button
@@ -413,7 +398,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
 
                 <div className="pt-3 sm:pt-0 sm:pl-6">
                   <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide block mb-1">
-                    {opportunity.kind === "opportunity" ? "Time commitment" : "Verified hours"}
+                    {opportunity.kind === "opportunity" ? "Time commitment" : "Hours recorded"}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-gray-900">
                     {hours}
@@ -478,7 +463,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
               <p className="text-[11px] text-gray-400 mt-1">applications so far</p>
               <button
                 type="button"
-                onClick={() => navigate(`/enabler/applicants/${numericId || id}`)}
+                onClick={() => navigate(`/enabler/applicants/${recordId}`)}
                 className="mt-4 text-xs font-semibold text-[#843A7F] hover:underline"
               >
                 View applications

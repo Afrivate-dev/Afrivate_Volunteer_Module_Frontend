@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 import { organization, profile } from "../../services/api";
+import { avatarMark } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 import NotificationModal from "./NotificationModal";
 import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
@@ -285,10 +286,9 @@ export default function OrganizationLayout({
                 />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-white text-xs uppercase shadow-sm">
-                  {displayName.charAt(0)}
+                  {avatarMark(displayName)}
                 </div>
               )}
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#843A7F] absolute bottom-0 right-0" />
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-semibold text-white truncate leading-tight">
@@ -352,7 +352,7 @@ export default function OrganizationLayout({
             className="flex items-center gap-1.5 text-xs text-gray-600 font-medium cursor-pointer"
           >
             <span>Viewing As:</span>
-            <span className="text-[#843A7F] font-bold">Organization</span>
+            <span className="text-[#843A7F] font-bold">Organisation</span>
             <ChevronDown size={13} className="text-gray-500" />
           </div>
         </div>
@@ -384,10 +384,9 @@ export default function OrganizationLayout({
                   />
                 ) : (
                   <div className="w-7 h-7 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs uppercase">
-                    {displayName.charAt(0)}
+                    {avatarMark(displayName)}
                   </div>
                 )}
-                <span className="w-2 h-2 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-gray-900 truncate leading-tight">
@@ -398,7 +397,6 @@ export default function OrganizationLayout({
                 </p>
               </div>
             </div>
-            <span className="w-2 h-2 rounded-xs bg-emerald-500 shrink-0" />
           </div>
 
           {/* Lower tier: 4 Navigation Tabs */}

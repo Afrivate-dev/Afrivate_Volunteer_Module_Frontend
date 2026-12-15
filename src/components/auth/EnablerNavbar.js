@@ -58,7 +58,7 @@ const EnablerNavbar = () => {
   };
 
   const getDisplayName = () => {
-    return user?.raw?.name || user?.name || "Enabler";
+    return user?.raw?.name || user?.name || "Name not recorded";
   };
 
   return (

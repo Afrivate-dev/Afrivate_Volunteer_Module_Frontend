@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
 import { collectPaged, engagements as engagementsApi } from "../../services/api";
+import { describeEngagementStatus } from "../../utils/engagementStatus";
 
 export default function VolunteerEngagements() {
   const navigate = useNavigate();
@@ -43,42 +44,12 @@ export default function VolunteerEngagements() {
             .slice(0, 2) || "—"
             : "—";
 
-          const rawStatus = (item.status || "").toLowerCase();
-          let statusText = "Confirmed";
-          let statusCls = "bg-emerald-50 text-emerald-700 border-emerald-200/60";
-          let dotCls = "bg-emerald-500";
-          let filterGroup = "confirmed";
-
-          if (rawStatus.includes("pending") || rawStatus.includes("review")) {
-            statusText = "Awaiting review";
-            statusCls = "bg-amber-50 text-amber-700 border-amber-200/60";
-            dotCls = "bg-amber-500";
-            filterGroup = "attention";
-          } else if (rawStatus.includes("change") || rawStatus.includes("request")) {
-            statusText = "Changes requested";
-            statusCls = "bg-rose-50 text-rose-700 border-rose-200/60";
-            dotCls = "bg-rose-500";
-            filterGroup = "attention";
-          } else if (rawStatus === "attested" || rawStatus === "certified" || item.certificate_id) {
-            statusText = "Credential issued";
-            statusCls = "bg-blue-50 text-blue-700 border-blue-200/60";
-            dotCls = "bg-blue-500";
-            filterGroup = "issued";
-          } else if (rawStatus === "draft") {
-            statusText = "Draft";
-            statusCls = "bg-gray-100 text-gray-600 border-gray-200/60";
-            dotCls = "bg-gray-400";
-            filterGroup = "all";
-          } else if (!rawStatus) {
-            statusText = "Status not recorded";
-            statusCls = "bg-gray-100 text-gray-600 border-gray-200/60";
-            dotCls = "bg-gray-400";
-            filterGroup = "all";
-          }
+          const described = describeEngagementStatus(item.status, item.certificate_id);
 
           const rawDate = item.end_date || item.created_at;
-          const formattedDate = rawDate
-            ? new Date(rawDate).toLocaleDateString("en-GB", {
+          const parsedDate = rawDate ? new Date(rawDate) : null;
+          const formattedDate = parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate.toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -94,11 +65,11 @@ export default function VolunteerEngagements() {
             engagement: item.title || item.opportunity_title || "Untitled engagement",
             certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",
-            status: statusText,
-            statusCls,
-            dotCls,
+            status: described.text,
+            statusCls: described.statusCls,
+            dotCls: described.dotCls,
             endDate: formattedDate,
-            filterGroup,
+            filterGroup: described.filterGroup,
           };
         });
         setEngagements(mapped);
@@ -117,7 +88,7 @@ export default function VolunteerEngagements() {
 
   const filtered = engagements.filter((item) => {
     if (activeFilter === "attention" && item.filterGroup !== "attention") return false;
-    if (activeFilter === "confirmed" && item.filterGroup !== "confirmed") return false;
+    if (activeFilter === "in_progress" && item.filterGroup !== "in_progress") return false;
     if (activeFilter === "issued" && item.filterGroup !== "issued") return false;
 
     if (searchQuery.trim()) {
@@ -146,7 +117,7 @@ export default function VolunteerEngagements() {
           Engagements
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Track confirmed and pending volunteer contributions.
+          Track volunteer contributions and the status recorded for each one.
         </p>
       </div>
 
@@ -198,14 +169,14 @@ export default function VolunteerEngagements() {
             </span>
           </button>
           <button
-            onClick={() => setActiveFilter("confirmed")}
+            onClick={() => setActiveFilter("in_progress")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
-              activeFilter === "confirmed"
+              activeFilter === "in_progress"
                 ? "bg-gray-900 text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
-            Confirmed
+            In progress
           </button>
           <button
             onClick={() => setActiveFilter("issued")}

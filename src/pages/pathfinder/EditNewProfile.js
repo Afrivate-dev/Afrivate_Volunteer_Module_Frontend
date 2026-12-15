@@ -290,6 +290,7 @@ const EditNewProfile = () => {
       // Backend uses get_or_create on PATCH — single call handles both first save and updates.
       const savedData = await profile.pathfinderPatch(profileData);
 
+      let socialRefreshFailed = false;
       if (useRest) {
         await syncSocialLinksRestApi(initialSocialLinksRef.current, normalizedForSync);
         // Re-fetch social links to capture server-assigned IDs for future saves.
@@ -300,7 +301,9 @@ const EditNewProfile = () => {
             setSocialLinks(sl);
             initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
           }
-        } catch (_) {}
+        } catch (_) {
+          socialRefreshFailed = true;
+        }
       } else if (Array.isArray(savedData?.social_links)) {
         const sl = savedData.social_links.map((l) => normalizeSocialLink(l)).filter(Boolean);
         setSocialLinks(sl);
@@ -320,11 +323,14 @@ const EditNewProfile = () => {
       await refetchUser();
       isFirstSaveRef.current = false;
       setError(null);
-      const savedMessage = failedRenames
-        ? "Your profile was saved, but the document names could not be updated."
+      const saveNotes = [];
+      if (failedRenames) saveNotes.push("the document names could not be updated");
+      if (socialRefreshFailed) saveNotes.push("the social links could not be refreshed");
+      const savedMessage = saveNotes.length
+        ? `Your profile was saved, but ${saveNotes.join(" and ")}.`
         : "Profile saved successfully.";
       setSuccessMessage(savedMessage);
-      setToast({ isOpen: true, message: savedMessage, type: failedRenames ? "error" : "success" });
+      setToast({ isOpen: true, message: savedMessage, type: saveNotes.length ? "error" : "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
       // Only start the countdown after the very first profile save so returning
