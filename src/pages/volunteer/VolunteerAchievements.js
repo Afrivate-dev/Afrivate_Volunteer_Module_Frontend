@@ -19,6 +19,7 @@ export default function VolunteerAchievements() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   // Goal Form State
   const [goalType, setGoalType] = useState("Complete verified engagements");
@@ -53,7 +54,14 @@ export default function VolunteerAchievements() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const list = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
+        let list = [];
+        let engagementsFailed = false;
+        try {
+          list = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
+        } catch (err) {
+          engagementsFailed = true;
+          console.warn("Could not load engagements for achievements", err);
+        }
 
         const verified = list.filter(
           (e) =>
@@ -126,8 +134,15 @@ export default function VolunteerAchievements() {
           },
         ];
 
-        setAchievementsList(dynamicAchievements);
-        setVerifiedCount(verifiedCount);
+        if (engagementsFailed) {
+          setLoadNote("Achievements could not be loaded.");
+          setAchievementsList([]);
+          setVerifiedCount(0);
+        } else {
+          setLoadNote("");
+          setAchievementsList(dynamicAchievements);
+          setVerifiedCount(verifiedCount);
+        }
 
         let stored = loadPersonalGoal();
         try {
@@ -135,9 +150,16 @@ export default function VolunteerAchievements() {
         } catch (profileError) {
           console.warn("Could not load the saved personal goal", profileError);
         }
-        setActiveGoal(describeGoal(stored, verifiedCount));
+        const described = describeGoal(stored, engagementsFailed ? 0 : verifiedCount);
+        setActiveGoal(
+          engagementsFailed && described
+            ? { ...described, progress: 0, progressText: "Progress is hidden because engagements could not be loaded." }
+            : described
+        );
       } catch (err) {
         console.warn("Could not load engagements for achievements", err);
+        setLoadNote("Achievements could not be loaded.");
+        setAchievementsList([]);
       } finally {
         setLoading(false);
       }
@@ -315,6 +337,10 @@ export default function VolunteerAchievements() {
         </button>
       </div>
 
+      {loadNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-6">{loadNote}</p>
+      )}
+
       {/* ══════════════════════════════════════════════════════
           PROFESSIONAL MILESTONES BANNER (Image 4)
       ══════════════════════════════════════════════════════ */}
@@ -332,7 +358,7 @@ export default function VolunteerAchievements() {
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black">{achievementsList.filter((item) => item.status === "earned").length}</span>
+              <span className="text-2xl sm:text-3xl font-black">{loading || loadNote ? "—" : achievementsList.filter((item) => item.status === "earned").length}</span>
               <h2 className="text-xl sm:text-2xl font-bold">
                 Achievements Earned
               </h2>
@@ -349,10 +375,18 @@ export default function VolunteerAchievements() {
             NEXT MILESTONE
           </span>
           <p className="text-sm font-bold text-white">
-            {achievementsList.find((item) => item.status !== "earned")?.title || "All current milestones earned"}
+            {loading
+              ? "Checking your engagements"
+              : loadNote
+              ? "Milestones are hidden until engagements load"
+              : achievementsList.find((item) => item.status !== "earned")?.title || "All current milestones earned"}
           </p>
           <p className="text-xs text-purple-200 mt-0.5">
-            {achievementsList.find((item) => item.status !== "earned")?.requirement || `${verifiedCount} verified engagements`}
+            {loading
+              ? "Milestones appear after engagements load."
+              : loadNote
+              ? "Engagements could not be loaded."
+              : achievementsList.find((item) => item.status !== "earned")?.requirement || `${verifiedCount} verified engagements`}
           </p>
         </div>
       </div>

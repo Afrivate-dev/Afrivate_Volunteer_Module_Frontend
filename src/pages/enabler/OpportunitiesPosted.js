@@ -14,6 +14,8 @@ export default function OpportunitiesPosted() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [updateNote, setUpdateNote] = useState("");
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export default function OpportunitiesPosted() {
       setLoading(true);
       const data = await opportunitiesApi.mine();
       const list = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      setLoadError("");
       setItems(
         list.map((opp) => {
           const initials = (opp.title || "OP")
@@ -55,6 +58,7 @@ export default function OpportunitiesPosted() {
     } catch (err) {
       console.error("Error loading posted opportunities", err);
       setItems([]);
+      setLoadError("Posted opportunities could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -78,10 +82,12 @@ export default function OpportunitiesPosted() {
   const setVisibility = async (event, item, nextOpen) => {
     event.stopPropagation();
     try {
+      setUpdateNote("");
       await opportunitiesApi.patch(item.id, { is_open: nextOpen });
       setItems((current) => current.map((row) => (row.id === item.id ? { ...row, isOpen: nextOpen } : row)));
     } catch (err) {
       console.error("Could not update opportunity visibility", err);
+      setUpdateNote("This opportunity could not be updated.");
     }
   };
 
@@ -155,10 +161,25 @@ export default function OpportunitiesPosted() {
         </div>
       </div>
 
+      {updateNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{updateNote}</p>
+      )}
+
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-20 flex justify-center items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+          </div>
+        ) : loadError ? (
+          <div className="py-16 px-6 text-center">
+            <h3 className="text-sm font-bold text-gray-900">{loadError}</h3>
+            <button
+              type="button"
+              onClick={loadData}
+              className="mt-4 inline-flex items-center bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            >
+              Try again
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">
