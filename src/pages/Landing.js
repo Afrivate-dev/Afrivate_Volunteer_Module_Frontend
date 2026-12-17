@@ -805,7 +805,7 @@ const Landing = () => {
                   <MapPin size={18} />
                 </div>
                 <span className="text-sm font-semibold">
-                  413 The Fusion, Olusegun Obasanjo Way, Wuye, Abuja
+                  AfriVate Technologies Ltd, Abuja, Nigeria
                 </span>
               </div>
             </div>
