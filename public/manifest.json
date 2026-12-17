@@ -1,6 +1,7 @@
 {
   "short_name": "AfriVate",
-  "name": "AfriVate - Growing the African Dream",
+  "name": "AfriVate",
+  "description": "Elevating Life in Africa. Volunteer your skills and build your future.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +21,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#6A00B1",
-  "background_color": "#ffffff"
+  "theme_color": "#8D4087",
+  "background_color": "#F7F2F0"
 }
