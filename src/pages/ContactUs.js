@@ -7,7 +7,7 @@ const CONTACT_EMAIL = 'support@afrivate.africa';
 const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/afrivate_/',
   linkedin: 'https://www.linkedin.com/company/afrivate/',
-  x: 'https://x.com/Afrivate',
+  x: 'https://x.com/Afrivate_',
 };
 
 export default function ContactUs() {

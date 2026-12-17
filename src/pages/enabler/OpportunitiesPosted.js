@@ -199,13 +199,20 @@ export default function OpportunitiesPosted() {
               <FolderOpen size={24} />
             </div>
             <h3 className="text-sm font-bold text-gray-900">
-              No opportunities posted yet
+              {activeFilter === "closed" && items.length > 0
+                ? "No hidden opportunities"
+                : searchQuery
+                ? "No matching opportunities"
+                : "No opportunities posted yet"}
             </h3>
             <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-              {searchQuery
+              {activeFilter === "closed" && items.length > 0
+                ? "Opportunities you have already posted stay under Open until you hide one."
+                : searchQuery
                 ? `No opportunities matched "${searchQuery}". Try a different keyword.`
                 : "Post your first opportunity so volunteers can discover and apply."}
             </p>
+            {!(activeFilter === "closed" && items.length > 0) && (
             <button
               onClick={() => navigate("/create-opportunity")}
               className="mt-4 inline-flex items-center gap-1.5 bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs"
@@ -213,6 +220,7 @@ export default function OpportunitiesPosted() {
               <Plus size={14} />
               <span>Post an opportunity</span>
             </button>
+            )}
           </div>
         ) : (
           <>

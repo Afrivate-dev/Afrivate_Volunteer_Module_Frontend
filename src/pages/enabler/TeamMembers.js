@@ -42,7 +42,8 @@ export default function TeamMembers() {
 
       const orgFailed = orgsRes.status !== "fulfilled";
       const profileFailed = userProfileRes.status !== "fulfilled";
-      const orgs = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
+      const orgPayload = !orgFailed ? orgsRes.value : [];
+      const orgs = Array.isArray(orgPayload) ? orgPayload : Array.isArray(orgPayload?.results) ? orgPayload.results : [];
       const userProfile = !profileFailed ? userProfileRes.value : null;
 
       const currentOrg = orgs.length > 0 ? orgs[0] : null;
@@ -107,8 +108,12 @@ export default function TeamMembers() {
 
   const handleInvite = async (e) => {
     e.preventDefault();
-    if (!inviteEmail.trim() || !org?.id) {
-      setErrorMessage("Please enter a valid work email.");
+    if (!inviteEmail.trim() || !/\S+@\S+\.\S+/.test(inviteEmail.trim())) {
+      setErrorMessage("Enter an email address. A Gmail address is fine.");
+      return;
+    }
+    if (!org?.id) {
+      setErrorMessage("Your organisation could not be loaded, so the invitation was not sent.");
       return;
     }
 
@@ -175,11 +180,12 @@ export default function TeamMembers() {
                 <input
                   type="email"
                   required
-                  placeholder="colleague@organization.org"
+                  placeholder="name@gmail.com"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
                 />
+                <p className="text-[11px] text-gray-400 mt-1.5">Any email address works, including Gmail. It does not have to be a custom domain.</p>
               </div>
 
               <div>
