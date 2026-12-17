@@ -4,7 +4,7 @@ export const COPYRIGHT = "© 2026 AfriVate. All rights reserved.";
 export const PHONE_DISPLAY = "+234 806 644 6777";
 export const ADDRESS = "AfriVate Technologies Ltd, Abuja, Nigeria";
 export const SOCIAL = {
-  x: "https://x.com/Afrivate_",
+  x: "https://x.com/Afrivate_/",
   instagram: "https://www.instagram.com/afrivate_/",
   linkedin: "https://www.linkedin.com/company/afrivate/",
 };

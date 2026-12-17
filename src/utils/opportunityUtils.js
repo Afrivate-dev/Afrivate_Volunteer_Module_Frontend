@@ -31,6 +31,7 @@ const EXTERNAL_SOURCE_LABELS = {
   myjobmag: "MyJobMag",
   reliefweb: "ReliefWeb",
   telegram: "Telegram",
+  bizgrowthafrica: "BizGrowth Africa",
 };
 
 /** Display name of the site a scraped (external) opportunity was found on. */
