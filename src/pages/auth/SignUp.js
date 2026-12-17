@@ -270,6 +270,7 @@ const SignUp = () => {
                     errors.dateOfBirth ? "border-red-400" : "border-gray-200"
                   }`}
                 />
+                <p className="text-[11px] text-gray-400 mt-1.5 pl-1">We use your date of birth to confirm you are 18 or older.</p>
                 {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1.5 pl-1">{errors.dateOfBirth}</p>}
               </div>
               <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -281,7 +282,7 @@ const SignUp = () => {
                   className="mt-0.5 w-4 h-4 rounded border-gray-300 accent-[#843A7F]"
                 />
                 <span className="text-xs sm:text-sm text-gray-600">
-                  I am 18 or older and I agree to the{" "}
+                  I agree to the{" "}
                   <Link to="/terms" className="text-[#843A7F] font-semibold hover:underline">Terms of Use</Link>
                   {" "}and{" "}
                   <Link to="/privacy" className="text-[#843A7F] font-semibold hover:underline">Privacy Policy</Link>.
@@ -324,7 +325,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As VOLUNTEER
+                  PATHFINDER
                 </button>
                 <button
                   type="button"
@@ -336,7 +337,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As ENABLER
+                  ENABLER
                 </button>
               </div>
 

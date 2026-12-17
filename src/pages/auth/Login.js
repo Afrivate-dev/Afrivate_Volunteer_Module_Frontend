@@ -309,7 +309,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As VOLUNTEER
+                  PATHFINDER
                 </button>
                 <button
                   type="button"
@@ -321,7 +321,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As ENABLER
+                  ENABLER
                 </button>
               </div>
 

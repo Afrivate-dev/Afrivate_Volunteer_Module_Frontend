@@ -351,22 +351,22 @@ export default function EnablerDashboard() {
           </div>
 
           <button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => navigate("/create-opportunity")}
             className="hidden sm:flex bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl items-center justify-center gap-2 shadow-sm transition-all shrink-0"
           >
             <Plus size={16} strokeWidth={2.5} />
-            <span>New engagement</span>
+            <span>Post an opportunity</span>
           </button>
         </div>
 
         {/* Full-width button on mobile (Matches Screenshot 1) */}
         <div className="mt-4 sm:hidden">
           <button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => navigate("/create-opportunity")}
             className="w-full bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-sm font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
           >
             <Plus size={18} strokeWidth={2.5} />
-            <span>New engagement</span>
+            <span>Post an opportunity</span>
           </button>
         </div>
       </div>

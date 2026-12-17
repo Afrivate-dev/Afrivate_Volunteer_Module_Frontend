@@ -105,7 +105,7 @@ Test accounts: afrivatehr+volunteertest@gmail.com (freelancer), afrivatehr+enabl
 - [x] Delete Account: add a confirmation step. *(Both settings pages already confirm in a modal.)*
 - [x] Support page title "AfriVate - Volunteer Your Ski..." is truncated.
 - [x] Theme colour mismatch: #6A00B1 in the HTML vs #7C3AED in the manifest.
-- [x] There are two different Instagram handles and two X handles in the code. Keep the right ones (`x.com/Afrivate_tech` returned 404 to a bot; check it in a browser). *(Kept https://x.com/Afrivate and https://www.instagram.com/afrivate_/.)*
+- [x] There are two different Instagram handles and two X handles in the code. Keep the right ones (`x.com/Afrivate_tech` returned 404 to a bot; check it in a browser). *(Kept https://x.com/Afrivate_ and https://www.instagram.com/afrivate_/.)*
 
 ## UI polish
 

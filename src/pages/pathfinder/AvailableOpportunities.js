@@ -17,6 +17,23 @@ const FETCH_PAGE_SIZE = 100;
 const MAX_FETCH_PAGES = 10;
 const OPP_TYPES = ["All", "Volunteer Work", "Internship", "Mentorship"];
 const WORK_MODES = ["All", "Remote", "Hybrid", "On-site"];
+
+function sameWorkMode(stored, selected) {
+  const fold = (value) => {
+    const text = String(value || "").toLowerCase();
+    if (text.includes("hybrid")) return "hybrid";
+    if (text.includes("remote")) return "remote";
+    if (
+      text.includes("on-site") ||
+      text.includes("onsite") ||
+      text.includes("on site") ||
+      text.includes("in person") ||
+      text.includes("in-person")
+    ) return "on-site";
+    return text;
+  };
+  return fold(stored) === fold(selected) && fold(stored) !== "";
+}
 const SORT_OPTIONS = ["Latest First", "Oldest First", "A-Z"];
 
 function getPreview(text) {
@@ -179,7 +196,10 @@ const AvailableOpportunities = () => {
       .toLowerCase();
     const matchesSearch = !search || haystack.includes(search.toLowerCase());
     const matchesType = filterType === "All" || o.type.toLowerCase().includes(filterType.toLowerCase().split(" ")[0]);
-    const matchesMode = filterMode === "All" || o.workMode.toLowerCase() === filterMode.toLowerCase();
+    const matchesMode =
+      filterMode === "All" ||
+      sameWorkMode(o.workMode, filterMode) ||
+      sameWorkMode(`${o.location} ${o._raw?.description || ""}`, filterMode);
     return matchesSearch && matchesType && matchesMode;
   });
   if (sort === "A-Z") filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
