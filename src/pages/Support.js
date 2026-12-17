@@ -303,7 +303,7 @@ export default function Support() {
           id: Date.now() + 1,
           sender: "bot",
           text:
-            "I've noted that! For full conversational support, feel free to click 'Open full AI Chatbot' or fill out our contact form.",
+            "I've noted that. Use the Open full AI Chatbot button at the top of this page, or fill out the contact form.",
         },
       ]);
     }, 500);
@@ -345,7 +345,7 @@ export default function Support() {
                   className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <Bot size={13} />
-                  <span>AI Chatbot</span>
+                  <span>Open full AI Chatbot</span>
                   <ArrowRight size={12} />
                 </button>
               </div>
@@ -908,6 +908,13 @@ export default function Support() {
                       Automated guidance may be incomplete. Sensitive decisions
                       are handled by people.
                     </p>
+                    <button
+                      type="button"
+                      onClick={handleNewMessage}
+                      className="text-xs font-bold text-[#8D4087] hover:underline cursor-pointer"
+                    >
+                      Open full AI Chatbot
+                    </button>
                     <button
                       type="button"
                       onClick={() => setShowAssistantModal(false)}

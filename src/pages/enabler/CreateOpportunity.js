@@ -23,7 +23,8 @@ const OPP_TYPES = [
   { value: "part_time", label: "Part-time" },
 ];
 const WORK_MODES = ["Remote","On-site","Hybrid"];
-const TIME_COMMITMENTS = ["Part-time (20h / week)","Full-time (40h / week)","Flexible","Weekends only","Evenings only"];
+const TIME_COMMITMENTS = ["Part-time (20h / week)","Full-time (40h / week)","Flexible","Weekends only","Evenings only","Custom"];
+const PARTS_OF_DAY = ["Morning", "Afternoon", "Evening"];
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
 const textareaCls = inputCls + " resize-none";
@@ -51,6 +52,8 @@ const CreateOpportunity = () => {
     aboutCompany: "", applicationInstructions: "", workModel: "", location: "",
     timeCommitment: "", opportunityType: "", targetApplicants: "",
   });
+  const [customHours, setCustomHours] = useState("");
+  const [partOfDay, setPartOfDay] = useState("");
   const [customQuestions, setCustomQuestions] = useState([]);
   const [newQuestion, setNewQuestion] = useState("");
   const [showAddQuestion, setShowAddQuestion] = useState(false);
@@ -86,12 +89,21 @@ const CreateOpportunity = () => {
     return msg;
   };
 
+  const commitmentLabel = () => {
+    if (formData.timeCommitment !== "Custom") return formData.timeCommitment;
+    const hours = customHours.trim();
+    const pieces = [];
+    if (hours) pieces.push(`${hours} hours / week`);
+    if (partOfDay) pieces.push(partOfDay);
+    return pieces.join(", ");
+  };
+
   const buildPayload = (isOpen, link) => {
     const combinedDesc = combineDescription({
       description: formData.description, keyResponsibilities: formData.keyResponsibilities,
       requirementsBenefits: formData.requirementsBenefits, aboutCompany: formData.aboutCompany,
       applicationInstructions: formData.applicationInstructions, location: formData.location,
-      workModel: formData.workModel, timeCommitment: formData.timeCommitment, customQuestions,
+      workModel: formData.workModel, timeCommitment: commitmentLabel(), customQuestions,
     });
     const targetVal = parseInt(formData.targetApplicants, 10);
     return {
@@ -419,6 +431,29 @@ const CreateOpportunity = () => {
                     </div>
                   </div>
                 </div>
+                {formData.timeCommitment === "Custom" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1.5">Hours per week</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="80"
+                        value={customHours}
+                        onChange={(e) => setCustomHours(e.target.value)}
+                        placeholder="e.g. 12"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1.5">Part of the day</label>
+                      <select value={partOfDay} onChange={(e) => setPartOfDay(e.target.value)} className={inputCls}>
+                        <option value="">Not specified</option>
+                        {PARTS_OF_DAY.map((part) => <option key={part} value={part}>{part}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                )}
                 <div className="mb-4">
                   <label className="block text-sm text-gray-600 mb-1.5">Location</label>
                   <div className="relative">

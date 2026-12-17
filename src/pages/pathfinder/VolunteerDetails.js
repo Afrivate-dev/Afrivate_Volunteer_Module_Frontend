@@ -99,7 +99,7 @@ const VolunteerDetails = () => {
   }, [location.state, navigate]);
 
   const loadOrgProfile = async (createdById) => {
-    if (!createdById) return;
+    if (!createdById || !getAccessToken()) return;
     try {
       const data = await profile.enablerGetById(createdById);
       setOrgProfile(data);
@@ -134,6 +134,7 @@ const VolunteerDetails = () => {
   };
 
   const checkApplicationStatus = async (oppId) => {
+    if (!getAccessToken()) return;
     try {
       const raw = await collectPaged((page) => applications.list({ page, page_size: 50 }));
       const found = raw.find(
@@ -151,6 +152,7 @@ const VolunteerDetails = () => {
   };
 
   const checkBookmarkStatus = async (id) => {
+    if (!getAccessToken()) return;
     try {
       const arr = await collectPaged((page) => bookmarks.opportunitiesSavedList({ page, page_size: 50 }));
       const idStr = String(id);

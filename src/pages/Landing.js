@@ -345,7 +345,7 @@ const Landing = () => {
           <div className="flex flex-col items-center gap-3">
             <div className="flex gap-4 text-[#843A7F]">
               <a
-                href="https://x.com/Afrivate"
+                href="https://x.com/Afrivate_"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition"
@@ -812,7 +812,7 @@ const Landing = () => {
 
             <div className="mt-10 flex gap-4 text-[#843A7F]">
               <a
-                href="https://x.com/Afrivate"
+                href="https://x.com/Afrivate_"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-10 w-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-[#843A7F] hover:text-white transition"

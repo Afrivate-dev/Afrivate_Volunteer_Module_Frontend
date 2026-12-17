@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
-  Home,
   LayoutGrid,
   Building2,
   ShieldCheck,
@@ -99,8 +98,7 @@ export default function OrganizationLayout({
     "";
 
   const navItems = [
-    { name: "Home", path: "/enabler/dashboard", icon: Home },
-    { name: "Over View", path: "/enabler/dashboard", icon: LayoutGrid },
+    { name: "Overview", path: "/enabler/dashboard", icon: LayoutGrid },
     { name: "Organizational Profile", path: "/enabler/profile", icon: Building2 },
     { name: "Verification Center", path: "/enabler/verification-status", icon: ShieldCheck },
     { name: "Volunteer Engagements", path: "/enabler/opportunities-posted", icon: Award },
@@ -200,8 +198,10 @@ export default function OrganizationLayout({
               const Icon = item.icon;
               const isActive =
                 activeItem === item.name ||
-                (item.name === "Over View" &&
-                  location.pathname === "/enabler/dashboard") ||
+                (item.name === "Overview" &&
+                  (activeItem === "Over View" ||
+                    activeItem === "Home" ||
+                    location.pathname === "/enabler/dashboard")) ||
                 (item.name === "Organizational Profile" &&
                   location.pathname === "/enabler/profile") ||
                 (item.name === "Verification Center" &&

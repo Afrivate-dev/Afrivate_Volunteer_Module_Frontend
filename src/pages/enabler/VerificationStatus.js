@@ -50,7 +50,8 @@ export default function VerificationStatus() {
       const enablerFailed = enablerRes.status !== "fulfilled";
       if (orgFailed) notes.push("Your organisation could not be loaded.");
       if (enablerFailed) notes.push("Your profile could not be loaded.");
-      const orgs = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
+      const orgPayload = !orgFailed ? orgsRes.value : [];
+      const orgs = Array.isArray(orgPayload) ? orgPayload : Array.isArray(orgPayload?.results) ? orgPayload.results : [];
       const enabler = !enablerFailed ? enablerRes.value : null;
       const currentOrg = orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
@@ -65,14 +66,16 @@ export default function VerificationStatus() {
           organization.representatives.list(currentOrg.id),
         ]);
         if (docsRes.status === "fulfilled") {
-          setDocuments(Array.isArray(docsRes.value) ? docsRes.value : []);
+          const docsPayload = docsRes.value;
+          setDocuments(Array.isArray(docsPayload) ? docsPayload : Array.isArray(docsPayload?.results) ? docsPayload.results : []);
         } else {
           nextDocsFailed = true;
           setDocuments([]);
           notes.push("Verification documents could not be loaded.");
         }
         if (repsRes.status === "fulfilled") {
-          setRepresentatives(Array.isArray(repsRes.value) ? repsRes.value : []);
+          const repsPayload = repsRes.value;
+          setRepresentatives(Array.isArray(repsPayload) ? repsPayload : Array.isArray(repsPayload?.results) ? repsPayload.results : []);
         } else {
           nextRepsFailed = true;
           setRepresentatives([]);
@@ -98,7 +101,11 @@ export default function VerificationStatus() {
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
-    if (!file || !org?.id) return;
+    if (!file) return;
+    if (!org?.id) {
+      setErrorMessage("Your organisation could not be loaded, so the CAC document was not uploaded.");
+      return;
+    }
 
     try {
       setUploading(true);
@@ -108,7 +115,7 @@ export default function VerificationStatus() {
       setTimeout(() => setToastMessage(null), 5000);
       // Reload documents
       const docs = await organization.documents.list(org.id);
-      setDocuments(Array.isArray(docs) ? docs : []);
+      setDocuments(Array.isArray(docs) ? docs : Array.isArray(docs?.results) ? docs.results : []);
     } catch (err) {
       console.error("Failed to upload document", err);
       setErrorMessage(err.message || "Failed to upload document. Please try again.");
@@ -157,6 +164,7 @@ export default function VerificationStatus() {
   });
   const hasReferences = representatives.filter((r) => r.verification_status === "verified").length >= 2;
   const hasIdentityCheck = representatives.some((r) => r.verification_status === "verified");
+  const identitySubmitted = representatives.length > 0;
 
   const checklistItems = [
     { label: "Organization profile completed", completed: hasProfile, unknown: profileUnknown },
@@ -175,7 +183,8 @@ export default function VerificationStatus() {
       label: "Representative identity check",
       completed: hasIdentityCheck,
       unknown: repsFailed,
-      isActionable: !hasIdentityCheck && !repsFailed,
+      statusText: hasIdentityCheck ? "Completed" : identitySubmitted ? "Submitted for review" : "Action required",
+      isActionable: !identitySubmitted && !repsFailed,
       actionText: "Begin check",
       actionHandler: () => navigate("/kyc"),
     },
@@ -205,6 +214,12 @@ export default function VerificationStatus() {
       />
 
       {/* Notifications */}
+      {uploading && (
+        <div className="mb-6 p-4 rounded-xl bg-purple-50 border border-purple-200 text-[#8D4087] text-xs sm:text-sm">
+          Uploading your CAC document…
+        </div>
+      )}
+
       {toastMessage && (
         <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200">
           <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
@@ -501,7 +516,7 @@ export default function VerificationStatus() {
                         {item.label}
                       </p>
                       <p className="text-[10px] text-gray-400">
-                        {item.unknown ? "Could not be checked" : item.completed ? "Completed" : "Action required"}
+                        {item.unknown ? "Could not be checked" : item.statusText || (item.completed ? "Completed" : "Action required")}
                       </p>
                     </div>
                   </div>
