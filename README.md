@@ -77,8 +77,3 @@ Auth tokens and role are stored in `localStorage` under keys `afrivate_access`, 
 
 ---
 
-## Documentation
-
-- **[docs/INDEX.md](docs/INDEX.md)** — current map of the site, API host, and routes. Older website indexes were merged into this file.
-- **[docs/FRONTEND_CHANGES.md](docs/FRONTEND_CHANGES.md)** — routes, API client, and page guide
-- **[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** — plain-English guide to the site
