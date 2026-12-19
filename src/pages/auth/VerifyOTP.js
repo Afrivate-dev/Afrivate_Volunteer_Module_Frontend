@@ -4,11 +4,15 @@ import { ChevronLeft } from "lucide-react";
 import OTPInput from "../../components/auth/OTPInput";
 import api, { getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
+import { finishLoginSession } from "./finishLogin";
 
 const BRAND_PURPLE = "#843A7F";
 const REG_EMAIL_KEY = "registrationEmail";
 const REG_ROLE_KEY = "registrationRole";
 const FORGOT_EMAIL_KEY = "forgotPasswordEmail";
+const LOGIN_EMAIL_KEY = "loginOtpEmail";
+const LOGIN_REMEMBER_KEY = "loginOtpRememberMe";
+const LOGIN_RETURN_KEY = "loginOtpReturnPath";
 
 const VerifyOTP = () => {
   const navigate = useNavigate();
@@ -22,7 +26,8 @@ const VerifyOTP = () => {
 
   const flow = useMemo(() => {
     const q = (searchParams.get("flow") || "").toLowerCase();
-    if (q === "registration" || q === "password_reset") return q;
+    if (q === "registration" || q === "password_reset" || q === "login") return q;
+    if (sessionStorage.getItem(LOGIN_EMAIL_KEY)) return "login";
     if (sessionStorage.getItem(FORGOT_EMAIL_KEY)) return "password_reset";
     if (sessionStorage.getItem(REG_EMAIL_KEY)) return "registration";
     return "password_reset";
@@ -31,17 +36,26 @@ const VerifyOTP = () => {
   const email =
     flow === "registration"
       ? sessionStorage.getItem(REG_EMAIL_KEY) || ""
+      : flow === "login"
+      ? sessionStorage.getItem(LOGIN_EMAIL_KEY) || ""
       : sessionStorage.getItem(FORGOT_EMAIL_KEY) || "";
 
   useEffect(() => {
     document.title =
-      flow === "registration" ? "Verify Email - AfriVate" : "Verify OTP - AfriVate";
+      flow === "registration"
+        ? "Verify Email - AfriVate"
+        : flow === "login"
+        ? "Sign in - AfriVate"
+        : "Verify OTP - AfriVate";
   }, [flow]);
 
   // Cold visit with no email in session is a dead end — send people back to start.
   useEffect(() => {
     if (email) return;
-    navigate(flow === "registration" ? "/signup" : "/forgot-password", { replace: true });
+    navigate(
+      flow === "registration" ? "/signup" : flow === "login" ? "/login" : "/forgot-password",
+      { replace: true }
+    );
   }, [email, flow, navigate]);
 
   const handleOTPComplete = async (otp) => {
@@ -60,6 +74,8 @@ const VerifyOTP = () => {
       setError(
         flow === "registration"
           ? "Session expired. Please sign up again."
+          : flow === "login"
+          ? "Email missing. Please start sign-in again."
           : "Email missing. Please restart from Forgot Password."
       );
       return;
@@ -99,6 +115,31 @@ const VerifyOTP = () => {
         return;
       }
 
+      if (flow === "login") {
+        const data = await api.auth.verifyLoginOtp({ email, otp: String(code) });
+        let from = null;
+        try {
+          from = JSON.parse(sessionStorage.getItem(LOGIN_RETURN_KEY) || "null");
+        } catch (_err) {
+          from = null;
+        }
+        const finished = await finishLoginSession({
+          data,
+          remember: sessionStorage.getItem(LOGIN_REMEMBER_KEY) === "1",
+          refetchUser,
+          navigate,
+          from,
+        });
+        if (!finished.ok) {
+          setError(finished.error || "Login failed");
+          return;
+        }
+        sessionStorage.removeItem(LOGIN_EMAIL_KEY);
+        sessionStorage.removeItem(LOGIN_REMEMBER_KEY);
+        sessionStorage.removeItem(LOGIN_RETURN_KEY);
+        return;
+      }
+
       const data = await api.auth.verifyPasswordResetOtp({ email, otp: String(code) });
       const uid = data?.uid ?? data?.user_uid ?? data?.reset_uid ?? data?.id ?? null;
       if (uid != null && String(uid).length > 0) sessionStorage.setItem("passwordResetUid", String(uid));
@@ -119,6 +160,8 @@ const VerifyOTP = () => {
       setError(
         flow === "registration"
           ? "Session expired. Please sign up again."
+          : flow === "login"
+          ? "Email missing. Please start sign-in again."
           : "Email missing. Please restart from Forgot Password."
       );
       return;
@@ -127,6 +170,8 @@ const VerifyOTP = () => {
     try {
       if (flow === "registration") {
         await api.auth.resendOtp({ email });
+      } else if (flow === "login") {
+        await api.auth.requestLoginOtp({ username_or_email: email });
       } else {
         await api.auth.forgotPassword({ email });
       }
@@ -169,6 +214,8 @@ const VerifyOTP = () => {
         <p className="text-center text-sm sm:text-base text-gray-500 mb-6 leading-relaxed max-w-[340px] mx-auto">
           {flow === "registration"
             ? "To complete your registration, please enter the OTP sent to your mailbox."
+            : flow === "login"
+            ? "Enter the 6-digit sign-in code we sent to your mailbox."
             : "To reset your password, please enter the OTP sent to your mailbox."}
         </p>
 

@@ -34,7 +34,7 @@ The app stores **login tokens** in the browser (`localStorage`) so you stay sign
 | Step | What you see | What happens behind the scenes |
 |------|----------------|--------------------------------|
 | Sign up | `/signup` | Account is created; you may get tokens and a **role** (enabler or pathfinder). |
-| Log in | `/login` | Email/password sent to the server; **access** and **refresh** tokens saved; **role** saved. |
+| Log in | `/login` | Email/password sent to the server; **access** and **refresh** tokens saved; **role** saved. **Sign in without a password** emails a 6-digit code, then `/verify-otp?flow=login` finishes the same sign-in. |
 | Google | Button on login/signup | Google token sent to server; same idea as login. |
 | Forgot password | `/forgot-password` → `/verify-otp` → `/reset-password` | Email/OTP/password reset flow. |
 | Log out | From menus / context | Logout request; local tokens cleared. |
@@ -138,7 +138,9 @@ All calls go through **`src/services/api.js`**. Full URLs: `{REACT_APP_API_BASE_
 
 | Plain English | HTTP | Path (after `/api`) |
 |---------------|------|----------------------|
-| Log in (legacy) | POST | `/auth/login/` |
+| Log in | POST | `/auth/login/` |
+| Request sign-in code | POST | `/auth/login-otp/` |
+| Verify sign-in code | POST | `/auth/verify-login-otp/` |
 | Register | POST | `/auth/register/` |
 | Log out | POST | `/auth/logout/` |
 | Get tokens | POST | `/auth/token/` |
