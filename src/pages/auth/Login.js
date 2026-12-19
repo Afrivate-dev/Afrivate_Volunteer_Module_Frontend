@@ -4,15 +4,15 @@ import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
+import { finishLoginSession } from "./finishLogin";
 import heroImage from "../../Assets/login-man-new.webp";
 import fallbackHeroImage from "../../Assets/login-hero.webp";
 import globeImage from "../../Assets/signup-globe.webp";
 
 const BRAND_PURPLE = "#843A7F";
-
-/** Same-origin paths we may restore after RequireAuth → login. */
-const RETURN_PATH_ALLOW =
-  /^\/(pathf|pathfinder|enabler|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|verify-otp|set-password|support)(\/|$|\?)/;
+const LOGIN_EMAIL_KEY = "loginOtpEmail";
+const LOGIN_REMEMBER_KEY = "loginOtpRememberMe";
+const LOGIN_RETURN_KEY = "loginOtpReturnPath";
 
 /* ─────────────────────────────────────────────────────────────
     Password field with toggle eye
@@ -75,6 +75,7 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [passwordless, setPasswordless] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -112,75 +113,15 @@ const Login = () => {
         password: formData.password,
       });
 
-      if (data.access) {
-        api.setTokens(data.access, data.refresh, Boolean(formData.rememberMe));
-
-        // Never trust the Freelancer/Enabler toggle for role — only API or profile probes.
-        const normalizedRole = (data.user?.role || data.role || "").toLowerCase();
-        if (normalizedRole === "enabler" || normalizedRole === "pathfinder") {
-          api.setRole(normalizedRole);
-        }
-
-        let role =
-          normalizedRole === "enabler" || normalizedRole === "pathfinder"
-            ? normalizedRole
-            : null;
-
-        if (!role) {
-          try {
-            const enabler = await api.profile.enablerGet();
-            if (enabler && enabler.id != null) {
-              api.setRole("enabler");
-              role = "enabler";
-            }
-          } catch (enablerErr) {
-            if (enablerErr.status !== 403 && enablerErr.status !== 404) {
-              setServerError(getApiErrorMessage(enablerErr) || "Login failed");
-              setLoading(false);
-              return;
-            }
-          }
-        }
-
-        if (!role) {
-          try {
-            const pathfinder = await api.profile.pathfinderGet();
-            if (pathfinder && pathfinder.id != null) {
-              api.setRole("pathfinder");
-              role = "pathfinder";
-            }
-          } catch (pathfinderErr) {
-            const msg = getApiErrorMessage(pathfinderErr) || "Could not load your profile.";
-            setServerError(
-              pathfinderErr.status === 403
-                ? msg || "Access denied. This account does not have pathfinder access."
-                : msg
-            );
-            setLoading(false);
-            return;
-          }
-        }
-
-        if (!role) {
-          setServerError(
-            "Signed in, but we could not tell if this account is Volunteer or Enabler. Try again or contact support."
-          );
-          setLoading(false);
-          return;
-        }
-
-        await refetchUser();
-        const defaultPath = role === "enabler" ? "/enabler/dashboard" : "/pathf";
-        const from = location.state?.from;
-        const candidate =
-          from && typeof from.pathname === "string" && from.pathname.startsWith("/") && !from.pathname.startsWith("//")
-            ? `${from.pathname}${from.search || ""}`
-            : null;
-        const returnPath =
-          candidate && RETURN_PATH_ALLOW.test(from.pathname) ? candidate : null;
-        navigate(returnPath || defaultPath, { replace: true });
-      } else {
-        setServerError("Login failed");
+      const finished = await finishLoginSession({
+        data,
+        remember: formData.rememberMe,
+        refetchUser,
+        navigate,
+        from: location.state?.from,
+      });
+      if (!finished.ok) {
+        setServerError(finished.error || "Login failed");
       }
     } catch (err) {
       const msg = getApiErrorMessage(err) || "Login failed. Please check your credentials.";
@@ -205,6 +146,43 @@ const Login = () => {
         return;
       }
       setServerError(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordlessRequest = async (e) => {
+    e.preventDefault();
+    const typed = formData.email.trim();
+    if (!typed) {
+      setErrors({ email: "Email is required" });
+      return;
+    }
+    if (!typed.includes("@") || !/\S+@\S+\.\S+/.test(typed)) {
+      setErrors({ email: "Enter the email address for this account" });
+      return;
+    }
+
+    setLoading(true);
+    setServerError("");
+    try {
+      await api.auth.requestLoginOtp({ username_or_email: typed });
+      sessionStorage.removeItem("registrationEmail");
+      sessionStorage.removeItem("forgotPasswordEmail");
+      sessionStorage.setItem(LOGIN_EMAIL_KEY, typed.toLowerCase());
+      sessionStorage.setItem(LOGIN_REMEMBER_KEY, formData.rememberMe ? "1" : "0");
+      const from = location.state?.from;
+      if (from && typeof from.pathname === "string") {
+        sessionStorage.setItem(
+          LOGIN_RETURN_KEY,
+          JSON.stringify({ pathname: from.pathname, search: from.search || "" })
+        );
+      } else {
+        sessionStorage.removeItem(LOGIN_RETURN_KEY);
+      }
+      navigate("/verify-otp?flow=login", { replace: true });
+    } catch (err) {
+      setServerError(getApiErrorMessage(err) || "We could not send a sign-in code. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -296,7 +274,7 @@ const Login = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={passwordless ? handlePasswordlessRequest : handleSubmit} className="space-y-4">
               {/* Role Toggle Pills - placed at the top */}
               <div className="flex items-center gap-1.5 p-1 bg-white rounded-2xl border border-gray-200/90 shadow-2xs">
                 <button
@@ -330,7 +308,7 @@ const Login = () => {
                 <input
                   type="text"
                   name="email"
-                  placeholder="Username or Email"
+                  placeholder={passwordless ? "Email" : "Username or Email"}
                   value={formData.email}
                   onChange={handleChange}
                   className={`w-full px-5 sm:px-6 py-4 sm:py-4.5 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
@@ -344,14 +322,19 @@ const Login = () => {
                 {errors.email && <p className="text-red-500 text-xs sm:text-sm mt-1.5 pl-1">{errors.email}</p>}
               </div>
 
-              {/* Password */}
-              <PasswordField
-                name="password"
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleChange}
-                error={errors.password}
-              />
+              {passwordless ? (
+                <p className="text-xs sm:text-sm text-gray-500 leading-relaxed px-1">
+                  We'll email a 6-digit sign-in code. Enter it on the next page. The code expires in 10 minutes and works once.
+                </p>
+              ) : (
+                <PasswordField
+                  name="password"
+                  placeholder="Password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  error={errors.password}
+                />
+              )}
 
               {/* Remember me & Forgot Password Row */}
               <div className="flex items-center justify-between pt-1">
@@ -366,13 +349,15 @@ const Login = () => {
                   <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
                 </label>
 
-                <Link
-                  to="/forgot-password"
-                  className="text-xs sm:text-sm font-bold hover:underline"
-                  style={{ color: BRAND_PURPLE }}
-                >
-                  Forgot Password?
-                </Link>
+                {!passwordless && (
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs sm:text-sm font-bold hover:underline"
+                    style={{ color: BRAND_PURPLE }}
+                  >
+                    Forgot Password?
+                  </Link>
+                )}
               </div>
 
               {/* Server Error display */}
@@ -389,9 +374,28 @@ const Login = () => {
                   backgroundColor: BRAND_PURPLE,
                 }}
               >
-                {loading ? "Logging in…" : "Proceed"}
+                {loading
+                  ? passwordless
+                    ? "Sending code…"
+                    : "Logging in…"
+                  : passwordless
+                  ? "Send sign-in code"
+                  : "Proceed"}
               </button>
             </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPasswordless((on) => !on);
+                setErrors({});
+                setServerError("");
+              }}
+              className="w-full mt-4 text-xs sm:text-sm font-bold hover:underline"
+              style={{ color: BRAND_PURPLE }}
+            >
+              {passwordless ? "Sign in with a password" : "Sign in without a password"}
+            </button>
 
             {/* Sign up Link */}
             <p className="mt-7 text-xs sm:text-sm text-center text-gray-600 font-medium">

@@ -193,7 +193,7 @@ The backend has a single `description` field on opportunities. Multiple sections
 | `/login` | `Login` |
 | `/signup` | `SignUp` |
 | `/forgot-password` | `ForgotPassword` |
-| `/verify-otp` | `VerifyOTP` |
+| `/verify-otp` | `VerifyOTP` (`flow=registration`, `password_reset`, or `login`) |
 | `/reset-password` | `ResetPassword` |
 
 ### Pathfinder (role="pathfinder")
