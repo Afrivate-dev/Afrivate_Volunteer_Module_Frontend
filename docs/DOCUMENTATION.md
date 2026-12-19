@@ -60,8 +60,6 @@ Routes come from `src/App.js`. **“Auth”** means you must be logged in; **rol
 | `/about` | About | About the product/company. |
 | `/contact` | Contact | Contact form/info. |
 | `/privacy` | Privacy policy | Legal text. |
-| `/road` | Roadmap | Roadmap content. |
-| `/deep-pay-info` | Deep pay info | Information page. |
 | `/login`, `/signup` | Auth | Sign in / register. |
 | `/forgot-password`, `/verify-otp`, `/reset-password` | Auth | Password recovery. |
 

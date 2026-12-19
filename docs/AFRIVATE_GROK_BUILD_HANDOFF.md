@@ -17,7 +17,7 @@ For each item: find the code, fix it, tick the checkbox in the audit file, open/
 Rules:
 - Ask before deleting any page or route.
 - Ask before changing backend settings / Render env / DNS.
-- Keep /road and /deep-pay-info (decision 8 Dec 2026).
+- /road and /deep-pay-info were retired on 19 Dec 2026. /kyc stays.
 - Keep brand casing AfriVate; domain target afrivate.africa.
 - Frontend work targets branch `dev` of Afrivate_Volunteer_Module_Frontend; open PRs into `dev`.
 - Backend work targets `main` of Afrivate-Backend; open PRs into `main`.
@@ -79,7 +79,7 @@ Optional / later (not blocking most P1–P3 code fixes):
 | "View Details" broken | Done — PR #26 |
 | Logged-out browse gated to login | Done — list/details public; Apply/Save need login |
 | Team Members data exposure | Done — mock removed (FE); org API scoping (BE PR #72) |
-| `/road` + `/deep-pay-info` NIN/BVN | **Keep both** (do not delete) |
+| `/road` + `/deep-pay-info` NIN/BVN | **Retired 19 Dec 2026** — routes and pages removed; `/kyc` stays |
 
 Earlier auth work already live: frontend PR #24 / #25 (OTP/password-reset + Low fixes).  
 HttpOnly cookie move (shared domains) remains deferred — see domain plan if present.
@@ -220,7 +220,7 @@ Open one PR per section (or per FE/BE pair). Tick checkboxes in `docs/AFRIVATE_A
 
 ## Hard rules (do not skip)
 
-1. Ask before deleting routes/pages (especially `/road`, `/deep-pay-info` — **keep**).  
+1. Ask before deleting routes/pages. `/road` and `/deep-pay-info` are already retired; keep `/kyc`.  
 2. Ask before changing Render env, DNS, or email provider settings.  
 3. Domain target is **afrivate.africa**, not afrivate.org.  
 4. Brand casing is **AfriVate**.  
