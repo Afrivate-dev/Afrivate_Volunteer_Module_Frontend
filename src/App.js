@@ -39,9 +39,7 @@ const Bookmarks = lazy(() => import('./pages/pathfinder/Bookmarks'));
 const EditNewProfile = lazy(() => import('./pages/pathfinder/EditNewProfile'));
 const AvailableOpportunities = lazy(() => import('./pages/pathfinder/AvailableOpportunities'));
 const EnablerProfileView = lazy(() => import('./pages/pathfinder/EnablerProfileView'));
-const Road = lazy(() => import('./pages/Roadmap'));
 const KYCForm = lazy(() => import('./components/forms/KYCForm'));
-const DeepPayInfo = lazy(() => import('./pages/DeepPayInfo'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const Support = lazy(() => import('./pages/Support'));
@@ -229,7 +227,6 @@ function App() {
                 </RequireAuth>
               }
             />
-            <Route path="/road" element={<Road />} />
             <Route path="/about" element={<AboutUs />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/support" element={<Support />} />
@@ -244,7 +241,6 @@ function App() {
                 </RequireAuth>
               }
             />
-            <Route path="/deep-pay-info" element={<DeepPayInfo />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

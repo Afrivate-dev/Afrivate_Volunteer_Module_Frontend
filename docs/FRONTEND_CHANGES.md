@@ -120,9 +120,7 @@ src/
 │   ├── Landingenabler.js
 │   ├── AboutUs.js
 │   ├── ContactUs.js
-│   ├── DeepPayInfo.js
 │   ├── PrivacyPolicy.js
-│   ├── Roadmap.js
 │   └── NotFound.js
 └── utils/
     ├── descriptionUtils.js       # combineDescription / parseDescription with markers
@@ -184,11 +182,9 @@ The backend has a single `description` field on opportunities. Multiple sections
 | `/` | `Landing` | Public landing page |
 | `/landingpathfinder` | `LandingPathfinder` | Pathfinder marketing page |
 | `/landingenabler` | `Landingenabler` | Enabler marketing page |
-| `/road` | `Roadmap` | Product roadmap |
 | `/about` | `AboutUs` | About page |
 | `/contact` | `ContactUs` | Contact page |
 | `/privacy` | `PrivacyPolicy` | Privacy policy |
-| `/deep-pay-info` | `DeepPayInfo` | Payment info |
 
 ### Auth
 
