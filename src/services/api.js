@@ -207,6 +207,14 @@ export const auth = {
     return request("POST", "/auth/login/", { data: body, public: true });
   },
 
+  requestLoginOtp(body) {
+    return request("POST", "/auth/login-otp/", { data: body, public: true });
+  },
+
+  verifyLoginOtp(body) {
+    return request("POST", "/auth/verify-login-otp/", { data: body, public: true });
+  },
+
   forgotPassword(body) {
     return request("POST", "/auth/forgot-password/", { data: body, public: true });
   },
