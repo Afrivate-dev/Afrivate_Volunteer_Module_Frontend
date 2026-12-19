@@ -86,9 +86,9 @@ const VerifyOTP = () => {
 
     try {
       if (flow === "registration") {
-        const data = await api.auth.verifyOtp({ email, otp: String(code) });
+        const remember = sessionStorage.getItem("registrationRememberMe") === "1";
+        const data = await api.auth.verifyOtp({ email, otp: String(code), remember });
         if (data?.access) {
-          const remember = sessionStorage.getItem("registrationRememberMe") === "1";
           api.setTokens(data.access, data.refresh, remember);
           const roleFromApi =
             (typeof data.role === "string" && data.role) ||
@@ -116,7 +116,11 @@ const VerifyOTP = () => {
       }
 
       if (flow === "login") {
-        const data = await api.auth.verifyLoginOtp({ email, otp: String(code) });
+        const data = await api.auth.verifyLoginOtp({
+          email,
+          otp: String(code),
+          remember: sessionStorage.getItem(LOGIN_REMEMBER_KEY) === "1",
+        });
         let from = null;
         try {
           from = JSON.parse(sessionStorage.getItem(LOGIN_RETURN_KEY) || "null");

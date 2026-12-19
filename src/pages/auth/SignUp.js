@@ -390,6 +390,9 @@ const SignUp = () => {
                 />
                 <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
               </label>
+              <p className="text-xs text-gray-500 pl-6">
+                Keep me signed in on this browser after it is closed.
+              </p>
 
               {/* Server error */}
               {serverError && (
