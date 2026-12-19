@@ -24,7 +24,7 @@ The API role string is `pathfinder`. The screen copy says Volunteer.
 | Volunteer | `pathfinder` | `/volunteer/dashboard` |
 | Organisation | `enabler` | `/enabler/dashboard` |
 
-Login tokens stay in `localStorage` or `sessionStorage` under `afrivate_access`, `afrivate_refresh`, and `afrivate_role`.
+Login tokens stay in `localStorage` when Remember me is checked, otherwise in `sessionStorage`, under `afrivate_access`, `afrivate_refresh`, and `afrivate_role`. Remember me also asks the API for a 30-day refresh token.
 
 ## Routes that matter
 

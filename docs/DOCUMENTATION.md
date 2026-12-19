@@ -15,7 +15,7 @@ This document explains the **website** (the React app in this project) in everyd
 - **Enabler** — Posts opportunities, reads applications, contacts or bookmarks pathfinders, manages an organization-style profile.
 - **Pathfinder** — Browses and saves opportunities, applies with a cover letter (and optional CV), bookmarks organizations, maintains a volunteer profile.
 
-The app stores **login tokens** in the browser (`localStorage`) so you stay signed in. If the session expires, the app tries to **refresh** the token automatically; if that fails, you sign in again.
+The app stores **login tokens** in the browser so you stay signed in. **Remember me** keeps that session after the browser is closed, for up to 30 days. Without Remember me, closing the browser ends the session. If the session expires, the app tries to **refresh** the token automatically; if that fails, you sign in again.
 
 ---
 

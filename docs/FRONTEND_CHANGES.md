@@ -273,7 +273,9 @@ Central HTTP helper. Notable behavior:
 - After a failed refresh: calls `clearTokens()` and throws with status 401
 - Throws `{ status, body, message }` on any non-2xx response
 
-### Token Storage (localStorage keys)
+### Token Storage
+
+Remember me stores tokens in `localStorage` and requests a 30-day refresh token. Without it, tokens stay in `sessionStorage` and the refresh token lasts 6 hours.
 
 | Key | Purpose |
 |---|---|
