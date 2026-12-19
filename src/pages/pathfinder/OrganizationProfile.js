@@ -33,7 +33,11 @@ const OrganizationProfile = () => {
             const list = normalizeBookmarkList(raw);
             const row = findEnablerBookmarkRow(list, id);
             setIsBookmarked(!!row);
-          } catch (_) { setIsBookmarked(false); }
+          } catch (err) {
+            console.error("Error checking bookmark status:", err);
+            setIsBookmarked(false);
+            setToast({ isOpen: true, message: "Saved organisations could not be loaded.", type: "error" });
+          }
         }
       } catch (err) {
         console.error("Error loading organization profile:", err);
@@ -77,7 +81,7 @@ const OrganizationProfile = () => {
   };
 
   const base = profileData?.base_details || {};
-  const displayName = profileData?.name || stateData.name || "Organization";
+  const displayName = profileData?.name || stateData.name || "Organisation not named";
 
   if (loading) {
     return (

@@ -25,6 +25,7 @@ export default function TeamMembers() {
   const [inviting, setInviting] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [loadNote, setLoadNote] = useState("");
 
   useEffect(() => {
     document.title = "Team Members - Organization - AfriVate";
@@ -39,45 +40,50 @@ export default function TeamMembers() {
         profile.enablerGet(),
       ]);
 
-      const orgs = orgsRes.status === "fulfilled" && Array.isArray(orgsRes.value) ? orgsRes.value : [];
-      const userProfile = userProfileRes.status === "fulfilled" ? userProfileRes.value : null;
+      const orgFailed = orgsRes.status !== "fulfilled";
+      const profileFailed = userProfileRes.status !== "fulfilled";
+      const orgPayload = !orgFailed ? orgsRes.value : [];
+      const orgs = Array.isArray(orgPayload) ? orgPayload : Array.isArray(orgPayload?.results) ? orgPayload.results : [];
+      const userProfile = !profileFailed ? userProfileRes.value : null;
 
       const currentOrg = orgs.length > 0 ? orgs[0] : null;
       setOrg(currentOrg);
 
+      const notes = [];
+      if (orgFailed) notes.push("Your organisation could not be loaded.");
+      if (profileFailed) notes.push("Your profile could not be loaded.");
+
       let members = [];
 
-      // Add current user as Lead / Owner
-      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "owner@afrivate.com";
-      const ownerName =
-        userProfile?.company_name ||
-        userProfile?.user?.first_name
-          ? `${userProfile.user.first_name || ""} ${userProfile.user.last_name || ""}`.trim()
-          : currentOrg?.name || "Workspace Lead";
+      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "";
+      const personName = [userProfile?.user?.first_name, userProfile?.user?.last_name].filter(Boolean).join(" ").trim();
+      const ownerName = personName || currentOrg?.name || "";
 
-      members.push({
-        id: "owner",
-        name: ownerName,
-        role: "Workspace Owner & Lead",
-        email: ownerEmail,
-        photo: null,
-      });
+      if (ownerName || ownerEmail) {
+        members.push({
+          id: "owner",
+          name: ownerName || "Name not recorded",
+          role: "Account owner",
+          email: ownerEmail,
+          photo: null,
+        });
+      }
 
       if (currentOrg && currentOrg.id) {
         try {
           const reps = await organization.representatives.list(currentOrg.id);
           if (Array.isArray(reps) && reps.length > 0) {
             reps.forEach((rep) => {
-              const repEmail = rep.work_email || rep.user?.email || "member@afrivate.com";
+              const repEmail = rep.work_email || rep.user?.email || "";
               const repName =
                 rep.name ||
                 (rep.user ? `${rep.user.first_name || ""} ${rep.user.last_name || ""}`.trim() : "") ||
-                repEmail.split("@")[0];
+                "";
 
               members.push({
                 id: String(rep.id),
-                name: repName,
-                role: rep.role || "Authorized Attestor",
+                name: repName || "Name not recorded",
+                role: rep.role || "Role not recorded",
                 email: repEmail,
                 photo: null,
               });
@@ -85,13 +91,16 @@ export default function TeamMembers() {
           }
         } catch (e) {
           console.warn("Could not fetch representatives", e);
+          notes.push("Other team members could not be loaded.");
         }
       }
 
-      // Never pad with mock students/emails — only show the current org owner + representatives.
+      setLoadNote(notes.join(" "));
       setTeamList(members);
     } catch (err) {
       console.error("Failed to load team data", err);
+      setTeamList([]);
+      setLoadNote("Team members could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -99,8 +108,12 @@ export default function TeamMembers() {
 
   const handleInvite = async (e) => {
     e.preventDefault();
-    if (!inviteEmail.trim() || !org?.id) {
-      setErrorMessage("Please enter a valid work email.");
+    if (!inviteEmail.trim() || !/\S+@\S+\.\S+/.test(inviteEmail.trim())) {
+      setErrorMessage("Enter an email address. A Gmail address is fine.");
+      return;
+    }
+    if (!org?.id) {
+      setErrorMessage("Your organisation could not be loaded, so the invitation was not sent.");
       return;
     }
 
@@ -167,11 +180,12 @@ export default function TeamMembers() {
                 <input
                   type="email"
                   required
-                  placeholder="colleague@organization.org"
+                  placeholder="name@gmail.com"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
                 />
+                <p className="text-[11px] text-gray-400 mt-1.5">Any email address works, including Gmail. It does not have to be a custom domain.</p>
               </div>
 
               <div>
@@ -280,6 +294,10 @@ export default function TeamMembers() {
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
           </div>
         ) : (
+          <div>
+          {loadNote && (
+            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{loadNote}</p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {teamList.map((member, idx) => (
               <div
@@ -299,12 +317,9 @@ export default function TeamMembers() {
                     />
                   ) : (
                     <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-purple-100 text-[#843A7F] font-bold text-base sm:text-xl flex items-center justify-center shadow-sm ring-2 sm:ring-4 ring-gray-50 group-hover:ring-purple-50 transition-all">
-                      {member.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                        .slice(0, 2) || "TM"}
+                      {member.name && member.name !== "Name not recorded"
+                        ? member.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "—"
+                        : "—"}
                     </div>
                   )}
                 </div>
@@ -322,6 +337,7 @@ export default function TeamMembers() {
                   </p>
 
                   {/* Email */}
+                  {member.email ? (
                   <a
                     href={`mailto:${member.email}`}
                     className="text-xs text-gray-400 hover:text-[#843A7F] transition-colors truncate block sm:inline-flex items-center gap-1 mt-0.5 sm:mt-1.5 group/email"
@@ -332,6 +348,9 @@ export default function TeamMembers() {
                     />
                     <span className="truncate">{member.email}</span>
                   </a>
+                  ) : (
+                    <p className="text-xs text-gray-400 mt-0.5 sm:mt-1.5">Email not added</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -351,6 +370,7 @@ export default function TeamMembers() {
                 Add an authorized representative to attest volunteer hours
               </p>
             </div>
+          </div>
           </div>
         )
       ) : (

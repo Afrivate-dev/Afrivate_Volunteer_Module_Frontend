@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 import { profile } from "../../services/api";
+import { NAME_UNKNOWN, avatarMark } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 import NotificationModal from "./NotificationModal";
 import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
@@ -31,11 +32,12 @@ export default function VolunteerLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const unreadCount = useUnreadNotifications();
+  const { count: unreadCount, unavailable: unreadUnavailable } = useUnreadNotifications();
 
   useEffect(() => {
     let isMounted = true;
@@ -46,18 +48,21 @@ export default function VolunteerLayout({
           setProfilePic(pic.profile_pic);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setPhotoUnavailable(true);
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const displayName =
-    user?.name ||
-    (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
-    (user?.email ? user.email.split("@")[0] : "") ||
-    "Volunteer";
+  const displayName = userLoading
+    ? ""
+    : user?.name ||
+      (user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "") ||
+      (user?.email ? user.email.split("@")[0] : "") ||
+      NAME_UNKNOWN;
 
   const displayEmail =
     user?.email ||
@@ -221,10 +226,9 @@ export default function VolunteerLayout({
                 />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-white text-xs uppercase shadow-sm">
-                  {displayName.charAt(0)}
+                  {avatarMark(displayName)}
                 </div>
               )}
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#843A7F] absolute bottom-0 right-0" />
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-semibold text-white truncate leading-tight">
@@ -233,6 +237,11 @@ export default function VolunteerLayout({
               {displayEmail && (
                 <p className="text-[10px] text-white/60 truncate mt-0.5">
                   {displayEmail}
+                </p>
+              )}
+              {photoUnavailable && !profilePic && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Profile photo could not be loaded.
                 </p>
               )}
             </div>
@@ -263,14 +272,17 @@ export default function VolunteerLayout({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              aria-label={unreadUnavailable ? "Notifications, unread count could not be loaded" : unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              title={unreadUnavailable ? "Unread count could not be loaded" : undefined}
               onClick={() => setNotificationsOpen(true)}
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              {unreadCount > 0 && (
+              {unreadUnavailable ? (
+                <span className="w-2 h-2 rounded-full bg-amber-300 absolute top-2 right-2 border border-[#843A7F]" />
+              ) : unreadCount > 0 ? (
                 <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
-              )}
+              ) : null}
             </button>
           </div>
         </header>
@@ -317,10 +329,9 @@ export default function VolunteerLayout({
                   />
                 ) : (
                   <div className="w-7 h-7 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs uppercase">
-                    {displayName.charAt(0)}
+                    {avatarMark(displayName)}
                   </div>
                 )}
-                <span className="w-2 h-2 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-gray-900 truncate leading-tight">
@@ -331,7 +342,6 @@ export default function VolunteerLayout({
                 </p>
               </div>
             </div>
-            <span className="w-2 h-2 rounded-xs bg-emerald-500 shrink-0" />
           </div>
 
           {/* Lower tier: 4 Navigation Tabs */}

@@ -1,7 +1,7 @@
 # AfriVate Volunteer Platform: Audit Fix List (dev branch, 8 Dec 2026)
 
-> **How to use in Cursor:** put this file in the repo root, open Agent chat and say:
-> "Read AFRIVATE_AUDIT_FIXES.md. Work through it one section at a time, starting with P0. For each item, find the relevant code, fix it, and tick the checkbox. Ask me before deleting any page or route, and before changing backend settings."
+> **How to use in Cursor:** this file lives in `docs/`. Open Agent chat and say:
+> "Read docs/AFRIVATE_AUDIT_FIXES.md. Work through it one section at a time, starting with P0. For each item, find the relevant code, fix it, and tick the checkbox. Ask me before deleting any page or route, and before changing backend settings."
 > Items marked [BACKEND] live in the Django API (afrivate-backend-0z4m.onrender.com), not this frontend repo.
 
 Audited: https://afrivate-volunteer-dev-branch.vercel.app
@@ -105,7 +105,7 @@ Test accounts: afrivatehr+volunteertest@gmail.com (freelancer), afrivatehr+enabl
 - [x] Delete Account: add a confirmation step. *(Both settings pages already confirm in a modal.)*
 - [x] Support page title "AfriVate - Volunteer Your Ski..." is truncated.
 - [x] Theme colour mismatch: #6A00B1 in the HTML vs #7C3AED in the manifest.
-- [x] There are two different Instagram handles and two X handles in the code. Keep the right ones (`x.com/Afrivate_tech` returned 404 to a bot; check it in a browser). *(Kept https://x.com/Afrivate and https://www.instagram.com/afrivate_/.)*
+- [x] There are two different Instagram handles and two X handles in the code. Keep the right ones (`x.com/Afrivate_tech` returned 404 to a bot; check it in a browser). *(Kept https://x.com/Afrivate_/ and https://www.instagram.com/afrivate_/.)*
 
 ## UI polish
 

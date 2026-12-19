@@ -28,6 +28,9 @@ const ApplyApplication = () => {
   const [customQuestions, setCustomQuestions] = useState([]);
   const [existingApplication, setExistingApplication] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [profileNote, setProfileNote] = useState("");
+  const [documentsNote, setDocumentsNote] = useState("");
+  const [roleNote, setRoleNote] = useState("");
 
   useEffect(() => {
     const job = location.state?.job;
@@ -75,45 +78,68 @@ const ApplyApplication = () => {
     if (job) {
       setOpportunity({ id: job.id, title: job.title, company: job.company, location: job.location });
       const rawDesc = job._raw?.description || job.description || "";
-      if (rawDesc) {
-        const { customQuestions: qs } = parseDescription(rawDesc);
-        setCustomQuestions(Array.isArray(qs) ? qs : []);
-      }
-    } else if (!job && opportunityId) {
-      opportunities.get(opportunityId).then((data) => {
-        const { customQuestions: qs } = parseDescription(data.description || "");
-        setCustomQuestions(Array.isArray(qs) ? qs : []);
-        setOpportunity({
-          id: data.id,
-          title: data.title,
-          company: data.created_by_name || "Organization",
-          location: data.location || "",
-        });
-      }).catch(() => {
-        setOpportunity({ id: opportunityId, title: "Volunteer Opportunity", company: "Organization", location: "" });
-      });
+      const fromRecord = Array.isArray(job._raw?.custom_questions) ? job._raw.custom_questions : [];
+      const fromDescription = parseDescription(rawDesc).customQuestions || [];
+      const qs = fromRecord.length ? fromRecord : fromDescription;
+      setCustomQuestions((Array.isArray(qs) ? qs : []).map((question, index) => (
+        typeof question === "string" ? { id: `q-${index}`, question } : question
+      )));
     }
-    apiClient.profile.pathfinderGet().then(async (prof) => {
-      if (prof) {
-        const fullName = [prof.first_name, prof.last_name].filter(Boolean).join(" ");
-        if (fullName) setFormData((p) => ({ ...p, name: p.name || fullName }));
-        const email = prof.base_details?.contact_email || prof.email;
-        if (email) setFormData((p) => ({ ...p, email: p.email || email }));
-        // Prefill About You from the profile so applicants don't retype it —
-        // they can still tailor it to this specific role.
-        const about = prof.about || prof.base_details?.bio;
-        if (about) setFormData((p) => ({ ...p, aboutMe: p.aboutMe || about }));
+
+    let cancelled = false;
+    (async () => {
+      if (!job && opportunityId) {
+        try {
+          const data = await opportunities.get(opportunityId);
+          if (cancelled) return;
+          const fromRecord = Array.isArray(data.custom_questions) ? data.custom_questions : [];
+          const fromDescription = parseDescription(data.description || "").customQuestions || [];
+          const qs = fromRecord.length ? fromRecord : fromDescription;
+          setCustomQuestions((Array.isArray(qs) ? qs : []).map((question, index) => (
+            typeof question === "string" ? { id: `q-${index}`, question } : question
+          )));
+          setOpportunity({
+            id: data.id,
+            title: data.title,
+            company: data.created_by_name || "",
+            location: data.location || "",
+          });
+          setRoleNote("");
+        } catch {
+          if (!cancelled) setRoleNote("This role could not be loaded. Go back and open it again before you submit.");
+        }
       }
       try {
-        const credList = await apiClient.profile.credentialsList();
+        const prof = await apiClient.profile.pathfinderGet();
+        if (cancelled) return;
+        if (prof) {
+          const fullName = [prof.first_name, prof.last_name].filter(Boolean).join(" ");
+          if (fullName) setFormData((p) => ({ ...p, name: p.name || fullName }));
+          const email = prof.base_details?.contact_email || prof.email;
+          if (email) setFormData((p) => ({ ...p, email: p.email || email }));
+          // Prefill About You from the profile so applicants don't retype it —
+          // they can still tailor it to this specific role.
+          const about = prof.about || prof.base_details?.bio;
+          if (about) setFormData((p) => ({ ...p, aboutMe: p.aboutMe || about }));
+        }
+      } catch {
+        if (!cancelled) setProfileNote("Your profile could not be loaded. Fill in your name and email below.");
+      }
+      try {
+        const credList = await apiClient.profile.credentialsListAll();
+        if (cancelled) return;
         const arr = Array.isArray(credList) ? credList : credList?.results || [];
         setCredentials(arr);
         // Pre-select the document that looks like a CV/résumé, if any.
         const cvCred = arr.find((c) => /(cv|resume|résumé|curriculum)/i.test(c.document_name || c.name || ""));
         if (cvCred) setSelectedCredId(cvCred.id);
-      } catch {}
-    }).catch(() => {});
-    setLoading(false);
+        setDocumentsNote("");
+      } catch {
+        if (!cancelled) setDocumentsNote("Your saved documents could not be loaded. You can still upload a file and submit.");
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opportunityId]);
 
@@ -144,11 +170,17 @@ const ApplyApplication = () => {
     if (!file) return;
     setSavingToProfile(true);
     try {
+      const documentName = file.name.replace(/\.[^/.]+$/, "");
+      if (!documentName) {
+        setToast({ isOpen: true, message: "This file needs a name before it can be saved to your profile.", type: "error" });
+        setSavingToProfile(false);
+        return;
+      }
       const fd = new FormData();
-      fd.append("document_name", file.name.replace(/\.[^/.]+$/, "") || "CV");
+      fd.append("document_name", documentName);
       fd.append("document", file);
       await apiClient.profile.credentialsCreate(fd);
-      const newList = await apiClient.profile.credentialsList();
+      const newList = await apiClient.profile.credentialsListAll();
       const arr = Array.isArray(newList) ? newList : newList?.results || [];
       setCredentials(arr);
       setToast({ isOpen: true, message: "Saved to your profile documents.", type: "success" });
@@ -165,6 +197,7 @@ const ApplyApplication = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = "Please enter your full name.";
     if (!formData.email.trim()) newErrors.email = "Please enter your email address.";
+    if (roleNote) return;
     if (!formData.motivation.trim()) newErrors.motivation = "Please fill this in — explain why you're applying.";
     setErrors(newErrors);
     const firstError = ["name", "email", "motivation"].find((k) => newErrors[k]);
@@ -245,16 +278,20 @@ const ApplyApplication = () => {
             </h1>
             {opportunity && (
               <p className="text-purple-200 text-sm mt-0.5">
-                {opportunity.title} at {opportunity.company}
+                {opportunity.company ? `${opportunity.title} at ${opportunity.company}` : opportunity.title}
               </p>
             )}
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto px-4 py-8 space-y-4">
+          {roleNote && (
+            <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{roleNote}</p>
+          )}
           {/* Your Details */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="font-bold text-gray-900 mb-5">Your details</h2>
+            {profileNote && <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{profileNote}</p>}
             <div className="space-y-4">
               <div id="apply-field-name">
                 <label className="block text-sm text-gray-600 mb-1.5">Full Name</label>
@@ -291,6 +328,7 @@ const ApplyApplication = () => {
           {/* CV / Résumé */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="font-bold text-gray-900 mb-4">CV / Résumé</h2>
+            {documentsNote && <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{documentsNote}</p>}
 
             {/* Documents already on the profile — pick one to attach */}
             {credentials.length > 0 && !cvFile && (
@@ -368,7 +406,7 @@ const ApplyApplication = () => {
               className="flex-1 border border-gray-200 text-gray-600 py-3.5 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-colors">
               Cancel
             </button>
-            <button type="submit" disabled={submitting}
+            <button type="submit" disabled={submitting || Boolean(roleNote)}
               className="flex-1 bg-[#651F5F] text-white py-3.5 rounded-xl font-bold text-sm hover:bg-[#4a1647] transition-colors disabled:opacity-50">
               {submitting ? "Submitting..." : isEditMode ? "Update application" : "Submit application"}
             </button>

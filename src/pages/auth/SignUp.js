@@ -9,6 +9,17 @@ import globeImage from "../../Assets/signup-globe.webp";
 
 const BRAND_PURPLE = "#843A7F";
 
+function ageFromIsoDate(iso) {
+  if (!iso) return null;
+  const born = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(born.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - born.getFullYear();
+  const month = today.getMonth() - born.getMonth();
+  if (month < 0 || (month === 0 && today.getDate() < born.getDate())) age -= 1;
+  return age;
+}
+
 /* ─────────────────────────────────────────────────────────────
     Password field 
 ───────────────────────────────────────────────────────────── */
@@ -63,6 +74,8 @@ const SignUp = () => {
     email: "",
     password: "",
     confirmPassword: "",
+    dateOfBirth: "",
+    acceptedTerms: false,
     rememberMe: false,
   });
 
@@ -105,6 +118,19 @@ const SignUp = () => {
       e.confirmPassword = "Passwords do not match";
     }
 
+    const age = ageFromIsoDate(formData.dateOfBirth);
+    if (!formData.dateOfBirth) {
+      e.dateOfBirth = "Date of birth is required";
+    } else if (age === null) {
+      e.dateOfBirth = "Enter a real date of birth";
+    } else if (age < 18) {
+      e.dateOfBirth = "You must be 18 or older to create an account";
+    }
+
+    if (!formData.acceptedTerms) {
+      e.acceptedTerms = "Accept the terms to create an account";
+    }
+
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -131,6 +157,7 @@ const SignUp = () => {
         password: formData.password,
         password2: formData.confirmPassword,
         role,
+        date_of_birth: formData.dateOfBirth,
       });
 
       let regRes;
@@ -227,11 +254,50 @@ const SignUp = () => {
               SIGN UP
             </h1>
 
+            <div className="space-y-3 mb-4">
+              <div>
+                <label htmlFor="dateOfBirth" className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Date of birth
+                </label>
+                <input
+                  id="dateOfBirth"
+                  type="date"
+                  name="dateOfBirth"
+                  value={formData.dateOfBirth}
+                  onChange={handleChange}
+                  max={new Date().toISOString().slice(0, 10)}
+                  className={`w-full px-5 py-3.5 rounded-2xl text-[15px] outline-none border ${
+                    errors.dateOfBirth ? "border-red-400" : "border-gray-200"
+                  }`}
+                />
+                <p className="text-[11px] text-gray-400 mt-1.5 pl-1">We use your date of birth to confirm you are 18 or older.</p>
+                {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1.5 pl-1">{errors.dateOfBirth}</p>}
+              </div>
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  name="acceptedTerms"
+                  checked={formData.acceptedTerms}
+                  onChange={handleChange}
+                  className="mt-0.5 w-4 h-4 rounded border-gray-300 accent-[#843A7F]"
+                />
+                <span className="text-xs sm:text-sm text-gray-600">
+                  I agree to the{" "}
+                  <Link to="/terms" className="text-[#843A7F] font-semibold hover:underline">Terms of Use</Link>
+                  {" "}and{" "}
+                  <Link to="/privacy" className="text-[#843A7F] font-semibold hover:underline">Privacy Policy</Link>.
+                </span>
+              </label>
+              {errors.acceptedTerms && <p className="text-red-500 text-xs pl-1">{errors.acceptedTerms}</p>}
+            </div>
+
             {/* Google / Gmail Button */}
             <div className="w-full mb-4">
               <GoogleAuthButton
                 mode="signup"
                 role={formData.userType}
+                dateOfBirth={formData.dateOfBirth}
+                acceptedTerms={formData.acceptedTerms}
                 buttonText="Sign up with Google"
                 onError={setServerError}
                 className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
@@ -259,7 +325,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As VOLUNTEER
+                  PATHFINDER
                 </button>
                 <button
                   type="button"
@@ -271,7 +337,7 @@ const SignUp = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As ENABLER
+                  ENABLER
                 </button>
               </div>
 

@@ -161,8 +161,8 @@ export function createOpportunityLink(title, opportunityType = "", company = "")
   const parts = [typeSlug, titleSlug, companySlug].filter(Boolean);
   const slug = parts.join("-");
 
-  if (!slug) return "https://afrivate.com";
-  return `https://afrivate.com/${encodeURIComponent(slug)}`.substring(0, 200);
+  if (!slug) return "https://afrivate.africa/opportunities";
+  return `https://afrivate.africa/opportunities/${encodeURIComponent(slug)}`.substring(0, 200);
 }
 
 /**

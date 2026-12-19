@@ -3,10 +3,14 @@
  * Override base URL with REACT_APP_API_BASE_URL; prefix with REACT_APP_API_PREFIX.
  *
  * Auth and profile endpoints follow the product specs (Bearer JWT, JSON bodies unless multipart).
+ *
+ * Tokens stay in browser storage while the site and the API are on different hosts.
+ * A cookie set by the API would be a third-party cookie on the Vercel site, and
+ * browsers drop those. Move to HttpOnly cookies once both sit on afrivate.africa.
  */
 
 const BASE_URL = (
-  process.env.REACT_APP_API_BASE_URL || "https://afrivate-backend.onrender.com"
+  process.env.REACT_APP_API_BASE_URL || "https://afrivate-backend-0z4m.onrender.com"
 ).replace(/\/$/, "");
 
 const API_PREFIX = process.env.REACT_APP_API_PREFIX ?? "/api";
@@ -244,14 +248,32 @@ export const auth = {
   deleteAccount() {
     return request("DELETE", "/auth/delete-account/");
   },
+
+  exportData() {
+    return request("GET", "/auth/export-data/");
+  },
 };
+
+export async function downloadAccountData() {
+  const data = await auth.exportData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "afrivate-account-data.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 /**
  * Google: send `{ token: "<google_id_token>" }` from the SDK. Signup uses role-specific routes;
  * login tries both role endpoints and keeps the first success (avoids enabler-only fail after pathfinder 400).
  */
-export async function googleAuthWithRole({ idToken, mode, role }) {
+export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth }) {
   const data = { token: idToken };
+  if (dateOfBirth) data.date_of_birth = dateOfBirth;
   if (mode === "signup") {
     if (role === "enabler") {
       return auth.googleEnabler(data);
@@ -278,8 +300,9 @@ export async function googleAuthWithRole({ idToken, mode, role }) {
 // --- Bookmarks ---
 
 export const bookmark = {
-  opportunitiesSavedList() {
-    return request("GET", "/bookmark/opportunities/saved/");
+  opportunitiesSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/opportunities/saved/${query ? `?${query}` : ""}`);
   },
 
   opportunitiesSavedCreate(body) {
@@ -298,8 +321,9 @@ export const bookmark = {
   },
 
   /** Enabler: list saved pathfinder bookmarks. GET /api/bookmark/applicants/saved/ */
-  applicantsSavedList() {
-    return request("GET", "/bookmark/applicants/saved/");
+  applicantsSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/applicants/saved/${query ? `?${query}` : ""}`);
   },
 
   /** Enabler: bookmark a pathfinder (e.g. applicant). POST /api/bookmark/applicants/saved/ */
@@ -326,8 +350,9 @@ export const bookmark = {
   },
 
   /** Pathfinder: list bookmarked enablers. GET /api/bookmark/enablers/saved/ */
-  enablersSavedList() {
-    return request("GET", "/bookmark/enablers/saved/");
+  enablersSavedList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/bookmark/enablers/saved/${query ? `?${query}` : ""}`);
   },
 
   /** Pathfinder: remove an enabler bookmark. DELETE /api/bookmark/enablers/saved/{enabler_id}/ */
@@ -341,9 +366,21 @@ export const bookmarks = bookmark;
 
 // --- Notifications ---
 
+export async function collectPaged(fetchPage, maxPages = 10) {
+  const rows = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const data = await fetchPage(page);
+    const batch = Array.isArray(data) ? data : (data?.results || []);
+    rows.push(...batch);
+    if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+  }
+  return rows;
+}
+
 export const notifications = {
-  list() {
-    return request("GET", "/notify/notifications/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/notify/notifications/${query ? `?${query}` : ""}`);
   },
 
   unreadCount() {
@@ -403,6 +440,15 @@ export const profile = {
     return request("GET", `/profile/pathfinderprofile/user/${userId}/`);
   },
 
+  /**
+   * Volunteer list for a verified enabler. Contact details are not included.
+   * GET /profile/pathfinderprofile/directory/
+   */
+  pathfinderDirectory(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/profile/pathfinderprofile/directory/${query ? `?${query}` : ""}`);
+  },
+
   pathfinderCreate(body) {
     return request("PATCH", "/profile/pathfinderprofile/", { data: body });
   },
@@ -427,8 +473,15 @@ export const profile = {
   },
 
   /** Government Credentials / Documents: GET list, POST upload (multipart: document_name, document). */
-  credentialsList() {
-    return request("GET", "/profile/credentials/");
+  credentialsList(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/profile/credentials/${query ? `?${query}` : ""}`);
+  },
+
+  credentialsListAll() {
+    return collectPaged((page) =>
+      request("GET", `/profile/credentials/?page=${page}&page_size=50`)
+    );
   },
 
   credentialsCreate(formData) {
@@ -505,8 +558,9 @@ export const applications = {
    * Pathfinder: returns all applications they submitted
    * Enabler: returns all applications received for their opportunities
    */
-  list() {
-    return request("GET", "/applications/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/applications/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -617,8 +671,9 @@ export const opportunities = {
    * Get my posted opportunities (Enabler only).
    * GET /api/opportunities/mine/
    */
-  mine() {
-    return request("GET", "/opportunities/mine/");
+  mine(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/opportunities/mine/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -657,8 +712,9 @@ export const opportunities = {
    * GET /api/opportunities/<id>/applicants/
    * Returns array of applicant objects with status, cover_letter, applied_at, resume
    */
-  applicantsList(opportunityId) {
-    return request("GET", `/opportunities/${opportunityId}/applicants/`);
+  applicantsList(opportunityId, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/opportunities/${opportunityId}/applicants/${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -675,8 +731,9 @@ export const opportunities = {
 
 export const engagements = {
   // Common
-  list() {
-    return request("GET", "/engagements/engagements/");
+  list(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request("GET", `/engagements/engagements/${query ? `?${query}` : ""}`);
   },
   get(id) {
     return request("GET", `/engagements/engagements/${id}/`);
@@ -693,6 +750,9 @@ export const engagements = {
   // Enabler specific
   pendingAttestations() {
     return request("GET", "/engagements/engagements/pending_attestations/");
+  },
+  record(body) {
+    return request("POST", "/engagements/engagements/record/", { data: body });
   },
   attest(id, notes = "") {
     return request("POST", `/engagements/engagements/${id}/attest/`, { data: { attestation_notes: notes } });

@@ -9,11 +9,25 @@ import {
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { opportunities as opportunitiesApi } from "../../services/api";
 
+function rawDateValue(value) {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function openLabel(openState) {
+  if (openState === "open") return "Open";
+  if (openState === "hidden") return "Hidden";
+  return "Status not recorded";
+}
+
 export default function OpportunitiesPosted() {
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [updateNote, setUpdateNote] = useState("");
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -26,28 +40,27 @@ export default function OpportunitiesPosted() {
       setLoading(true);
       const data = await opportunitiesApi.mine();
       const list = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      setLoadError("");
       setItems(
         list.map((opp) => {
-          const initials = (opp.title || "OP")
-            .split(" ")
-            .map((w) => w[0])
-            .join("")
-            .toUpperCase()
-            .slice(0, 2);
-          const rawDate = opp.created_at || opp.deadline;
-          const formattedDate = rawDate
-            ? new Date(rawDate).toLocaleDateString("en-GB", {
+          const initials = opp.title
+            ? opp.title.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "—"
+            : "—";
+          const parsedDate = rawDateValue(opp.posted_at || opp.created_at || opp.deadline);
+          const formattedDate = parsedDate
+            ? parsedDate.toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
               })
             : "—";
+          const openState = opp.is_open === true ? "open" : opp.is_open === false ? "hidden" : "unknown";
           return {
             id: String(opp.id),
             initials,
             title: opp.title || "Untitled opportunity",
-            type: opp.opportunity_type || "Volunteering",
-            isOpen: !!opp.is_open,
+            type: opp.opportunity_type || "Type not recorded",
+            openState,
             date: formattedDate,
           };
         })
@@ -55,14 +68,15 @@ export default function OpportunitiesPosted() {
     } catch (err) {
       console.error("Error loading posted opportunities", err);
       setItems([]);
+      setLoadError("Posted opportunities could not be loaded.");
     } finally {
       setLoading(false);
     }
   };
 
   const filtered = items.filter((item) => {
-    if (activeFilter === "open" && !item.isOpen) return false;
-    if (activeFilter === "closed" && item.isOpen) return false;
+    if (activeFilter === "open" && item.openState !== "open") return false;
+    if (activeFilter === "closed" && item.openState !== "hidden") return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
@@ -73,7 +87,21 @@ export default function OpportunitiesPosted() {
     return true;
   });
 
-  const openCount = items.filter((i) => i.isOpen).length;
+  const openCount = items.filter((i) => i.openState === "open").length;
+
+  const setVisibility = async (event, item, nextOpen) => {
+    event.stopPropagation();
+    try {
+      setUpdateNote("");
+      await opportunitiesApi.patch(item.id, { is_open: nextOpen });
+      setItems((current) => current.map((row) => (
+        row.id === item.id ? { ...row, openState: nextOpen ? "open" : "hidden" } : row
+      )));
+    } catch (err) {
+      console.error("Could not update opportunity visibility", err);
+      setUpdateNote("This opportunity could not be updated.");
+    }
+  };
 
   return (
     <OrganizationLayout activeItem="Volunteer Engagements">
@@ -128,7 +156,7 @@ export default function OpportunitiesPosted() {
           {[
             { key: "all", label: `All ${items.length}` },
             { key: "open", label: `Open ${openCount}` },
-            { key: "closed", label: "Closed" },
+            { key: "closed", label: "Hidden" },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -145,10 +173,25 @@ export default function OpportunitiesPosted() {
         </div>
       </div>
 
+      {updateNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{updateNote}</p>
+      )}
+
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-20 flex justify-center items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+          </div>
+        ) : loadError ? (
+          <div className="py-16 px-6 text-center">
+            <h3 className="text-sm font-bold text-gray-900">{loadError}</h3>
+            <button
+              type="button"
+              onClick={loadData}
+              className="mt-4 inline-flex items-center bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            >
+              Try again
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">
@@ -156,13 +199,20 @@ export default function OpportunitiesPosted() {
               <FolderOpen size={24} />
             </div>
             <h3 className="text-sm font-bold text-gray-900">
-              No opportunities posted yet
+              {activeFilter === "closed" && items.length > 0
+                ? "No hidden opportunities"
+                : searchQuery
+                ? "No matching opportunities"
+                : "No opportunities posted yet"}
             </h3>
             <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-              {searchQuery
+              {activeFilter === "closed" && items.length > 0
+                ? "Opportunities you have already posted stay under Open until you hide one."
+                : searchQuery
                 ? `No opportunities matched "${searchQuery}". Try a different keyword.`
                 : "Post your first opportunity so volunteers can discover and apply."}
             </p>
+            {!(activeFilter === "closed" && items.length > 0) && (
             <button
               onClick={() => navigate("/create-opportunity")}
               className="mt-4 inline-flex items-center gap-1.5 bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs"
@@ -170,6 +220,7 @@ export default function OpportunitiesPosted() {
               <Plus size={14} />
               <span>Post an opportunity</span>
             </button>
+            )}
           </div>
         ) : (
           <>
@@ -197,14 +248,21 @@ export default function OpportunitiesPosted() {
                   <div className="mt-2 flex items-center justify-between text-[11px]">
                     <span
                       className={`px-2 py-0.5 rounded-full border font-semibold ${
-                        item.isOpen
+                        item.openState === "open"
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
                           : "bg-gray-100 text-gray-600 border-gray-200/60"
                       }`}
                     >
-                      {item.isOpen ? "Open" : "Closed"}
+                      {openLabel(item.openState)}
                     </span>
                     <span className="text-gray-400">{item.date}</span>
+                    <button
+                      type="button"
+                      onClick={(event) => setVisibility(event, item, item.openState !== "open")}
+                      className="text-[#843A7F] font-semibold"
+                    >
+                      {item.openState === "open" ? "Close" : "Publish"}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -240,16 +298,23 @@ export default function OpportunitiesPosted() {
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-full border text-xs font-semibold ${
-                            item.isOpen
+                            item.openState === "open"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
                               : "bg-gray-100 text-gray-600 border-gray-200/60"
                           }`}
                         >
-                          {item.isOpen ? "Open" : "Closed"}
+                          {openLabel(item.openState)}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-gray-500">{item.date}</td>
                       <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={(event) => setVisibility(event, item, item.openState !== "open")}
+                          className="text-xs font-semibold text-[#843A7F] hover:underline mr-3"
+                        >
+                          {item.openState === "open" ? "Close" : "Publish"}
+                        </button>
                         <ChevronRight size={16} className="inline text-gray-300" />
                       </td>
                     </tr>

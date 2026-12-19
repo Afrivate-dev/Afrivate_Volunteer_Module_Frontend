@@ -185,7 +185,7 @@ const Login = () => {
     } catch (err) {
       const msg = getApiErrorMessage(err) || "Login failed. Please check your credentials.";
       // Account exists but was never verified: send them to the code page instead of a dead end.
-      if (/not verified/i.test(msg)) {
+      if (/not verified/i.test(msg) && !/could not send/i.test(msg)) {
         const typed = formData.email.trim();
         const emailFromApi =
           (typeof err.body?.email === "string" && err.body.email) ||
@@ -309,7 +309,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As VOLUNTEER
+                  PATHFINDER
                 </button>
                 <button
                   type="button"
@@ -321,7 +321,7 @@ const Login = () => {
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  As ENABLER
+                  ENABLER
                 </button>
               </div>
 

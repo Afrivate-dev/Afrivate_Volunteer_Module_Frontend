@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { profile, notifications } from '../../services/api';
+import { profile, notifications, collectPaged } from '../../services/api';
 import logoImg from '../../Assets/AfriVate_logo_long_white_on_navy.png';
 
 const EnablerNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useUser();
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { user, logout, loading: userLoading } = useUser();
+  const [unreadCount, setUnreadCount] = useState(null);
+  const [unreadUnavailable, setUnreadUnavailable] = useState(false);
 
   useEffect(() => {
     const rawPic = user?.raw?.base_details?.profile_pic || user?.raw?.profile_pic;
@@ -18,21 +20,30 @@ const EnablerNavbar = () => {
       setProfilePic(rawPic);
       return;
     }
+    setPhotoUnavailable(false);
     profile.pictureGet().then(picData => {
       if (picData?.profile_pic) setProfilePic(picData.profile_pic);
-    }).catch(() => {});
+    }).catch(() => setPhotoUnavailable(true));
   }, [user]);
 
   useEffect(() => {
     const loadUnreadCount = async () => {
       try {
-        const response = await notifications.list();
-        const raw = Array.isArray(response) ? response : response?.results || [];
-        const count = raw.filter(item => item.current_user_read === false).length;
+        let count = 0;
+        try {
+          const unread = await notifications.unreadCount();
+          const parsed = Number(unread?.count);
+          if (!Number.isFinite(parsed)) throw new Error("missing count");
+          count = parsed;
+        } catch {
+          const raw = await collectPaged((page) => notifications.list({ page, page_size: 50 }));
+          count = raw.filter(item => item.current_user_read === false).length;
+        }
         setUnreadCount(count);
+        setUnreadUnavailable(false);
       } catch (err) {
         console.error('Error loading unread notifications:', err);
-        setUnreadCount(0);
+        setUnreadUnavailable(true);
       }
     };
     loadUnreadCount();
@@ -49,7 +60,8 @@ const EnablerNavbar = () => {
   };
 
   const getDisplayName = () => {
-    return user?.raw?.name || user?.name || "Enabler";
+    if (userLoading) return "";
+    return user?.raw?.name || user?.name || "Name not recorded";
   };
 
   return (
@@ -67,13 +79,20 @@ const EnablerNavbar = () => {
         </div>
 
         <div className="flex items-center">
-          <Link to="/notifications" className="text-gray-800 hover:text-[#8D4087] relative">
-            <i className="fa-regular fa-bell text-xl" role="img" aria-label="Notifications"></i>
-            {unreadCount > 0 && (
+          <Link
+            to="/notifications"
+            className="text-gray-800 hover:text-[#8D4087] relative"
+            aria-label={unreadUnavailable ? "Notifications, unread count could not be loaded" : "Notifications"}
+            title={unreadUnavailable ? "Unread count could not be loaded" : undefined}
+          >
+            <i className="fa-regular fa-bell text-xl" role="img" aria-hidden="true"></i>
+            {unreadUnavailable ? (
+              <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-400" />
+            ) : unreadCount > 0 ? (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
-            )}
+            ) : null}
           </Link>
         </div>
       </nav>
@@ -96,7 +115,12 @@ const EnablerNavbar = () => {
                 <i className="fa-solid fa-user text-[#8D4087]"></i>
               </div>
             )}
-            <p className="font-sans text-lg font-bold text-[#8D4087]">{getDisplayName()}</p>
+            <div className="min-w-0">
+              <p className="font-sans text-lg font-bold text-[#8D4087] truncate">{getDisplayName()}</p>
+              {photoUnavailable && !profilePic && !userLoading && (
+                <p className="text-xs text-amber-800">Profile photo could not be loaded.</p>
+              )}
+            </div>
           </Link>
 
           <ul className="flex-1 px-3 space-y-2">

@@ -46,7 +46,7 @@ CI=true npm run build
 
 | Variable | Default |
 |---|---|
-| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-production.up.railway.app` |
+| `REACT_APP_API_BASE_URL` | `https://afrivate-backend-0z4m.onrender.com` |
 | `REACT_APP_API_PREFIX` | `/api` |
 
 Create `.env.local` for local overrides. These are baked in at build time.
@@ -70,7 +70,7 @@ Create `.env.local` for local overrides. These are baked in at build time.
 
 | Role | Dashboard | Profile setup |
 |---|---|---|
-| **Pathfinder** (volunteer) | `/pathf` | `/pathfinder/profile-setup` or `/profile` |
+| **Pathfinder** (volunteer) | `/volunteer/dashboard` | `/pathfinder/profile-setup` or `/profile` |
 | **Enabler** (organisation) | `/enabler/dashboard` | `/enabler/profile-setup` |
 
 Auth tokens and role are stored in `localStorage` under keys `afrivate_access`, `afrivate_refresh`, `afrivate_role`.

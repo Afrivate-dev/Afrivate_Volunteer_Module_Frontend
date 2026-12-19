@@ -9,7 +9,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements as engagementsApi } from "../../services/api";
+import { collectPaged, engagements as engagementsApi, profile as profileApi } from "../../services/api";
+import { describeGoal, goalFromProfile, loadPersonalGoal, savePersonalGoal } from "../../utils/personalGoal";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -18,6 +19,7 @@ export default function VolunteerAchievements() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadNote, setLoadNote] = useState("");
 
   // Goal Form State
   const [goalType, setGoalType] = useState("Complete verified engagements");
@@ -27,25 +29,32 @@ export default function VolunteerAchievements() {
   const [showPublic, setShowPublic] = useState(false);
 
   // Active Goal State
-  const [activeGoal, setActiveGoal] = useState({
-    title: "Complete two verified engagements",
-    period: "Continuous tracking",
-    progress: 0,
-    progressText: "0 of 2 complete · Only organization-attested engagements count",
-  });
+  const [activeGoal, setActiveGoal] = useState(null);
 
   const [achievementsList, setAchievementsList] = useState([]);
 
-  const handleSaveGoal = (e) => {
+  const handleSaveGoal = async (e) => {
     e.preventDefault();
-    setActiveGoal({
+    const target = parseInt(targetValue, 10);
+    if (!Number.isFinite(target) || target <= 0) {
+      setToastMessage("Enter how many engagements this goal is for.");
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
+    const goal = {
       title: `${goalType}: ${targetValue}`,
-      period: targetDate ? `Goal period until ${targetDate}` : "Continuous tracking",
-      progress: Math.min(100, Math.round((verifiedCount / (parseInt(targetValue, 10) || 2)) * 100)),
-      progressText: `${Math.min(parseInt(targetValue, 10) || 2, verifiedCount)} of ${parseInt(targetValue, 10) || 2} complete · Only organization-attested engagements count`,
-    });
+      period: targetDate ? `Goal period until ${targetDate}` : "",
+      target,
+      public: showPublic,
+    };
+    const savedOnAccount = await savePersonalGoal(goal);
+    setActiveGoal(describeGoal(goal, verifiedCount));
     setIsModalOpen(false);
-    setToastMessage("Personal volunteering goal saved!");
+    setToastMessage(
+      savedOnAccount
+        ? "Personal volunteering goal saved."
+        : "This goal is saved in this browser. It could not be saved on your account."
+    );
     setTimeout(() => setToastMessage(null), 4000);
   };
 
@@ -55,8 +64,14 @@ export default function VolunteerAchievements() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const engs = await engagementsApi.list();
-        const list = Array.isArray(engs) ? engs : [];
+        let list = [];
+        let engagementsFailed = false;
+        try {
+          list = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
+        } catch (err) {
+          engagementsFailed = true;
+          console.warn("Could not load engagements for achievements", err);
+        }
 
         const verified = list.filter(
           (e) =>
@@ -65,10 +80,13 @@ export default function VolunteerAchievements() {
             e.certificate_id
         );
 
-        const totalHours = verified.reduce(
-          (sum, e) => sum + (Number(e.hours_contributed) || 0),
-          0
-        );
+        const hoursRecorded = verified.every((e) => {
+          const raw = e.hours_contributed;
+          return raw != null && raw !== "" && Number.isFinite(Number(raw));
+        });
+        const totalHours = hoursRecorded
+          ? verified.reduce((sum, e) => sum + Number(e.hours_contributed), 0)
+          : null;
 
         const verifiedCount = verified.length;
 
@@ -93,9 +111,9 @@ export default function VolunteerAchievements() {
             status: verifiedCount >= 1 ? "earned" : "locked",
             title: "First Verified Engagement",
             description: "Completed your first organization-attested volunteer engagement.",
-            dateEarned: firstDate || "Pending completion",
+            dateEarned: verifiedCount >= 1 ? (firstDate || "Date not recorded") : "Not earned yet",
             project: firstEng
-              ? `${firstEng.title || firstEng.role || "Volunteer Engagement"} · ${firstEng.organization_name || "Verified Organization"}`
+              ? [firstEng.title || firstEng.role || "Untitled engagement", firstEng.organization_name].filter(Boolean).join(" · ")
               : "Complete your first volunteer engagement to unlock",
             requirement: "1 Verified Engagement",
           },
@@ -108,38 +126,55 @@ export default function VolunteerAchievements() {
           },
           {
             id: "ach-3",
-            status: totalHours >= 50 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 50 ? "earned" : "locked",
             title: "50 Verified Hours Milestone",
             description: "Document 50 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 50 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 50 Verified Hours`,
           },
           {
             id: "ach-4",
-            status: totalHours >= 100 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 100 ? "earned" : "locked",
             title: "100 Verified Hours Milestone",
             description: "Document 100 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 100 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 100 Verified Hours`,
           },
           {
             id: "ach-5",
-            status: totalHours >= 250 ? "earned" : "locked",
+            status: totalHours != null && totalHours >= 250 ? "earned" : "locked",
             title: "Community Champion Milestone",
             description: "Document 250 hours across verified volunteer engagements.",
-            requirement: `${totalHours} / 250 Verified Hours`,
+            requirement: totalHours == null ? "Hours not recorded" : `${totalHours} / 250 Verified Hours`,
           },
         ];
 
-        setAchievementsList(dynamicAchievements);
-        setVerifiedCount(verifiedCount);
+        if (engagementsFailed) {
+          setLoadNote("Achievements could not be loaded.");
+          setAchievementsList([]);
+          setVerifiedCount(null);
+        } else {
+          setLoadNote("");
+          setAchievementsList(dynamicAchievements);
+          setVerifiedCount(verifiedCount);
+        }
 
-        setActiveGoal({
-          title: "Complete two verified engagements",
-          period: "Continuous tracking",
-          progress: Math.min(100, Math.round((verifiedCount / 2) * 100)),
-          progressText: `${Math.min(2, verifiedCount)} of 2 complete · Only organization-attested engagements count`,
-        });
+        let stored = loadPersonalGoal();
+        try {
+          stored = goalFromProfile(await profileApi.pathfinderGet());
+        } catch (profileError) {
+          console.warn("Could not load the saved personal goal", profileError);
+        }
+        setShowPublic(stored?.public === true);
+        const described = describeGoal(stored, engagementsFailed ? null : verifiedCount);
+        setActiveGoal(
+          engagementsFailed && described
+            ? { ...described, current: null, progress: null, progressText: "Progress is hidden because engagements could not be loaded." }
+            : described
+        );
       } catch (err) {
         console.warn("Could not load engagements for achievements", err);
+        setLoadNote("Achievements could not be loaded.");
+        setAchievementsList([]);
+        setVerifiedCount(null);
       } finally {
         setLoading(false);
       }
@@ -309,13 +344,20 @@ export default function VolunteerAchievements() {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            setShowPublic(activeGoal?.public === true);
+            setIsModalOpen(true);
+          }}
           className="w-full sm:w-auto bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
         >
           <Plus size={16} strokeWidth={2.5} />
           <span>Set Personal Goal</span>
         </button>
       </div>
+
+      {loadNote && (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-6">{loadNote}</p>
+      )}
 
       {/* ══════════════════════════════════════════════════════
           PROFESSIONAL MILESTONES BANNER (Image 4)
@@ -334,7 +376,7 @@ export default function VolunteerAchievements() {
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black">{achievementsList.filter((item) => item.status === "earned").length}</span>
+              <span className="text-2xl sm:text-3xl font-black">{loading || loadNote ? "—" : achievementsList.filter((item) => item.status === "earned").length}</span>
               <h2 className="text-xl sm:text-2xl font-bold">
                 Achievements Earned
               </h2>
@@ -351,10 +393,18 @@ export default function VolunteerAchievements() {
             NEXT MILESTONE
           </span>
           <p className="text-sm font-bold text-white">
-            {achievementsList.find((item) => item.status !== "earned")?.title || "All current milestones earned"}
+            {loading
+              ? "Checking your engagements"
+              : loadNote
+              ? "Milestones are hidden until engagements load"
+              : achievementsList.find((item) => item.status !== "earned")?.title || "All current milestones earned"}
           </p>
           <p className="text-xs text-purple-200 mt-0.5">
-            {achievementsList.find((item) => item.status !== "earned")?.requirement || `${verifiedCount} verified engagements`}
+            {loading
+              ? "Milestones appear after engagements load."
+              : loadNote
+              ? "Engagements could not be loaded."
+              : achievementsList.find((item) => item.status !== "earned")?.requirement || `${verifiedCount} verified engagements`}
           </p>
         </div>
       </div>
@@ -496,7 +546,10 @@ export default function VolunteerAchievements() {
                 Active personal goal
               </h3>
               <button
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+            setShowPublic(activeGoal?.public === true);
+            setIsModalOpen(true);
+          }}
                 className="border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-lg transition"
               >
                 Edit goal
@@ -507,6 +560,7 @@ export default function VolunteerAchievements() {
             </p>
 
             {/* Inner box */}
+            {activeGoal ? (
             <div className="bg-gray-50/60 rounded-xl p-3.5 border border-gray-100">
               <div className="flex items-start gap-2.5">
                 <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${activeGoal.progress >= 100 ? "bg-teal-100 text-teal-700" : "bg-gray-200 text-gray-400"}`}>
@@ -520,18 +574,23 @@ export default function VolunteerAchievements() {
                     {activeGoal.period}
                   </p>
 
+                  {activeGoal.progress != null && (
                   <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden mt-3 mb-1.5">
                     <div
                       className="bg-[#0B7B69] h-full rounded-full"
                       style={{ width: `${activeGoal.progress}%` }}
                     />
                   </div>
+                  )}
                   <p className="text-[9px] text-gray-400">
                     {activeGoal.progressText}
                   </p>
                 </div>
               </div>
             </div>
+            ) : (
+              <p className="text-xs text-gray-500">No personal goal yet. Set one to track it here.</p>
+            )}
           </div>
         </div>
       </div>

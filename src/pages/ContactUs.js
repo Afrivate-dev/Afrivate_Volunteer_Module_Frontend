@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 
@@ -7,10 +7,14 @@ const CONTACT_EMAIL = 'support@afrivate.africa';
 const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/afrivate_/',
   linkedin: 'https://www.linkedin.com/company/afrivate/',
-  x: 'https://x.com/Afrivate',
+  x: 'https://x.com/Afrivate_/',
 };
 
 export default function ContactUs() {
+  useEffect(() => {
+    document.title = 'Contact Us - AfriVate';
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
       {/* Header */}
@@ -108,6 +112,7 @@ export default function ContactUs() {
           </div>
           <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+            <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
           <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
         </div>

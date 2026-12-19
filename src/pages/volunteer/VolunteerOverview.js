@@ -10,7 +10,11 @@ import {
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
 import { useUser } from "../../context/UserContext";
-import { engagements as engagementsApi, profile as profileApi } from "../../services/api";
+import { engagements as engagementsApi, profile as profileApi, opportunities as opportunitiesApi, applications as applicationsApi } from "../../services/api";
+import { getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
+import { opportunityMatchText, skillMatchesText } from "../../utils/skillMatch";
+import { describeGoal, goalFromProfile, loadPersonalGoal } from "../../utils/personalGoal";
+import { collectPaged } from "../../services/api";
 
 export default function VolunteerOverview() {
   const navigate = useNavigate();
@@ -26,12 +30,14 @@ export default function VolunteerOverview() {
   const [timelineItems, setTimelineItems] = useState([]);
   const [pendingItem, setPendingItem] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [matches, setMatches] = useState([]);
+  const [matchesNote, setMatchesNote] = useState("");
+  const [loadNote, setLoadNote] = useState("");
+  const [storedGoal, setStoredGoal] = useState(() => loadPersonalGoal());
 
   const firstName =
     user?.first_name ||
-    (user?.name ? user.name.split(" ")[0] : null) ||
-    user?.email?.split("@")[0] ||
-    "Volunteer";
+    (user?.name ? user.name.split(" ")[0] : "");
 
   useEffect(() => {
     document.title = "Overview - Volunteer - AfriVate";
@@ -40,21 +46,31 @@ export default function VolunteerOverview() {
       setLoading(true);
       try {
         const [engRes, credRes, pfRes] = await Promise.allSettled([
-          engagementsApi.list(),
-          profileApi.credentialsList(),
+          collectPaged((page) => engagementsApi.list({ page, page_size: 50 })),
+          collectPaged((page) => profileApi.credentialsList({ page, page_size: 50 })),
           profileApi.pathfinderGet(),
         ]);
 
+        const engagementsFailed = engRes.status !== "fulfilled";
+        const credentialsFailed = credRes.status !== "fulfilled";
+        const profileFailed = pfRes.status !== "fulfilled";
+        const notes = [];
+        if (engagementsFailed) notes.push("Your engagements could not be loaded.");
+        if (credentialsFailed) notes.push("Your credentials could not be loaded.");
+        if (profileFailed) notes.push("Your profile could not be loaded.");
+        setLoadNote(notes.join(" "));
+
         const engList =
-          engRes.status === "fulfilled" && Array.isArray(engRes.value)
+          !engagementsFailed && Array.isArray(engRes.value)
             ? engRes.value
             : [];
         const credList =
-          credRes.status === "fulfilled" && Array.isArray(credRes.value)
+          !credentialsFailed && Array.isArray(credRes.value)
             ? credRes.value
             : [];
         const pfData =
-          pfRes.status === "fulfilled" && pfRes.value ? pfRes.value : null;
+          !profileFailed && pfRes.value ? pfRes.value : null;
+        setStoredGoal(goalFromProfile(pfData));
 
         const verified = engList.filter(
           (e) =>
@@ -68,16 +84,19 @@ export default function VolunteerOverview() {
             e.status?.toLowerCase().includes("review") ||
             e.status?.toLowerCase() === "submitted"
         );
-        const hours = verified.reduce(
-          (sum, e) => sum + (Number(e.hours_contributed) || 0),
-          0
-        );
+        const hoursRecorded = verified.every((e) => {
+          const raw = e.hours_contributed;
+          return raw != null && raw !== "" && Number.isFinite(Number(raw));
+        });
+        const hours = hoursRecorded
+          ? verified.reduce((sum, e) => sum + Number(e.hours_contributed), 0)
+          : null;
 
         setStats({
-          verifiedEngagements: verified.length,
-          credentialsEarned: credList.length || verified.length,
-          verifiedHours: hours,
-          pendingConfirmations: pending.length,
+          verifiedEngagements: engagementsFailed ? null : verified.length,
+          credentialsEarned: credentialsFailed ? null : credList.length,
+          verifiedHours: engagementsFailed ? null : hours,
+          pendingConfirmations: engagementsFailed ? null : pending.length,
         });
 
         // Derive real skills from verified engagements and pathfinder profile
@@ -98,7 +117,7 @@ export default function VolunteerOverview() {
         const derivedSkills = Object.entries(skillCounts).map(([name, count]) => ({
           name,
           count,
-          percentage: count === 0 ? 8 : Math.min(100, count * 25),
+          percentage: count === 0 ? 0 : Math.min(100, count * 25),
           attested: count > 0,
         }));
         setSkillsList(derivedSkills.slice(0, 5));
@@ -117,8 +136,61 @@ export default function VolunteerOverview() {
         } else {
           setPendingItem(null);
         }
+
+        const skillNames = [];
+        if (pfData && Array.isArray(pfData.skills)) {
+          pfData.skills.forEach((skill) => {
+            const name = typeof skill === "string" ? skill : skill?.name;
+            if (name && name.trim().length >= 3) skillNames.push(name.trim());
+          });
+        }
+        if (skillNames.length === 0) {
+          setMatches([]);
+          setMatchesNote("Add skills to your profile to see opportunities that fit.");
+        } else {
+          const open = [];
+          for (let page = 1; page <= 4; page += 1) {
+            const data = await opportunitiesApi.list({ is_open: true, page, page_size: 50 });
+            const batch = Array.isArray(data) ? data : (data?.results || []);
+            open.push(...batch);
+            if (Array.isArray(data) || !data?.next || batch.length === 0) break;
+          }
+          let appliedIds = new Set();
+          let applicationsFailed = false;
+          try {
+            const rows = [];
+            for (let page = 1; page <= 10; page += 1) {
+              const apps = await applicationsApi.list({ page, page_size: 100 });
+              const batch = Array.isArray(apps) ? apps : (apps?.results || []);
+              rows.push(...batch);
+              if (Array.isArray(apps) || !apps?.next || batch.length === 0) break;
+            }
+            appliedIds = new Set(rows.map((row) => String(row.opportunity ?? row.opportunity_id)));
+          } catch (applicationError) {
+            console.warn("Could not load applications for recommendations", applicationError);
+            applicationsFailed = true;
+          }
+          if (applicationsFailed) {
+            setMatches([]);
+            setMatchesNote("Recommendations are hidden because your applications could not be loaded.");
+          } else {
+          const ranked = open
+            .map((opp) => {
+              const text = opportunityMatchText(opp);
+              const score = skillNames.reduce((sum, skill) => sum + (skillMatchesText(skill, text) ? 5 : 0), 0);
+              return { opp, score };
+            })
+            .filter((row) => row.score > 0 && !appliedIds.has(String(row.opp.id)))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 4);
+          setMatches(ranked);
+          setMatchesNote(ranked.length ? "" : "None of the open opportunities match your skills yet.");
+          }
+        }
       } catch (e) {
         console.warn("Failed to load volunteer data", e);
+        setMatches([]);
+        setMatchesNote("Recommendations could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -127,10 +199,7 @@ export default function VolunteerOverview() {
     loadData();
   }, []);
 
-  const goalProgress = Math.min(
-    100,
-    Math.round((stats.verifiedEngagements / 2) * 100)
-  );
+  const goal = describeGoal(storedGoal, stats.verifiedEngagements);
 
   return (
     <VolunteerLayout activeItem="Over View">
@@ -142,11 +211,14 @@ export default function VolunteerOverview() {
           Overview
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-          Good morning, {firstName}
+          {`${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}${firstName ? `, ${firstName}` : ""}`}
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
           Track your contributions and share verified records of your experience.
         </p>
+        {loadNote && (
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-4">{loadNote}</p>
+        )}
       </div>
 
       {/* ══════════════════════════════════════════════════════
@@ -164,7 +236,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.verifiedEngagements}
+            {loading || stats.verifiedEngagements == null ? "—" : stats.verifiedEngagements}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-2">
             <TrendingUp size={13} />
@@ -183,7 +255,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.credentialsEarned}
+            {loading || stats.credentialsEarned == null ? "—" : stats.credentialsEarned}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-2">
             <TrendingUp size={13} />
@@ -202,7 +274,7 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.verifiedHours}
+            {loading || stats.verifiedHours == null ? "—" : stats.verifiedHours}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-teal-600 mt-2">
             <span>Organization attested</span>
@@ -220,12 +292,51 @@ export default function VolunteerOverview() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {loading ? "—" : stats.pendingConfirmations}
+            {loading || stats.pendingConfirmations == null ? "—" : stats.pendingConfirmations}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 mt-2">
             <span>Awaiting organization review</span>
           </div>
         </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm mb-6">
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="text-base font-bold text-gray-900 tracking-tight">Opportunities for you</h2>
+          <button
+            type="button"
+            onClick={() => navigate("/volunteer/home")}
+            className="text-xs font-semibold text-[#843A7F] hover:underline"
+          >
+            Browse all
+          </button>
+        </div>
+        <p className="text-xs text-gray-400 mb-4">Matched from the skills on your profile and open opportunities.</p>
+        {loading ? (
+          <div className="py-6 flex justify-center">
+            <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#843A7F] border-t-transparent" />
+          </div>
+        ) : matches.length === 0 ? (
+          <p className="text-xs text-gray-500">{matchesNote}</p>
+        ) : (
+          <div className="space-y-3">
+            {matches.map(({ opp, score }) => (
+              <div key={opp.id} className="flex items-center justify-between gap-3 border border-gray-100 rounded-xl p-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 truncate">{opp.title}</p>
+                  <p className="text-[11px] text-gray-400 truncate">{getOrgName(opp)} · Score {score}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigateToVolunteerDetails(navigate, opp.id)}
+                  className="shrink-0 text-xs font-semibold text-white bg-[#843A7F] px-3 py-2 rounded-lg"
+                >
+                  View
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ══════════════════════════════════════════════════════
@@ -311,14 +422,19 @@ export default function VolunteerOverview() {
               <h2 className="text-base font-bold text-gray-900 tracking-tight">
                 Personal goal
               </h2>
+              {goal && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
-                ● {Math.min(2, stats.verifiedEngagements)} of 2
+                ● {goal.current} of {goal.target}
               </span>
+              )}
             </div>
             <p className="text-xs text-gray-400 mb-4">
-              Private · Continuous tracking
+              {goal
+                ? `Private · ${goal.period || "Period not recorded"}`
+                : "Private until you choose to share a goal."}
             </p>
 
+            {goal ? (
             <div className="bg-white border border-gray-100 rounded-xl p-4 mb-4">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -326,18 +442,16 @@ export default function VolunteerOverview() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-xs sm:text-sm font-bold text-gray-900 leading-snug">
-                    Complete two verified engagements
+                    {goal.title}
                   </h3>
                   <p className="text-[11px] text-gray-400 mt-0.5">
-                    {stats.verifiedEngagements >= 2
-                      ? "Milestone completed! Keep contributing to earn higher achievements."
-                      : `${2 - stats.verifiedEngagements} more attested engagement will complete this goal.`}
+                    {goal.progressText}
                   </p>
 
                   <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden mt-3 mb-2">
                     <div
                       className="bg-[#0B7B69] h-full rounded-full transition-all duration-300"
-                      style={{ width: `${goalProgress}%` }}
+                      style={{ width: `${goal.progress}%` }}
                     />
                   </div>
 
@@ -350,6 +464,15 @@ export default function VolunteerOverview() {
                 </div>
               </div>
             </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate("/volunteer/achievements")}
+                className="w-full mb-4 py-2.5 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+              >
+                Set a personal goal
+              </button>
+            )}
 
             {/* Disclaimer yellow box */}
             <div className="bg-[#FFFBEB] rounded-xl p-3 border border-amber-200/50 text-[11px] text-amber-800 leading-relaxed font-medium">
@@ -366,14 +489,14 @@ export default function VolunteerOverview() {
                 <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">
                   {pendingItem.organization_name
                     ? pendingItem.organization_name.slice(0, 2).toUpperCase()
-                    : "PE"}
+                    : "—"}
                 </div>
                 <div className="truncate">
                   <p className="text-xs font-semibold text-gray-900 truncate">
-                    {pendingItem.title || pendingItem.role || "Volunteer engagement"} is awaiting confirmation
+                    {pendingItem.title || pendingItem.role || "Untitled engagement"} is awaiting confirmation
                   </p>
                   <p className="text-[11px] text-gray-400 truncate mt-0.5">
-                    {pendingItem.organization_name || "Organization"} · {pendingItem.hours_contributed || "0"} recorded hours
+                    {pendingItem.organization_name || "Organisation not named"} · {pendingItem.hours_contributed == null || pendingItem.hours_contributed === "" ? "Hours not recorded" : `${pendingItem.hours_contributed} recorded hours`}
                   </p>
                 </div>
               </div>
@@ -435,7 +558,7 @@ export default function VolunteerOverview() {
                         month: "short",
                         year: "numeric",
                       }).toUpperCase()
-                    : "VERIFIED";
+                    : "DATE NOT RECORDED";
 
                   return (
                     <div key={item.id || idx} className="relative">
@@ -456,10 +579,10 @@ export default function VolunteerOverview() {
                         </div>
 
                         <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                          {item.title || item.role || "Volunteer Engagement"}
+                          {item.title || item.role || "Untitled engagement"}
                         </h3>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          {item.role || "Volunteer"} · {item.organization_name || "Verified Organization"}
+                          {item.role || "Role not recorded"} · {item.organization_name || "Organisation not named"}
                         </p>
 
                         <div className="flex flex-wrap items-center gap-1.5 mt-2.5">

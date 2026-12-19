@@ -7,13 +7,15 @@ import {
   ArrowRight,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { engagements as engagementsApi } from "../../services/api";
+import { collectPaged, engagements as engagementsApi } from "../../services/api";
+import { describeEngagementStatus } from "../../utils/engagementStatus";
 
 export default function VolunteerEngagements() {
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [engagements, setEngagements] = useState([]);
 
   useEffect(() => {
@@ -24,52 +26,30 @@ export default function VolunteerEngagements() {
   const loadEngagements = async () => {
     try {
       setLoading(true);
-      const data = await engagementsApi.list();
+      const data = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
       if (Array.isArray(data) && data.length > 0) {
         const mapped = data.map((item) => {
-          const volName =
+          const named =
             item.pathfinder_name ||
             item.volunteer_name ||
             item.pathfinder?.user?.email ||
-            "Volunteer";
-          const initials = volName
+            "";
+          const volName = named || "Name not recorded";
+          const initials = named
+            ? named
             .split(" ")
             .map((w) => w[0])
             .join("")
             .toUpperCase()
-            .slice(0, 2) || "VO";
+            .slice(0, 2) || "—"
+            : "—";
 
-          const rawStatus = (item.status || "active").toLowerCase();
-          let statusText = "Confirmed";
-          let statusCls = "bg-emerald-50 text-emerald-700 border-emerald-200/60";
-          let dotCls = "bg-emerald-500";
-          let filterGroup = "confirmed";
-
-          if (rawStatus.includes("pending") || rawStatus.includes("review")) {
-            statusText = "Awaiting review";
-            statusCls = "bg-amber-50 text-amber-700 border-amber-200/60";
-            dotCls = "bg-amber-500";
-            filterGroup = "attention";
-          } else if (rawStatus.includes("change") || rawStatus.includes("request")) {
-            statusText = "Changes requested";
-            statusCls = "bg-rose-50 text-rose-700 border-rose-200/60";
-            dotCls = "bg-rose-500";
-            filterGroup = "attention";
-          } else if (rawStatus === "attested" || rawStatus === "certified" || item.certificate_id) {
-            statusText = "Credential issued";
-            statusCls = "bg-blue-50 text-blue-700 border-blue-200/60";
-            dotCls = "bg-blue-500";
-            filterGroup = "issued";
-          } else if (rawStatus === "draft") {
-            statusText = "Draft";
-            statusCls = "bg-gray-100 text-gray-600 border-gray-200/60";
-            dotCls = "bg-gray-400";
-            filterGroup = "all";
-          }
+          const described = describeEngagementStatus(item.status, item.certificate_id);
 
           const rawDate = item.end_date || item.created_at;
-          const formattedDate = rawDate
-            ? new Date(rawDate).toLocaleDateString("en-GB", {
+          const parsedDate = rawDate ? new Date(rawDate) : null;
+          const formattedDate = parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate.toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -81,23 +61,26 @@ export default function VolunteerEngagements() {
             initials,
             avatarBg: "bg-teal-100 text-teal-800",
             volunteer: volName,
-            role: item.role || item.opportunity_title || "Volunteer",
-            engagement: item.title || item.opportunity_title || "Volunteer Engagement",
+            role: item.role || item.opportunity_title || "Role not recorded",
+            engagement: item.title || item.opportunity_title || "Untitled engagement",
+            certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",
-            status: statusText,
-            statusCls,
-            dotCls,
+            status: described.text,
+            statusCls: described.statusCls,
+            dotCls: described.dotCls,
             endDate: formattedDate,
-            filterGroup,
+            filterGroup: described.filterGroup,
           };
         });
         setEngagements(mapped);
       } else {
         setEngagements([]);
       }
+      setLoadError("");
     } catch (err) {
       console.warn("Could not load backend engagements", err);
       setEngagements([]);
+      setLoadError("Engagements could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -105,7 +88,7 @@ export default function VolunteerEngagements() {
 
   const filtered = engagements.filter((item) => {
     if (activeFilter === "attention" && item.filterGroup !== "attention") return false;
-    if (activeFilter === "confirmed" && item.filterGroup !== "confirmed") return false;
+    if (activeFilter === "in_progress" && item.filterGroup !== "in_progress") return false;
     if (activeFilter === "issued" && item.filterGroup !== "issued") return false;
 
     if (searchQuery.trim()) {
@@ -134,7 +117,7 @@ export default function VolunteerEngagements() {
           Engagements
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Track confirmed and pending volunteer contributions.
+          Track volunteer contributions and the status recorded for each one.
         </p>
       </div>
 
@@ -186,14 +169,14 @@ export default function VolunteerEngagements() {
             </span>
           </button>
           <button
-            onClick={() => setActiveFilter("confirmed")}
+            onClick={() => setActiveFilter("in_progress")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
-              activeFilter === "confirmed"
+              activeFilter === "in_progress"
                 ? "bg-gray-900 text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
-            Confirmed
+            In progress
           </button>
           <button
             onClick={() => setActiveFilter("issued")}
@@ -216,6 +199,17 @@ export default function VolunteerEngagements() {
           <div className="py-20 flex justify-center items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
           </div>
+        ) : loadError ? (
+          <div className="py-16 px-6 text-center">
+            <h3 className="text-sm font-bold text-gray-900">{loadError}</h3>
+            <button
+              type="button"
+              onClick={loadEngagements}
+              className="mt-4 inline-flex items-center bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            >
+              Try again
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">
             <div className="w-12 h-12 rounded-full bg-purple-50 text-[#843A7F] flex items-center justify-center mx-auto mb-3">
@@ -237,8 +231,8 @@ export default function VolunteerEngagements() {
               {filtered.map((item) => (
                 <div
                   key={item.id}
-                  onClick={() => navigate(`/volunteer/credentials`)}
-                  className="p-5 hover:bg-gray-50/60 transition-colors cursor-pointer"
+                  onClick={() => item.certificateId && navigate(`/verify/${item.certificateId}`)}
+                  className={`p-5 hover:bg-gray-50/60 transition-colors ${item.certificateId ? "cursor-pointer" : ""}`}
                 >
                   <span className="text-xs font-semibold text-gray-500 block mb-1">
                     {item.volunteer}
@@ -265,10 +259,12 @@ export default function VolunteerEngagements() {
                     </span>
                   </div>
 
+                  {item.certificateId ? (
                   <div className="pt-3 border-t border-gray-100 flex items-center gap-1.5 text-xs font-semibold text-[#0B7B69]">
-                    <span>View engagement</span>
+                    <span>View credential</span>
                     <ArrowRight size={13} />
                   </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -290,8 +286,8 @@ export default function VolunteerEngagements() {
                   {filtered.map((item) => (
                     <tr
                       key={item.id}
-                      onClick={() => navigate(`/volunteer/credentials`)}
-                      className="hover:bg-gray-50/80 transition-colors cursor-pointer group"
+                      onClick={() => item.certificateId && navigate(`/verify/${item.certificateId}`)}
+                      className={`hover:bg-gray-50/80 transition-colors group ${item.certificateId ? "cursor-pointer" : ""}`}
                     >
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3.5">
@@ -338,10 +334,12 @@ export default function VolunteerEngagements() {
                       </td>
 
                       <td className="py-4 px-6 text-right">
+                        {item.certificateId ? (
                         <ChevronRight
                           size={18}
                           className="text-gray-300 group-hover:text-gray-600 transition-colors inline-block"
                         />
+                        ) : null}
                       </td>
                     </tr>
                   ))}

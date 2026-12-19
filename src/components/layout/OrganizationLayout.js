@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
-  Home,
   LayoutGrid,
   Building2,
   ShieldCheck,
@@ -21,6 +20,7 @@ import {
 } from "lucide-react";
 import { useUser } from "../../context/UserContext";
 import { organization, profile } from "../../services/api";
+import { avatarMark } from "../../utils/opportunityUtils";
 import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
 import NotificationModal from "./NotificationModal";
 import { useUnreadNotifications } from "../../hooks/useUnreadNotifications";
@@ -34,13 +34,15 @@ export default function OrganizationLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useUser();
+  const { user, logout, loading: userLoading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [org, setOrg] = useState(null);
   const [orgLoaded, setOrgLoaded] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
+  const [orgUnavailable, setOrgUnavailable] = useState(false);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const unreadCount = useUnreadNotifications();
+  const { count: unreadCount, unavailable: unreadUnavailable } = useUnreadNotifications();
 
   useEffect(() => {
     let isMounted = true;
@@ -51,7 +53,9 @@ export default function OrganizationLayout({
           setOrg(orgs[0]);
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (isMounted) setOrgUnavailable(true);
+      })
       .finally(() => {
         if (isMounted) setOrgLoaded(true);
       });
@@ -63,27 +67,30 @@ export default function OrganizationLayout({
           setProfilePic(pic.profile_pic);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setPhotoUnavailable(true);
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const orgName = !orgLoaded
+  const orgName = !orgLoaded || orgUnavailable
     ? ""
     : org?.name ||
       user?.organization_name ||
       user?.raw?.name ||
       user?.name ||
-      "Your organization";
+      "Organisation not named";
 
-  const displayName =
-    user?.name ||
-    user?.raw?.name ||
-    user?.raw?.base_details?.name ||
-    orgName ||
-    "Organization";
+  const displayName = userLoading
+    ? ""
+    : user?.name ||
+      user?.raw?.name ||
+      user?.raw?.base_details?.name ||
+      (orgLoaded ? orgName : "") ||
+      "Name not recorded";
   const displayEmail =
     user?.email ||
     user?.raw?.base_details?.contact_email ||
@@ -91,8 +98,7 @@ export default function OrganizationLayout({
     "";
 
   const navItems = [
-    { name: "Home", path: "/enabler/dashboard", icon: Home },
-    { name: "Over View", path: "/enabler/dashboard", icon: LayoutGrid },
+    { name: "Overview", path: "/enabler/dashboard", icon: LayoutGrid },
     { name: "Organizational Profile", path: "/enabler/profile", icon: Building2 },
     { name: "Verification Center", path: "/enabler/verification-status", icon: ShieldCheck },
     { name: "Volunteer Engagements", path: "/enabler/opportunities-posted", icon: Award },
@@ -118,6 +124,7 @@ export default function OrganizationLayout({
     activeItem === "Volunteer Engagements" ||
     location.pathname === "/enabler/opportunities-posted" ||
     location.pathname.startsWith("/enabler/opportunity/") ||
+    location.pathname.startsWith("/enabler/engagement/") ||
     location.pathname.startsWith("/enabler/edit-opportunity/");
 
   const isVerificationActive =
@@ -191,15 +198,18 @@ export default function OrganizationLayout({
               const Icon = item.icon;
               const isActive =
                 activeItem === item.name ||
-                (item.name === "Over View" &&
-                  location.pathname === "/enabler/dashboard") ||
+                (item.name === "Overview" &&
+                  (activeItem === "Over View" ||
+                    activeItem === "Home" ||
+                    location.pathname === "/enabler/dashboard")) ||
                 (item.name === "Organizational Profile" &&
                   location.pathname === "/enabler/profile") ||
                 (item.name === "Verification Center" &&
                   location.pathname === "/enabler/verification-status") ||
                 (item.name === "Volunteer Engagements" &&
                   (location.pathname === "/enabler/opportunities-posted" ||
-                    location.pathname.startsWith("/enabler/opportunity/"))) ||
+                    location.pathname.startsWith("/enabler/opportunity/") ||
+                    location.pathname.startsWith("/enabler/engagement/"))) ||
                 (item.name === "Credentials" &&
                   (location.pathname === "/enabler/credentials" ||
                     location.pathname === "/enabler/attestations")) ||
@@ -283,10 +293,9 @@ export default function OrganizationLayout({
                 />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-white text-xs uppercase shadow-sm">
-                  {displayName.charAt(0)}
+                  {avatarMark(displayName)}
                 </div>
               )}
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#843A7F] absolute bottom-0 right-0" />
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-semibold text-white truncate leading-tight">
@@ -295,6 +304,16 @@ export default function OrganizationLayout({
               {displayEmail && (
                 <p className="text-[10px] text-white/60 truncate mt-0.5">
                   {displayEmail}
+                </p>
+              )}
+              {orgUnavailable && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Your organisation could not be loaded.
+                </p>
+              )}
+              {photoUnavailable && !profilePic && (
+                <p className="text-[10px] text-amber-200 truncate mt-0.5">
+                  Profile photo could not be loaded.
                 </p>
               )}
             </div>
@@ -325,14 +344,17 @@ export default function OrganizationLayout({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              aria-label={unreadUnavailable ? "Notifications, unread count could not be loaded" : unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              title={unreadUnavailable ? "Unread count could not be loaded" : undefined}
               onClick={() => setNotificationsOpen(true)}
               className="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors relative cursor-pointer"
             >
               <Bell size={18} />
-              {unreadCount > 0 && (
+              {unreadUnavailable ? (
+                <span className="w-2 h-2 rounded-full bg-amber-300 absolute top-2 right-2 border border-[#843A7F]" />
+              ) : unreadCount > 0 ? (
                 <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 border border-[#843A7F]" />
-              )}
+              ) : null}
             </button>
           </div>
         </header>
@@ -347,7 +369,7 @@ export default function OrganizationLayout({
             className="flex items-center gap-1.5 text-xs text-gray-600 font-medium cursor-pointer"
           >
             <span>Viewing As:</span>
-            <span className="text-[#843A7F] font-bold">Organization</span>
+            <span className="text-[#843A7F] font-bold">Organisation</span>
             <ChevronDown size={13} className="text-gray-500" />
           </div>
         </div>
@@ -379,21 +401,19 @@ export default function OrganizationLayout({
                   />
                 ) : (
                   <div className="w-7 h-7 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs uppercase">
-                    {displayName.charAt(0)}
+                    {avatarMark(displayName)}
                   </div>
                 )}
-                <span className="w-2 h-2 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-gray-900 truncate leading-tight">
                   {displayName}
                 </p>
                 <p className="text-[10px] text-gray-400 truncate">
-                  {displayEmail || "organization@afrivate.com"}
+                  {displayEmail || "Email not added"}
                 </p>
               </div>
             </div>
-            <span className="w-2 h-2 rounded-xs bg-emerald-500 shrink-0" />
           </div>
 
           {/* Lower tier: 4 Navigation Tabs */}

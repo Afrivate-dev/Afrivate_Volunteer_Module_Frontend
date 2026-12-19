@@ -32,7 +32,7 @@ const Input = ({
         required={required}
         className={`
           w-full px-4 py-3 rounded-lg bg-white
-          border ${error ? 'border-red-500' : 'border-0'}
+          text-gray-900 border ${error ? 'border-red-500' : 'border-gray-300'}
           focus:outline-none focus:ring-2 focus:ring-[#8D4087]
           placeholder-gray-400
         `}

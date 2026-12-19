@@ -1,7 +1,6 @@
 # Documentation
 
-> **Note (light branch):** Several sections below are outdated. The authoritative reference is [FRONTEND_CHANGES.md](FRONTEND_CHANGES.md).  
-> Specifically: the route `/opportunity` no longer exists (redirects to `/available-opportunities`); the profile route is `/profile` not `/edit-new-profile`; bookmark endpoints have changed; pathfinder profile by user ID now uses `/profile/pathfinderprofile/user/{userId}/` not `/profile/view-profile/{id}/`.
+> The current map is [INDEX.md](INDEX.md). The app uses BrowserRouter, and the API is `https://afrivate-backend-0z4m.onrender.com`. `/opportunity` redirects to `/available-opportunities`. The profile route is `/profile`. A volunteer profile by user id is `/profile/pathfinderprofile/user/{userId}/`.
 
 **Afrivate Volunteer Module — Plain English Guide**
 

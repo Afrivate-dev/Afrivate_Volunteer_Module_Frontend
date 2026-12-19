@@ -39,10 +39,10 @@ export default function EditOpportunity() {
     requirementsBenefits: "",
     aboutCompany: "",
     applicationInstructions: "",
-    workModel: "Hybrid",
+    workModel: "",
     location: "",
     timeCommitment: "",
-    opportunityType: "volunteering",
+    opportunityType: "",
     targetApplicants: "",
   });
 
@@ -52,6 +52,9 @@ export default function EditOpportunity() {
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [opportunityFound, setOpportunityFound] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [savedLink, setSavedLink] = useState("");
+  const [isOpen, setIsOpen] = useState(null);
 
   useEffect(() => {
     document.title = "Edit Opportunity - AfriVate";
@@ -68,24 +71,29 @@ export default function EditOpportunity() {
             requirementsBenefits: parsed.requirementsBenefits || "",
             aboutCompany: parsed.aboutCompany || "",
             applicationInstructions: parsed.applicationInstructions || "",
-            workModel: parsed.workModel || "Hybrid",
+            workModel: parsed.workModel || "",
             location: parsed.location || "",
             timeCommitment: parsed.timeCommitment || "",
-            opportunityType: data.opportunity_type || "volunteering",
+            opportunityType: data.opportunity_type || "",
             targetApplicants:
               data.target_applicants != null ? String(data.target_applicants) : "",
           });
+          setSavedLink(data.link || "");
+          setIsOpen(data.is_open === true ? true : data.is_open === false ? false : null);
 
-          try {
-            const savedQuestions = sessionStorage.getItem(`opportunity_questions_${id}`);
-            if (savedQuestions) setCustomQuestions(JSON.parse(savedQuestions));
-          } catch (e) {
-            console.warn("Could not parse saved questions", e);
-          }
+          const fromApi = Array.isArray(data.custom_questions) ? data.custom_questions : [];
+          const fromDescription = Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [];
+          const questions = (fromApi.length ? fromApi : fromDescription).map((question, index) => (
+            typeof question === "string"
+              ? { id: `q-${index}`, question }
+              : { id: question.id || `q-${index}`, question: question.question || "" }
+          )).filter((question) => question.question);
+          setCustomQuestions(questions);
         }
       } catch (err) {
         console.error("Error loading opportunity:", err);
         setOpportunityFound(false);
+        setLoadError(err?.status === 404 ? "" : "This opportunity could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -116,6 +124,10 @@ export default function EditOpportunity() {
       setErrorMessage("Please enter both the opportunity title and description.");
       return;
     }
+    if (!formData.opportunityType) {
+      setErrorMessage("Choose a type before saving. A missing type is not saved as volunteering.");
+      return;
+    }
 
     setSaving(true);
     setErrorMessage(null);
@@ -133,7 +145,7 @@ export default function EditOpportunity() {
         customQuestions: customQuestions,
       });
 
-      const link = createOpportunityLink(formData.title, formData.opportunityType);
+      const link = savedLink || createOpportunityLink(formData.title, formData.opportunityType);
       if (!link.startsWith("https://")) {
         throw new Error(
           "Generated opportunity link must use HTTPS. Please contact support."
@@ -146,7 +158,8 @@ export default function EditOpportunity() {
         description: combinedDesc,
         opportunity_type: formData.opportunityType,
         link,
-        is_open: true,
+        ...(isOpen === true || isOpen === false ? { is_open: isOpen } : {}),
+        custom_questions: customQuestions.map((question) => question.question).filter(Boolean),
         target_applicants: Number.isNaN(targetVal) || targetVal <= 0 ? null : targetVal,
       });
 
@@ -256,7 +269,7 @@ export default function EditOpportunity() {
         </div>
       ) : !opportunityFound ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-lg mx-auto">
-          <p className="text-gray-500 text-sm mb-4">Opportunity could not be found.</p>
+          <p className="text-gray-500 text-sm mb-4">{loadError || "Opportunity could not be found."}</p>
           <button
             onClick={() => navigate("/enabler/opportunities-posted")}
             className="bg-[#843A7F] text-white px-5 py-2.5 rounded-xl font-semibold text-xs shadow-sm hover:bg-[#6e2e6a] transition"
@@ -291,11 +304,15 @@ export default function EditOpportunity() {
                     onChange={handleInputChange}
                     className={selectCls}
                   >
+                    <option value="">Select a type</option>
                     <option value="volunteering">Volunteering</option>
                     <option value="internship">Internship</option>
                     <option value="scholarship">Scholarship</option>
-                    <option value="job">Job</option>
-                    <option value="grant">Grant</option>
+                    <option value="mentorship">Mentorship</option>
+                    <option value="fellowship">Fellowship</option>
+                    <option value="contract">Contract</option>
+                    <option value="full_time">Full-time</option>
+                    <option value="part_time">Part-time</option>
                   </select>
                   <ChevronDown
                     size={16}
@@ -422,6 +439,7 @@ export default function EditOpportunity() {
                     onChange={handleInputChange}
                     className={selectCls}
                   >
+                    <option value="">Not specified</option>
                     <option value="Hybrid">Hybrid</option>
                     <option value="Remote">Remote</option>
                     <option value="On-site">On-site</option>

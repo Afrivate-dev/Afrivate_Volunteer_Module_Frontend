@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import Pagination from "../../components/common/Pagination";
-import { opportunities, bookmarks } from "../../services/api";
+import { opportunities, bookmarks, collectPaged } from "../../services/api";
 // import {application } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
@@ -17,6 +17,23 @@ const FETCH_PAGE_SIZE = 100;
 const MAX_FETCH_PAGES = 10;
 const OPP_TYPES = ["All", "Volunteer Work", "Internship", "Mentorship"];
 const WORK_MODES = ["All", "Remote", "Hybrid", "On-site"];
+
+function sameWorkMode(stored, selected) {
+  const fold = (value) => {
+    const text = String(value || "").toLowerCase();
+    if (text.includes("hybrid")) return "hybrid";
+    if (text.includes("remote")) return "remote";
+    if (
+      text.includes("on-site") ||
+      text.includes("onsite") ||
+      text.includes("on site") ||
+      text.includes("in person") ||
+      text.includes("in-person")
+    ) return "on-site";
+    return text;
+  };
+  return fold(stored) === fold(selected) && fold(stored) !== "";
+}
 const SORT_OPTIONS = ["Latest First", "Oldest First", "A-Z"];
 
 function getPreview(text) {
@@ -33,12 +50,12 @@ function mapOpp(item) {
   const parsed = parseDescription(item.description || "");
   return {
     id: String(item.id), title: item.title, company: getOrgName(item),
-    type: item.opportunity_type || "Volunteering",
+    type: item.opportunity_type || "Type not recorded",
     location: item.location || parsed.location || "",
     workMode: item.work_mode || parsed.workModel || "",
     timeCommitment: item.time_commitment || parsed.timeCommitment || "",
     description: getPreview(item.description || ""),
-    status: item.is_open ? "Currently Active" : "Closed",
+    status: item.is_open === true ? "Currently Active" : item.is_open === false ? "Closed" : "Status not recorded",
     postedAt: item.posted_at || "",
     // Scraped listings (is_external) are applied to on the original site.
     external: !!item.is_external,
@@ -97,7 +114,8 @@ const AvailableOpportunities = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Search text carried over from the dashboard search bar, if any.
-  const [search, setSearch] = useState(location.state?.search || "");
+  const querySearch = new URLSearchParams(location.search).get("search") || "";
+  const [search, setSearch] = useState(location.state?.search || querySearch);
   const [filterType, setFilterType] = useState("All");
   const [filterMode, setFilterMode] = useState("All");
   const [sort, setSort] = useState("Latest First");
@@ -112,10 +130,12 @@ const AvailableOpportunities = () => {
     if (fromHero) {
       setSearch(fromHero);
       sessionStorage.removeItem("discoverQuery");
+    } else if (querySearch) {
+      setSearch(querySearch);
     } else if (location.state?.search) {
       setSearch(location.state.search);
     }
-  }, [location.state]);
+  }, [location.state, querySearch]);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadOpportunities = useCallback(async () => {
@@ -134,13 +154,14 @@ const AvailableOpportunities = () => {
     try {
       const api = await import("../../services/api");
       if (!api.getAccessToken()) return;
-      const data = await bookmarks.opportunitiesSavedList();
-      const raw = Array.isArray(data) ? data : data?.results || [];
+      const raw = await collectPaged((page) => bookmarks.opportunitiesSavedList({ page, page_size: 50 }));
       setSavedIds(new Set(raw.map((r) => {
         const oid = r.opportunity_id ?? (typeof r.opportunity === "number" || typeof r.opportunity === "string" ? r.opportunity : r.opportunity?.id);
         return oid != null ? String(oid) : null;
       }).filter(Boolean)));
-    } catch {}
+    } catch {
+      setToast({ isOpen: true, message: "Saved opportunities could not be loaded.", type: "error" });
+    }
   }, []);
 
   useEffect(() => {
@@ -175,7 +196,10 @@ const AvailableOpportunities = () => {
       .toLowerCase();
     const matchesSearch = !search || haystack.includes(search.toLowerCase());
     const matchesType = filterType === "All" || o.type.toLowerCase().includes(filterType.toLowerCase().split(" ")[0]);
-    const matchesMode = filterMode === "All" || o.workMode.toLowerCase() === filterMode.toLowerCase();
+    const matchesMode =
+      filterMode === "All" ||
+      sameWorkMode(o.workMode, filterMode) ||
+      sameWorkMode(`${o.location} ${o._raw?.description || ""}`, filterMode);
     return matchesSearch && matchesType && matchesMode;
   });
   if (sort === "A-Z") filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));

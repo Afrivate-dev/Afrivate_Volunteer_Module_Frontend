@@ -87,6 +87,11 @@ const EditProfile = () => {
   });
 
   const handleSave = async () => {
+    const name = (formData.name || "").trim();
+    if (!name) {
+      setToast({ isOpen: true, message: "An organisation name is needed before this profile can be saved.", type: "error" });
+      return;
+    }
     setSaving(true);
     try {
       const filteredLinks = socialLinks
@@ -94,7 +99,7 @@ const EditProfile = () => {
         .filter((l) => l.platform_name || l.platform_url);
       const useRest = socialLinksHaveRestIds(initialSocialLinksRef.current) || socialLinksHaveRestIds(filteredLinks);
       const payload = {
-        name: formData.name || "Enabler",
+        name,
         employees: formData.employees || null,
         role: formData.role || null,
         base_details: {

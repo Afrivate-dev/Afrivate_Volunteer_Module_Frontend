@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAccessToken } from "../services/api";
 
 const NotFound = () => {
   const navigate = useNavigate();
+  useEffect(() => {
+    document.title = "Page not found - AfriVate";
+  }, []);
   // Logged-in users go back to their dashboard (RoleRedirect picks the right
   // one); visitors go to the landing page.
   const isLoggedIn = Boolean(getAccessToken());
