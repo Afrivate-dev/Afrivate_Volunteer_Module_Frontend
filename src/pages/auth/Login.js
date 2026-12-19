@@ -111,6 +111,7 @@ const Login = () => {
       const data = await api.auth.login({
         username_or_email: formData.email.trim(),
         password: formData.password,
+        remember: Boolean(formData.rememberMe),
       });
 
       const finished = await finishLoginSession({
@@ -337,27 +338,32 @@ const Login = () => {
               )}
 
               {/* Remember me & Forgot Password Row */}
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    name="rememberMe"
-                    checked={formData.rememberMe}
-                    onChange={handleChange}
-                    className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
-                  />
-                  <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
-                </label>
+              <div className="pt-1">
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      name="rememberMe"
+                      checked={formData.rememberMe}
+                      onChange={handleChange}
+                      className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
+                    />
+                    <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
+                  </label>
 
-                {!passwordless && (
-                  <Link
-                    to="/forgot-password"
-                    className="text-xs sm:text-sm font-bold hover:underline"
-                    style={{ color: BRAND_PURPLE }}
-                  >
-                    Forgot Password?
-                  </Link>
-                )}
+                  {!passwordless && (
+                    <Link
+                      to="/forgot-password"
+                      className="text-xs sm:text-sm font-bold hover:underline"
+                      style={{ color: BRAND_PURPLE }}
+                    >
+                      Forgot Password?
+                    </Link>
+                  )}
+                </div>
+                <p className="text-xs text-gray-500 mt-1.5 pl-6">
+                  Keep me signed in on this browser after it is closed.
+                </p>
               </div>
 
               {/* Server Error display */}
