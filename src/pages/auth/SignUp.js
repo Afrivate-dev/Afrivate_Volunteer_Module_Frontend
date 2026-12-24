@@ -193,14 +193,14 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBFC] flex items-center justify-center p-3 sm:p-6 lg:p-8 xl:p-12 font-sans">
-      <div className="max-w-[1260px] xl:max-w-[1340px] w-full min-h-[680px] lg:min-h-[740px] xl:min-h-[780px] bg-white rounded-[36px] sm:rounded-[44px] lg:rounded-[48px] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#FBFBFC] flex items-center justify-center p-3 sm:p-6 lg:p-8 xl:p-12 lg:h-screen lg:overflow-hidden font-sans">
+      <div className="max-w-[1260px] xl:max-w-[1340px] w-full min-h-[680px] lg:min-h-0 lg:h-[calc(100vh-4rem)] xl:h-[calc(100vh-6rem)] bg-white rounded-[36px] sm:rounded-[44px] lg:rounded-[48px] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
 
         {/* ══════════════════════════════════════════════════════
             LEFT HERO PANEL
         ══════════════════════════════════════════════════════ */}
         <div
-          className="w-full lg:w-[46%] xl:w-[45%] p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
+          className="w-full lg:w-[46%] xl:w-[45%] lg:h-full lg:min-h-0 p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-start relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
           style={{ backgroundColor: BRAND_PURPLE }}
         >
           {/* Circular back button */}
@@ -215,13 +215,13 @@ const SignUp = () => {
           </div>
 
           {/* Heading & Image Card */}
-          <div className="relative z-10 my-6 sm:my-8">
+          <div className="relative z-10 mt-6 sm:mt-8 flex flex-col lg:flex-1 lg:min-h-0">
             <h2 className="text-white text-3xl sm:text-4xl lg:text-[38px] xl:text-[42px] font-bold leading-tight mb-7 sm:mb-8">
               Your next chapter<br />starts here.
             </h2>
 
             {/* Photo Card */}
-            <div className="w-full h-[280px] sm:h-[320px] lg:h-[360px] xl:h-[400px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-white/20 shadow-xl relative bg-white/10">
+            <div className="w-full h-[220px] sm:h-[260px] lg:h-auto lg:flex-1 lg:min-h-[240px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-white/20 shadow-xl relative bg-white/10">
               <img
                 src={heroImage}
                 alt="Woman working on laptop"
@@ -245,8 +245,8 @@ const SignUp = () => {
         {/* ══════════════════════════════════════════════════════
             RIGHT FORM PANEL
         ══════════════════════════════════════════════════════ */}
-        <div className="w-full lg:w-[54%] xl:w-[55%] p-8 sm:p-12 lg:p-14 xl:p-16 flex flex-col justify-center bg-white">
-          <div className="w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] mx-auto">
+        <div className="w-full lg:w-[54%] xl:w-[55%] lg:h-full p-8 sm:p-12 lg:p-10 xl:p-12 flex flex-col justify-start bg-white lg:overflow-y-auto">
+          <div className="w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] mx-auto lg:my-auto">
             {/* Title */}
             <h1
               className="text-center font-bold text-2xl sm:text-3xl lg:text-[32px] uppercase tracking-wider mb-7 sm:mb-8"
