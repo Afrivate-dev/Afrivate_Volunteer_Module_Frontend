@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import * as api from '../services/api';
+import { enablerProfileComplete, pathfinderProfileComplete } from '../utils/profileComplete';
 
 const UserContext = createContext();
 
@@ -18,7 +19,8 @@ function normalizeEnablerProfile(data) {
     id: data.id,
     name: data.name || base.contact_email || 'Name not recorded',
     role: 'Enabler',
-    hasProfile: true,
+    email: base.contact_email || '',
+    hasProfile: enablerProfileComplete(data),
     profileCompletion: null,
     profileViews: null,
     earningsThisMonth: null,
@@ -36,7 +38,8 @@ function normalizePathfinderProfile(data) {
     id: data.id,
     name,
     role: 'Pathfinder',
-    hasProfile: true,
+    email: base.contact_email || '',
+    hasProfile: pathfinderProfileComplete(data),
     profileCompletion: null,
     profileViews: null,
     earningsThisMonth: null,

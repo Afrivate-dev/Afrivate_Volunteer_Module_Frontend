@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
 import { bookmarks, profile, opportunities } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
@@ -95,8 +94,7 @@ const PathfinderProfile = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
+        <div className="pt-4 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
       </div>
     );
   }
@@ -104,8 +102,7 @@ const PathfinderProfile = () => {
   if (!pathfinder) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 text-center">
+        <div className="pt-4 text-center">
           <p className="text-gray-500 mb-4">{error || "No volunteer profile found."}</p>
           <button onClick={() => navigate("/enabler/recommendations")} className="text-[#8D4087] font-semibold hover:underline">Back to recommendations</button>
         </div>
@@ -130,8 +127,7 @@ const PathfinderProfile = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">

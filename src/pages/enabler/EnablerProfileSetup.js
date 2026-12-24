@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText, Paperclip } from "lucide-react";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
 import { profile, getApiErrorMessage } from "../../services/api";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
@@ -17,7 +15,7 @@ const EnablerProfileSetup = () => {
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   useEffect(() => {
-    document.title = "Enabler Profile Setup - AfriVate";
+    document.title = "Organisation Profile Setup - AfriVate";
   }, []);
 
   const [formData, setFormData] = useState({
@@ -33,8 +31,6 @@ const EnablerProfileSetup = () => {
     employees: "",
     role: "",
     social_links: [],
-    document: null,
-    document_name: "",
   });
 
   useEffect(() => {
@@ -72,19 +68,6 @@ const EnablerProfileSetup = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleFileChange = (e, fieldName) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setFormData(prev => ({
-      ...prev,
-      [fieldName]: file,
-      // Prefill the document name from the file name unless the user already typed one
-      ...(fieldName === 'document' && !prev.document_name.trim()
-        ? { document_name: file.name.replace(/\.[^/.]+$/, "") }
-        : {}),
-    }));
   };
 
   const handleProceed = async () => {
@@ -158,25 +141,6 @@ const EnablerProfileSetup = () => {
 
       if (!saved) throw new Error("Failed to save profile");
 
-      if (formData.document) {
-        try {
-          const fd = new FormData();
-          const docName = formData.document_name.trim()
-            || formData.document.name.replace(/\.[^/.]+$/, "");
-          if (!docName) {
-            setToast({ isOpen: true, message: "Your profile was saved, but the document needs a name before it can be uploaded.", type: "error" });
-            return;
-          }
-          fd.append("document_name", docName);
-          fd.append("document", formData.document);
-          await profile.credentialsCreate(fd);
-        } catch (docErr) {
-          console.error("Error uploading document:", docErr);
-          setToast({ isOpen: true, message: "Your profile was saved, but the document could not be uploaded.", type: "error" });
-          return;
-        }
-      }
-
       navigate('/enabler/dashboard');
     } catch (err) {
       console.error("Error saving profile:", err);
@@ -214,8 +178,7 @@ const EnablerProfileSetup = () => {
   if (initialLoading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <EnablerNavbar />
-        <div className="pt-16 flex justify-center items-center min-h-[60vh]">
+        <div className="flex justify-center items-center min-h-[60vh]">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
       </div>
@@ -224,7 +187,6 @@ const EnablerProfileSetup = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
       <Toast
         isOpen={toast.isOpen}
         message={toast.message}
@@ -233,10 +195,10 @@ const EnablerProfileSetup = () => {
       />
 
       {/* Purple gradient header */}
-      <div className="pt-16">
+      <div>
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-2xl mx-auto">
-            <h1 className="text-2xl font-bold text-white mb-1">Enabler Profile Setup</h1>
+            <h1 className="text-2xl font-bold text-white mb-1">Organisation Profile Setup</h1>
             <p className="text-purple-200 text-sm">Complete your profile to connect with volunteers</p>
           </div>
         </div>
@@ -407,39 +369,10 @@ const EnablerProfileSetup = () => {
                 placeholder="e.g. CEO, Programme Manager" className={inputCls} required />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Upload Document</label>
-              <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center">
-                <input type="file" accept=".pdf,.doc,.docx,.png,.jpeg,.jpg,.svg"
-                  onChange={(e) => handleFileChange(e, 'document')}
-                  className="hidden" id="document-upload" />
-                <label htmlFor="document-upload" className="cursor-pointer">
-                  {formData.document ? (
-                    <div>
-                      <div className="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center mx-auto mb-2">
-                        <FileText size={20} className="text-[#8D4087]" />
-                      </div>
-                      <p className="text-xs text-gray-600 font-medium">{formData.document.name}</p>
-                      <p className="text-xs text-[#8D4087] mt-1">Click to change</p>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mx-auto mb-2">
-                        <Paperclip size={20} className="text-gray-400" />
-                      </div>
-                      <p className="text-sm font-semibold text-gray-700 mb-0.5">Upload ID or Business Document</p>
-                      <p className="text-xs text-gray-400">PDF, MS Word, PNG, JPEG, SVG</p>
-                    </div>
-                  )}
-                </label>
-              </div>
-              {formData.document && (
-                <div className="mt-3">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Document Name</label>
-                  <input type="text" name="document_name" value={formData.document_name} onChange={handleInputChange}
-                    placeholder="e.g. Business Registration, Tax Certificate" className={inputCls} />
-                </div>
-              )}
+            <div className="rounded-xl border border-purple-100 bg-purple-50 px-4 py-3">
+              <p className="text-sm text-gray-700">
+                CAC certificates and other verification files are uploaded in the Verification Center after this profile is saved. They are not stored as volunteer credentials.
+              </p>
             </div>
 
             {missingFields().length > 0 && (

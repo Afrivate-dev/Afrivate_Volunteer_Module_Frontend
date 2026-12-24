@@ -9,7 +9,7 @@ export default function EnablerProfile() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    document.title = "Organizational Profile - AfriVate";
+    document.title = "Organisational Profile - AfriVate";
     let cancelled = false;
     profile
       .enablerGet()
@@ -42,11 +42,11 @@ export default function EnablerProfile() {
   ].filter(([, value]) => value);
 
   return (
-    <OrganizationLayout activeItem="Organizational Profile">
+    <OrganizationLayout activeItem="Organisational Profile">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <span className="text-xs font-semibold text-gray-500 block mb-1">Organizational Profile</span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Organizational Profile</h1>
+          <span className="text-xs font-semibold text-gray-500 block mb-1">Organisational Profile</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Organisational Profile</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">The details volunteers see about your organization.</p>
         </div>
         <Link

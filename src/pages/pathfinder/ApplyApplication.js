@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import apiClient, { opportunities, applications, getApiErrorMessage } from "../../services/api";
 import { parseDescription } from "../../utils/descriptionUtils";
+import { APPLY_CV_HINT, validateMaxFileSize } from "../../utils/documentLimits";
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
 const textareaCls = inputCls + " resize-none";
@@ -256,16 +256,14 @@ const ApplyApplication = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <NavBar />
-        <div className="pt-20 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
+        <div className="pt-4 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <NavBar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8 flex items-center gap-4">
           <button onClick={() => navigate(-1)}
@@ -376,9 +374,20 @@ const ApplyApplication = () => {
                 <p className="font-semibold text-gray-700 mb-1">
                   {credentials.length > 0 ? "Or upload a new file" : "Upload your file or drag it here"}
                 </p>
-                <p className="text-xs text-gray-400">Accepted formats: PDF, DOCX (max 10MB)</p>
+                <p className="text-xs text-gray-400">{APPLY_CV_HINT}</p>
                 <input type="file" accept=".pdf,.doc,.docx" ref={fileInputRef}
-                  onChange={(e) => { const f = e.target.files?.[0] || null; setCvFile(f); if (f) setSelectedCredId(null); }} className="hidden" />
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    if (!f) return;
+                    const sizeError = validateMaxFileSize(f);
+                    if (sizeError) {
+                      setToast({ isOpen: true, message: sizeError, type: "error" });
+                      e.target.value = "";
+                      return;
+                    }
+                    setCvFile(f);
+                    setSelectedCredId(null);
+                  }} className="hidden" />
               </label>
             )}
           </div>

@@ -15,6 +15,8 @@ This is the current map of the volunteer frontend. Older copies of the same map 
 
 Set `REACT_APP_API_BASE_URL` to the API host above. The frontend falls back to that host when the variable is missing.
 
+The free API sleeps after idle time. The site pings `/api/health/` when it opens, and again every 10 minutes while the tab is visible, so signup and login are less likely to wait for Render to start the server.
+
 ## Who uses it
 
 The API role string is `pathfinder`. The screen copy says Volunteer.

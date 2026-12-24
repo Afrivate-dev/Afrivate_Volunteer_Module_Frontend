@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, Eye, EyeOff, User } from "lucide-react";
+import { Calendar, ChevronLeft, Eye, EyeOff, User } from "lucide-react";
 import api, { getApiErrorMessage } from "../../services/api";
 import { GoogleAuthButton } from "../../components/auth/GoogleAuthButton";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
@@ -174,7 +174,8 @@ const SignUp = () => {
         navigate(
           role === "enabler"
             ? "/enabler/profile-setup"
-            : "/pathfinder/profile-setup"
+            : "/pathfinder/profile-setup",
+          { state: { mode: "edit" } }
         );
         return;
       }
@@ -254,63 +255,6 @@ const SignUp = () => {
               SIGN UP
             </h1>
 
-            <div className="space-y-3 mb-4">
-              <div>
-                <label htmlFor="dateOfBirth" className="block text-xs font-semibold text-gray-600 mb-1.5">
-                  Date of birth
-                </label>
-                <input
-                  id="dateOfBirth"
-                  type="date"
-                  name="dateOfBirth"
-                  value={formData.dateOfBirth}
-                  onChange={handleChange}
-                  max={new Date().toISOString().slice(0, 10)}
-                  className={`w-full px-5 py-3.5 rounded-2xl text-[15px] outline-none border ${
-                    errors.dateOfBirth ? "border-red-400" : "border-gray-200"
-                  }`}
-                />
-                <p className="text-[11px] text-gray-400 mt-1.5 pl-1">We use your date of birth to confirm you are 18 or older.</p>
-                {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1.5 pl-1">{errors.dateOfBirth}</p>}
-              </div>
-              <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  name="acceptedTerms"
-                  checked={formData.acceptedTerms}
-                  onChange={handleChange}
-                  className="mt-0.5 w-4 h-4 rounded border-gray-300 accent-[#843A7F]"
-                />
-                <span className="text-xs sm:text-sm text-gray-600">
-                  I agree to the{" "}
-                  <Link to="/terms" className="text-[#843A7F] font-semibold hover:underline">Terms of Use</Link>
-                  {" "}and{" "}
-                  <Link to="/privacy" className="text-[#843A7F] font-semibold hover:underline">Privacy Policy</Link>.
-                </span>
-              </label>
-              {errors.acceptedTerms && <p className="text-red-500 text-xs pl-1">{errors.acceptedTerms}</p>}
-            </div>
-
-            {/* Google / Gmail Button */}
-            <div className="w-full mb-4">
-              <GoogleAuthButton
-                mode="signup"
-                role={formData.userType}
-                dateOfBirth={formData.dateOfBirth}
-                acceptedTerms={formData.acceptedTerms}
-                buttonText="Sign up with Google"
-                onError={setServerError}
-                className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
-              />
-            </div>
-
-            {/* Divider */}
-            <div className="flex items-center my-4">
-              <div className="flex-1 border-t border-gray-200"></div>
-              <span className="px-3.5 text-xs text-gray-400 font-medium">Or</span>
-              <div className="flex-1 border-t border-gray-200"></div>
-            </div>
-
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Role Toggle Pills - placed at the top */}
@@ -379,6 +323,55 @@ const SignUp = () => {
                 error={errors.confirmPassword}
               />
 
+              <div className={`rounded-2xl border px-4 py-4 sm:px-5 sm:py-4.5 transition-all ${
+                errors.dateOfBirth
+                  ? "border-red-300 bg-red-50/40"
+                  : formData.dateOfBirth
+                  ? "border-transparent bg-[#EEF3FA]"
+                  : "border-gray-200 bg-[#FBFBFC]"
+              }`}>
+                <label htmlFor="dateOfBirth" className="flex items-center gap-2 text-xs font-semibold text-gray-600 mb-2">
+                  <span className="w-7 h-7 rounded-xl bg-white border border-purple-100 text-[#843A7F] flex items-center justify-center shadow-2xs">
+                    <Calendar size={14} />
+                  </span>
+                  Date of birth
+                </label>
+                <input
+                  id="dateOfBirth"
+                  type="date"
+                  name="dateOfBirth"
+                  value={formData.dateOfBirth}
+                  onChange={handleChange}
+                  max={new Date().toISOString().slice(0, 10)}
+                  className={`w-full px-4 py-3 rounded-xl text-[15px] outline-none bg-white border transition-all ${
+                    errors.dateOfBirth
+                      ? "border-red-400 focus:ring-2 focus:ring-red-400/20"
+                      : "border-gray-200 focus:border-[#843A7F] focus:ring-2 focus:ring-[#843A7F]/15"
+                  }`}
+                />
+                <p className="mt-2.5 rounded-xl bg-white/80 border border-purple-100 px-3 py-2 text-[11px] sm:text-xs text-[#843A7F] font-medium leading-relaxed">
+                  We use your date of birth to confirm you are 18 or older.
+                </p>
+                {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1.5 pl-1">{errors.dateOfBirth}</p>}
+              </div>
+
+              <label className="flex items-start gap-2.5 cursor-pointer select-none rounded-2xl border border-gray-100 bg-white px-4 py-3">
+                <input
+                  type="checkbox"
+                  name="acceptedTerms"
+                  checked={formData.acceptedTerms}
+                  onChange={handleChange}
+                  className="mt-0.5 w-4 h-4 rounded border-gray-300 accent-[#843A7F]"
+                />
+                <span className="text-xs sm:text-sm text-gray-600">
+                  I agree to the{" "}
+                  <Link to="/terms" className="text-[#843A7F] font-semibold hover:underline">Terms of Use</Link>
+                  {" "}and{" "}
+                  <Link to="/privacy" className="text-[#843A7F] font-semibold hover:underline">Privacy Policy</Link>.
+                </span>
+              </label>
+              {errors.acceptedTerms && <p className="text-red-500 text-xs pl-1">{errors.acceptedTerms}</p>}
+
               {/* Remember Me */}
               <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
                 <input
@@ -394,11 +387,6 @@ const SignUp = () => {
                 Keep me signed in on this browser after it is closed.
               </p>
 
-              {/* Server error */}
-              {serverError && (
-                <p className="text-red-500 text-center text-xs sm:text-sm font-semibold pt-1">{serverError}</p>
-              )}
-
               {/* Submit Button */}
               <button
                 type="submit"
@@ -411,6 +399,28 @@ const SignUp = () => {
                 {loading ? "Processing…" : "Proceed"}
               </button>
             </form>
+
+            <div className="flex items-center my-5">
+              <div className="flex-1 border-t border-gray-200"></div>
+              <span className="px-3.5 text-xs text-gray-400 font-medium">Or continue with</span>
+              <div className="flex-1 border-t border-gray-200"></div>
+            </div>
+
+            <div className="w-full rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_8px_20px_-12px_rgba(132,58,127,0.28)]">
+              <GoogleAuthButton
+                mode="signup"
+                role={formData.userType}
+                dateOfBirth={formData.dateOfBirth}
+                acceptedTerms={formData.acceptedTerms}
+                remember={formData.rememberMe}
+                buttonText="Sign up with Google"
+                onError={setServerError}
+                className="py-3 px-4 rounded-xl text-[15px] sm:text-[16px]"
+              />
+            </div>
+            {serverError && (
+              <p className="text-red-500 text-center text-xs sm:text-sm font-semibold mt-3">{serverError}</p>
+            )}
 
             {/* Login Link */}
             <p className="mt-6 text-xs sm:text-sm text-center text-gray-600 font-medium">

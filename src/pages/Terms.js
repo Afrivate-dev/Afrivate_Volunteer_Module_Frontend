@@ -106,7 +106,7 @@ export default function Terms() {
           <h2 className="text-xl font-bold text-[#8D4087] mb-3">8. Law and contact</h2>
           <p className="text-gray-700 leading-relaxed">
             These terms are governed by the laws of the Federal Republic of Nigeria. Questions:
-            support@afrivate.africa.
+            info@afrivate.africa.
           </p>
         </section>
       </main>

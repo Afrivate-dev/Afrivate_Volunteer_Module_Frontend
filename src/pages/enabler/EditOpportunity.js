@@ -197,7 +197,7 @@ export default function EditOpportunity() {
   };
 
   return (
-    <OrganizationLayout activeItem="Volunteer Engagements">
+    <OrganizationLayout activeItem="Posted Opportunities">
       {/* ══════════════════════════════════════════════════════
           PAGE HEADER & BACK LINK
       ══════════════════════════════════════════════════════ */}

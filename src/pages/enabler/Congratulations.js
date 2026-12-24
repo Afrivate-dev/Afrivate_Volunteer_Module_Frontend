@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import EnablerNavbar from '../../components/auth/EnablerNavbar';
 import { clearDraftOrgId } from '../../utils/orgDraft';
 import { Clock } from 'lucide-react';
 
@@ -19,9 +18,8 @@ export default function Congratulations() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans">
-      <EnablerNavbar />
 
-      <div className="flex-1 flex items-center justify-center px-4 py-12 pt-20">
+      <div className="flex-1 flex items-center justify-center px-4 py-12 pt-4">
         <div className="bg-white rounded-[28px] border border-gray-100/90 shadow-sm max-w-[480px] w-full px-6 py-9 sm:px-10 sm:py-11 text-center transition-all animate-in fade-in zoom-in-95 duration-200">
           {/* Header Title */}
           <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 tracking-tight mb-3">

@@ -64,7 +64,7 @@ export default function EnablerDashboard() {
   const [recentActivities, setRecentActivities] = useState([]);
 
   useEffect(() => {
-    document.title = "Overview - Organization - AfriVate";
+    document.title = "Overview - Organisation - AfriVate";
   }, []);
 
   useEffect(() => {

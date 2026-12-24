@@ -15,6 +15,10 @@ const BASE_URL = (
 
 const API_PREFIX = process.env.REACT_APP_API_PREFIX ?? "/api";
 
+export function getApiBaseUrl() {
+  return BASE_URL;
+}
+
 /** Flatten nested validation errors (e.g. { base_details: { contact_email: ["Required."] } }) into one string. */
 function flattenValidationErrors(obj, prefix = "") {
   const parts = [];
@@ -279,8 +283,8 @@ export async function downloadAccountData() {
  * Google: send `{ token: "<google_id_token>" }` from the SDK. Signup uses role-specific routes;
  * login tries both role endpoints and keeps the first success (avoids enabler-only fail after pathfinder 400).
  */
-export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth }) {
-  const data = { token: idToken };
+export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth, remember }) {
+  const data = { token: idToken, remember: Boolean(remember) };
   if (dateOfBirth) data.date_of_birth = dateOfBirth;
   if (mode === "signup") {
     if (role === "enabler") {
@@ -299,6 +303,9 @@ export async function googleAuthWithRole({ idToken, mode, role, dateOfBirth }) {
       return await call();
     } catch (err) {
       lastErr = err;
+      // A missing birthday means this Google email has no account yet. Trying the
+      // other role would only repeat the same 400.
+      if (err.body && err.body.date_of_birth) throw err;
       if (err.status !== 400 && err.status !== 404) throw err;
     }
   }

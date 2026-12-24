@@ -107,7 +107,7 @@ const VerifyOTP = () => {
             api.getRole() === "enabler"
               ? "/enabler/profile-setup"
               : "/pathfinder/profile-setup",
-            { replace: true }
+            { replace: true, state: { mode: "edit" } }
           );
           return;
         }
@@ -277,10 +277,10 @@ const VerifyOTP = () => {
           </div>
 
           <Link
-            to="/login"
+            to={flow === "registration" ? "/signup" : "/login"}
             className="text-xs sm:text-sm text-gray-400 hover:text-[#843A7F] transition-colors font-medium mt-1"
           >
-            ← Back to login
+            {flow === "registration" ? "← Back to signup" : "← Back to login"}
           </Link>
         </div>
 

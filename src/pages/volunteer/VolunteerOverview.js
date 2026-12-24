@@ -45,28 +45,21 @@ export default function VolunteerOverview() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [engRes, credRes, pfRes] = await Promise.allSettled([
+        const [engRes, pfRes] = await Promise.allSettled([
           collectPaged((page) => engagementsApi.list({ page, page_size: 50 })),
-          collectPaged((page) => profileApi.credentialsList({ page, page_size: 50 })),
           profileApi.pathfinderGet(),
         ]);
 
         const engagementsFailed = engRes.status !== "fulfilled";
-        const credentialsFailed = credRes.status !== "fulfilled";
         const profileFailed = pfRes.status !== "fulfilled";
         const notes = [];
         if (engagementsFailed) notes.push("Your engagements could not be loaded.");
-        if (credentialsFailed) notes.push("Your credentials could not be loaded.");
         if (profileFailed) notes.push("Your profile could not be loaded.");
         setLoadNote(notes.join(" "));
 
         const engList =
           !engagementsFailed && Array.isArray(engRes.value)
             ? engRes.value
-            : [];
-        const credList =
-          !credentialsFailed && Array.isArray(credRes.value)
-            ? credRes.value
             : [];
         const pfData =
           !profileFailed && pfRes.value ? pfRes.value : null;
@@ -94,7 +87,7 @@ export default function VolunteerOverview() {
 
         setStats({
           verifiedEngagements: engagementsFailed ? null : verified.length,
-          credentialsEarned: credentialsFailed ? null : credList.length,
+          credentialsEarned: engagementsFailed ? null : verified.length,
           verifiedHours: engagementsFailed ? null : hours,
           pendingConfirmations: engagementsFailed ? null : pending.length,
         });
@@ -604,7 +597,7 @@ export default function VolunteerOverview() {
 
                         <div className="mt-3">
                           <button
-                            onClick={() => navigate("/volunteer/credentials")}
+                            onClick={() => navigate(item.certificate_id ? `/verify/${item.certificate_id}` : "/volunteer/credentials")}
                             className="border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition shadow-2xs cursor-pointer"
                           >
                             View credential

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import EnablerNavbar from '../../components/auth/EnablerNavbar';
 import { Clock } from 'lucide-react';
 
 export default function Submitted() {
@@ -8,7 +7,6 @@ export default function Submitted() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans">
-      <EnablerNavbar />
 
       <div className="flex-1 flex items-center justify-center px-4 py-12 pt-24">
         <div className="bg-white rounded-[28px] border border-gray-100/90 shadow-sm max-w-[420px] w-full px-8 py-10 sm:px-10 sm:py-12 text-center animate-in fade-in zoom-in-95 duration-200">

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Award } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
-import { collectPaged, engagements, profile } from "../../services/api";
+import { collectPaged, engagements } from "../../services/api";
 
 export default function VolunteerCredentials() {
   const navigate = useNavigate();
@@ -25,20 +25,15 @@ export default function VolunteerCredentials() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [engRes, credRes] = await Promise.allSettled([
+        const [engRes] = await Promise.allSettled([
           collectPaged((page) => engagements.list({ page, page_size: 50 })),
-          profile.credentialsListAll(),
         ]);
 
         const engagementsFailed = engRes.status !== "fulfilled";
-        const documentsFailed = credRes.status !== "fulfilled";
         const engList =
           !engagementsFailed && Array.isArray(engRes.value) ? engRes.value : [];
-        const credDocs =
-          !documentsFailed && Array.isArray(credRes.value) ? credRes.value : [];
         const notes = [];
         if (engagementsFailed) notes.push("Verified engagements could not be loaded.");
-        if (documentsFailed) notes.push("Uploaded documents could not be loaded.");
         setLoadNote(notes.join(" "));
 
         const attested = engList.filter(
@@ -84,35 +79,7 @@ export default function VolunteerCredentials() {
           };
         });
 
-        const mappedDocs = credDocs.map((doc, idx) => {
-          const rawDate = doc.created_at;
-          const issuedDate = rawDate
-            ? new Date(rawDate).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
-            : "—";
-
-          return {
-            id: `doc-${doc.id || idx}`,
-            orgBadge: "CR",
-            badgeBg: "bg-purple-50 text-purple-800",
-            status: "Active",
-            statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
-            dotCls: "bg-emerald-500",
-            isRevoked: false,
-            type: doc.is_verified ? "VERIFIED DOCUMENT" : "UPLOADED DOCUMENT",
-            title: doc.document_name || "Document",
-            issuer: doc.is_verified ? "AfriVate" : "Not verified yet",
-            issuedDate,
-            verificationCode: "",
-            hours: doc.is_verified ? "Verified document" : "Uploaded, not verified",
-            skills: [],
-          };
-        });
-
-        setCredentialsList([...mappedAttested, ...mappedDocs]);
+        setCredentialsList(mappedAttested);
       } catch (e) {
         console.warn("Could not load volunteer credentials", e);
         setCredentialsList([]);
