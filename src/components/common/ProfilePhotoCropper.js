@@ -115,7 +115,7 @@ export default function ProfilePhotoCropper({ file, onCancel, onConfirm }) {
               <img
                 ref={imgRef}
                 src={src}
-                alt="Photo to crop"
+                alt="Crop preview"
                 draggable={false}
                 onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
                 className="absolute max-w-none select-none pointer-events-none"
