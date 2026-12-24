@@ -2,7 +2,7 @@ import api, { getApiErrorMessage } from "../../services/api";
 
 /** Same-origin paths we may restore after RequireAuth → login. */
 export const RETURN_PATH_ALLOW =
-  /^\/(pathf|pathfinder|enabler|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|verify-otp|set-password|support)(\/|$|\?)/;
+  /^\/(pathf|pathfinder|enabler|volunteer|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|verify-otp|set-password|support)(\/|$|\?)/;
 
 /**
  * Store tokens from a successful login response, resolve role from the API,

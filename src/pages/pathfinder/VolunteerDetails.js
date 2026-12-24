@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import NavBar from "../../components/auth/Navbar";
 import FormattedText from "../../components/common/FormattedText";
 import Toast from "../../components/common/Toast";
 import ShareMenu from "../../components/common/ShareMenu";
@@ -273,8 +272,7 @@ const VolunteerDetails = () => {
   if (notFound) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <NavBar />
-        <div className="pt-20 px-4 py-20 text-center">
+        <div className="pt-4 px-4 py-20 text-center">
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
           <p className="text-xl font-bold text-gray-800 mb-2">This role could not be found</p>
           <p className="text-gray-500 mb-6">It may have been removed, or the link may be wrong.</p>
@@ -290,8 +288,7 @@ const VolunteerDetails = () => {
   if (loadError) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <NavBar />
-        <div className="pt-20 px-4 py-20 text-center">
+        <div className="pt-4 px-4 py-20 text-center">
           <p className="text-xl font-bold text-gray-800 mb-2">{loadError}</p>
           <p className="text-gray-500 mb-6">Refresh the page to try again.</p>
           <button onClick={() => navigate(getAccessToken() ? "/available-opportunities" : "/")}
@@ -306,8 +303,7 @@ const VolunteerDetails = () => {
   if (loading || !jobData) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <NavBar />
-        <div className="pt-20 flex justify-center">
+        <div className="pt-4 flex justify-center">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
       </div>
@@ -316,8 +312,7 @@ const VolunteerDetails = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <NavBar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-5xl mx-auto">

@@ -104,7 +104,7 @@ export default function OpportunitiesPosted() {
   };
 
   return (
-    <OrganizationLayout activeItem="Volunteer Engagements">
+    <OrganizationLayout activeItem="Posted Opportunities">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 sm:mb-6">
         <div>
           <span className="text-xs font-semibold text-gray-500 block mb-1">

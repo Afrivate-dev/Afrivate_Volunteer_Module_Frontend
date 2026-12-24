@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Bell, Menu } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bell } from "lucide-react";
 import { useUser } from "../context/UserContext";
 import { collectPaged, notifications } from "../services/api";
 import { getSafeExternalUrl } from "../utils/opportunityUtils";
-import purpleLogo from "../Assets/newLogo.svg";
 
 const BRAND_PURPLE = "#843A7F";
 
 export default function Notifications() {
-  const navigate = useNavigate();
   const { user } = useUser();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,10 +15,6 @@ export default function Notifications() {
   const [busy, setBusy] = useState(false);
 
   const canMarkRead = Boolean(user);
-  const isEnabler =
-    user?.role === "Enabler" ||
-    user?.role === "organization" ||
-    user?.user_type === "enabler";
 
   const fetchNotifications = async () => {
     setLoading(true);
@@ -81,56 +75,8 @@ export default function Notifications() {
     (item) => item.current_user_read === false
   ).length;
 
-  const handleBackOrMenu = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate(isEnabler ? "/enabler/dashboard" : "/volunteer/dashboard");
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#FBFBFC] font-sans antialiased text-gray-900 flex flex-col">
-      {/* ══════════════════════════════════════════════════════
-          TOP HEADER BAR (Matching Image 3)
-      ══════════════════════════════════════════════════════ */}
-      <header className="bg-white border-b border-gray-100 h-14 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        {/* Left: Menu / Back Icon */}
-        <button
-          onClick={handleBackOrMenu}
-          aria-label="Back / Menu"
-          className="w-9 h-9 rounded-xl text-gray-700 hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <Menu size={20} strokeWidth={2.2} />
-        </button>
-
-        {/* Center: Official Brand Logo with Africa Circuit Map */}
-        <Link
-          to={isEnabler ? "/enabler/dashboard" : "/volunteer/home"}
-          className="flex items-center justify-center hover:opacity-90 transition-opacity"
-        >
-          <img
-            src={purpleLogo}
-            alt="AfriVate"
-            className="h-7 sm:h-8 w-auto object-contain"
-          />
-        </Link>
-
-        {/* Right: Notification Bell */}
-        <div className="relative">
-          <button
-            onClick={() => fetchNotifications()}
-            aria-label="Refresh Notifications"
-            className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-700 transition-colors cursor-pointer"
-          >
-            <Bell size={19} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-2 right-2 border-2 border-white" />
-            )}
-          </button>
-        </div>
-      </header>
-
       {/* ══════════════════════════════════════════════════════
           FULL-WIDTH PURPLE HERO BANNER (Matching Image 3)
       ══════════════════════════════════════════════════════ */}

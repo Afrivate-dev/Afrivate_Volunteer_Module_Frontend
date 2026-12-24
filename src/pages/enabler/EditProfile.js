@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Trash2 } from "lucide-react";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import { useUser } from "../../context/UserContext";
 import Toast from "../../components/common/Toast";
 import { profile, getApiErrorMessage } from "../../services/api";
+import ProfilePhotoCropper from "../../components/common/ProfilePhotoCropper";
+import {
+  PROFILE_PHOTO_ACCEPT,
+  PROFILE_PHOTO_HINT,
+  validateProfilePhoto,
+} from "../../utils/profilePhoto";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
 
@@ -22,6 +27,7 @@ const EditProfile = () => {
   });
   const [socialLinks, setSocialLinks] = useState([]);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
+  const [cropFile, setCropFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
@@ -60,22 +66,24 @@ const EditProfile = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePhotoChange = async (e) => {
+  const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    // Show the preview immediately, then actually upload — previously the
-    // preview was shown but the file was never sent to the backend.
-    const reader = new FileReader();
-    reader.onload = () => setProfilePhotoUrl(reader.result);
-    reader.readAsDataURL(file);
-    try {
-      const fd = new FormData();
-      fd.append("profile_pic", file);
-      const res = await profile.picturePatch(fd);
-      if (res?.profile_pic) setProfilePhotoUrl(res.profile_pic);
-    } catch (err) {
-      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to upload photo.", type: "error" });
+    e.target.value = "";
+    if (!file) return;
+    const photoError = validateProfilePhoto(file);
+    if (photoError) {
+      setToast({ isOpen: true, message: photoError, type: "error" });
+      return;
     }
+    setCropFile(file);
+  };
+
+  const handleCroppedPhoto = async (file) => {
+    const fd = new FormData();
+    fd.append("profile_pic", file);
+    const res = await profile.picturePatch(fd);
+    if (res?.profile_pic) setProfilePhotoUrl(res.profile_pic);
+    setCropFile(null);
   };
 
   const addSocialLink = () => setSocialLinks((prev) => [...prev, { platform_name: "", platform_url: "" }]);
@@ -138,8 +146,7 @@ const EditProfile = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 flex justify-center">
+        <div className="pt-4 flex justify-center">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
       </div>
@@ -148,9 +155,8 @@ const EditProfile = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
 
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
           className="px-8 py-8 flex items-center gap-4">
@@ -175,11 +181,11 @@ const EditProfile = () => {
                   className="absolute bottom-0 right-0 w-7 h-7 bg-[#8D4087] rounded-full flex items-center justify-center text-white hover:bg-[#651F5F]">
                   <Camera size={13} />
                 </button>
-                <input type="file" accept="image/*" ref={fileInputRef} onChange={handlePhotoChange} className="hidden" />
+                <input type="file" accept={PROFILE_PHOTO_ACCEPT} ref={fileInputRef} onChange={handlePhotoChange} className="hidden" />
               </div>
               <div>
                 <p className="font-semibold text-gray-800">Company Logo</p>
-                <p className="text-xs text-gray-400">Suggested size: 400×400px. PNG or JPG format.</p>
+                <p className="text-xs text-gray-400">{PROFILE_PHOTO_HINT} Suggested size: 400×400px.</p>
               </div>
             </div>
 
@@ -290,6 +296,20 @@ const EditProfile = () => {
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
+      {cropFile && (
+        <ProfilePhotoCropper
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={async (file) => {
+            try {
+              await handleCroppedPhoto(file);
+            } catch (err) {
+              setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to upload photo.", type: "error" });
+              throw err;
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

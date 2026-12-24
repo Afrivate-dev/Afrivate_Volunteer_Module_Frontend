@@ -1,6 +1,8 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getAccessToken, getRole } from '../../services/api';
+import { useUser } from '../../context/UserContext';
+import { isProfileSetupPath } from '../../utils/profileComplete';
 
 /**
  * Protects routes by requiring a valid access token.
@@ -10,6 +12,7 @@ import { getAccessToken, getRole } from '../../services/api';
 export default function RequireAuth({ children, role }) {
   const location = useLocation();
   const access = getAccessToken();
+  const { user, loading } = useUser();
 
   if (!access) {
     return <Navigate to="/login" state={{ from: location }} replace />;
@@ -18,7 +21,6 @@ export default function RequireAuth({ children, role }) {
   if (role) {
     const currentRole = getRole();
     if (currentRole !== role) {
-      // Redirect to the correct dashboard for their role, or login if no role
       if (currentRole === 'enabler') {
         return <Navigate to="/enabler/dashboard" replace />;
       }
@@ -27,6 +29,22 @@ export default function RequireAuth({ children, role }) {
       }
       return <Navigate to="/login" state={{ from: location }} replace />;
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-600 border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (user?.hasProfile === false && !isProfileSetupPath(location.pathname)) {
+    const currentRole = getRole();
+    if (currentRole === 'enabler') {
+      return <Navigate to="/enabler/profile-setup" replace />;
+    }
+    return <Navigate to="/pathfinder/profile-setup" state={{ mode: "edit" }} replace />;
   }
 
   return children;

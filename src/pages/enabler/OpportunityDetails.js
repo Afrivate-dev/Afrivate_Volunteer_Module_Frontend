@@ -148,7 +148,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
 
   if (loading) {
     return (
-      <OrganizationLayout activeItem="Volunteer Engagements">
+      <OrganizationLayout activeItem={mode === "engagement" ? "Volunteer Engagements" : "Posted Opportunities"}>
         <div className="py-20 flex justify-center items-center">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#843A7F] border-t-transparent" />
         </div>
@@ -158,7 +158,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
 
   if (!opportunity) {
     return (
-      <OrganizationLayout activeItem="Volunteer Engagements">
+      <OrganizationLayout activeItem={mode === "engagement" ? "Volunteer Engagements" : "Posted Opportunities"}>
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-lg mx-auto my-12">
           <h2 className="text-base font-bold text-gray-900 mb-2">
             Engagement not found
@@ -244,7 +244,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
   };
 
   return (
-    <OrganizationLayout activeItem="Volunteer Engagements">
+    <OrganizationLayout activeItem={mode === "engagement" ? "Volunteer Engagements" : "Posted Opportunities"}>
       {/* ══════════════════════════════════════════════════════
           CONFIRM CREDENTIAL ISSUANCE MODAL (Matches Image 2)
       ══════════════════════════════════════════════════════ */}

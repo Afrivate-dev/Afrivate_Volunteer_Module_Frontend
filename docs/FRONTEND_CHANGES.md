@@ -791,6 +791,10 @@ git merge origin/light --no-ff -m "merge: light branch — bug fixes, bookmarks,
 
 ## Changelog
 
+### current
+
+- **Fix:** Ping `/api/health/` when the site opens, and every 10 minutes while the tab is visible, so signup and login wait less often for the Render API to wake up
+
 ### light branch (current)
 
 - **Fix:** Guard empty location span in `VolunteerDetails` to prevent crash when location is undefined

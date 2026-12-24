@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import Pagination from "../../components/common/Pagination";
 import { opportunities, bookmarks, collectPaged } from "../../services/api";
@@ -210,8 +209,7 @@ const AvailableOpportunities = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <NavBar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-5xl mx-auto">

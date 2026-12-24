@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 import Toast from "../../components/common/Toast";
 import { applications, opportunities, bookmarks, collectPaged } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
@@ -159,8 +158,7 @@ const Applicants = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <EnablerNavbar />
-        <div className="pt-20 flex justify-center">
+        <div className="pt-4 flex justify-center">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
       </div>
@@ -169,9 +167,8 @@ const Applicants = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
 
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-3xl mx-auto">

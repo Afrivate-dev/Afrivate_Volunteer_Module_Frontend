@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import EnablerNavbar from '../../components/auth/EnablerNavbar';
 import Toast from '../../components/common/Toast';
 import { organization, getApiErrorMessage } from '../../services/api';
 import { getDraftOrgId } from '../../utils/orgDraft';
@@ -198,8 +197,7 @@ export default function ShowWork() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <EnablerNavbar />
-        <div className="pt-16 flex justify-center items-center min-h-[60vh]">
+        <div className="flex justify-center items-center min-h-[60vh]">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
       </div>
@@ -208,9 +206,8 @@ export default function ShowWork() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
 
-      <div className="pt-16">
+      <div>
         {/* Purple gradient header */}
         <div
           style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}

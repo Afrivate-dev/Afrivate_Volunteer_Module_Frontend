@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import EnablerNavbar from "../../components/auth/EnablerNavbar";
 // import { useUser } from "../../context/UserContext";
 import Toast from "../../components/common/Toast";
 import { opportunities } from "../../services/api";
@@ -171,8 +170,7 @@ const CreateOpportunity = () => {
   if (posted) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <EnablerNavbar />
-        <div className="pt-16 max-w-3xl mx-auto px-4 py-12">
+        <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-10 text-center mb-6">
             <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-white text-2xl">✓</span>
@@ -280,8 +278,7 @@ const CreateOpportunity = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <EnablerNavbar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-5xl mx-auto">

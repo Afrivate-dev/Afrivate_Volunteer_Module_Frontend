@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
-
-const CONTACT_EMAIL = 'support@afrivate.africa';
+import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../constants/brand';
 
 const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/afrivate_/',
@@ -47,7 +46,8 @@ export default function ContactUs() {
         <section className="bg-white rounded-2xl p-8 border border-[#E9E9E9] shadow-sm mb-8">
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">Email Us</h2>
           <p className="text-gray-600 mb-4">
-            For direct inquiries, partnerships, or support, reach out via email.
+            For general enquiries, partnerships, or information, email {CONTACT_EMAIL}.
+            For account or technical support, email {SUPPORT_EMAIL}.
           </p>
           <p className="text-[#8D4087] font-semibold mb-4 break-all">{CONTACT_EMAIL}</p>
           <a

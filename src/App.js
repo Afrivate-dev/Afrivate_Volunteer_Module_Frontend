@@ -6,8 +6,9 @@ import { loadGtagScript } from './utils/gtag';
 import { UserProvider, useUser } from './context/UserContext';
 import RequireAuth from './components/auth/RequireAuth';
 import SupportButton from './components/common/SupportButton';
+import SignedInLayout from './components/layout/SignedInLayout';
+import { startApiKeepAlive, stopApiKeepAlive } from './services/wakeApi';
 
-const Navbar = lazy(() => import('./components/auth/Navbar'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const SignUp = lazy(() => import('./pages/auth/SignUp'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
@@ -57,6 +58,7 @@ const Submitted = lazy(() => import('./pages/enabler/Submitted'));
 const MyExperience = lazy(() => import('./pages/pathfinder/MyExperience'));
 const Credentials = lazy(() => import('./pages/enabler/Credentials'));
 const TeamMembers = lazy(() => import('./pages/enabler/TeamMembers'));
+const PendingAttestations = lazy(() => import('./pages/enabler/PendingAttestations'));
 const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
 const VolunteerOverview = lazy(() => import('./pages/volunteer/VolunteerOverview'));
 const VolunteerHome = lazy(() => import('./pages/volunteer/VolunteerHome'));
@@ -128,14 +130,24 @@ function RoleRedirect({ pathfinder, enabler, pathfinderState }) {
   return <Navigate to="/" replace />;
 }
 
+function Shell({ activeItem, publicPage = false, children }) {
+  return (
+    <SignedInLayout activeItem={activeItem} publicPage={publicPage}>
+      {children}
+    </SignedInLayout>
+  );
+}
+
 function App() {
   const location = useLocation();
 
   useEffect(() => {
+    startApiKeepAlive();
     const consent = getConsent();
     if (consent && consent.analytics && typeof window.gtag !== 'function') {
       loadGtagScript();
     }
+    return () => stopApiKeepAlive();
   }, []);
 
   useEffect(() => {
@@ -173,21 +185,21 @@ function App() {
               path="/opportunity"
               element={<Navigate to="/available-opportunities" replace />}
             />
-            <Route path="/volunteer-details" element={<VolunteerDetails />} />
+            <Route path="/volunteer-details" element={<Shell publicPage activeItem="Home"><VolunteerDetails /></Shell>} />
             <Route
               path="/my-applications"
               element={
                 <RequireAuth role="pathfinder">
-                  <MyApplications />
+                  <Shell activeItem="Applications"><MyApplications /></Shell>
                 </RequireAuth>
               }
             />
-            <Route path="/organization/:id" element={<OrganizationProfile />} />
+            <Route path="/organization/:id" element={<Shell publicPage activeItem="Home"><OrganizationProfile /></Shell>} />
             <Route
               path="/apply/:opportunityId"
               element={
                 <RequireAuth role="pathfinder">
-                  <ApplyApplication />
+                  <Shell activeItem="Applications"><ApplyApplication /></Shell>
                 </RequireAuth>
               }
             />
@@ -195,18 +207,18 @@ function App() {
               path="/bookmarks"
               element={
                 <RequireAuth role="pathfinder">
-                  <Bookmarks />
+                  <Shell activeItem="Bookmarks"><Bookmarks /></Shell>
                 </RequireAuth>
               }
             />
             {/* Listings are public; Apply / bookmark actions gate themselves. */}
-            <Route path="/available-opportunities" element={<AvailableOpportunities />} />
-            <Route path="/volunteer" element={<VolunteerDetails />} />
+            <Route path="/available-opportunities" element={<Shell publicPage activeItem="Home"><AvailableOpportunities /></Shell>} />
+            <Route path="/volunteer" element={<Shell publicPage activeItem="Home"><VolunteerDetails /></Shell>} />
             <Route
               path="/enabler-profile/:id"
               element={
                 <RequireAuth role="pathfinder">
-                  <EnablerProfileView />
+                  <Shell activeItem="Home"><EnablerProfileView /></Shell>
                 </RequireAuth>
               }
             />
@@ -215,7 +227,7 @@ function App() {
               path="/pathfinder/profile-setup"
               element={
                 <RequireAuth role="pathfinder">
-                  <EditNewProfile />
+                  <Shell activeItem="Profile"><EditNewProfile /></Shell>
                 </RequireAuth>
               }
             />
@@ -237,7 +249,7 @@ function App() {
               path="/notifications"
               element={
                 <RequireAuth>
-                  <Notifications />
+                  <Shell activeItem=""><Notifications /></Shell>
                 </RequireAuth>
               }
             />
@@ -250,7 +262,7 @@ function App() {
               path="/set-password"
               element={
                 <RequireAuth>
-                  <SetPassword />
+                  <Shell activeItem=""><SetPassword /></Shell>
                 </RequireAuth>
               }
             />
@@ -258,7 +270,7 @@ function App() {
               path="/create-opportunity"
               element={
                 <RequireAuth role="enabler">
-                  <CreateOpportunity />
+                  <Shell activeItem="Posted Opportunities"><CreateOpportunity /></Shell>
                 </RequireAuth>
               }
             />
@@ -282,7 +294,7 @@ function App() {
               path="/enabler/edit-profile"
               element={
                 <RequireAuth role="enabler">
-                  <EditProfile />
+                  <Shell activeItem="Organisational Profile"><EditProfile /></Shell>
                 </RequireAuth>
               }
             />
@@ -330,7 +342,7 @@ function App() {
               path="/pathfinder/settings"
               element={
                 <RequireAuth role="pathfinder">
-                  <PathfinderSettings />
+                  <Shell activeItem="Settings"><PathfinderSettings /></Shell>
                 </RequireAuth>
               }
             />
@@ -338,7 +350,7 @@ function App() {
               path="/enabler/pathfinder/:id"
               element={
                 <RequireAuth role="enabler">
-                  <PathfinderProfile />
+                  <Shell activeItem="Recommendations"><PathfinderProfile /></Shell>
                 </RequireAuth>
               }
             />
@@ -346,7 +358,7 @@ function App() {
               path="/enabler/contact/:id"
               element={
                 <RequireAuth role="enabler">
-                  <ContactPathfinder />
+                  <Shell activeItem="Recommendations"><ContactPathfinder /></Shell>
                 </RequireAuth>
               }
             />
@@ -362,7 +374,7 @@ function App() {
               path="/enabler/applicants/:id"
               element={
                 <RequireAuth role="enabler">
-                  <Applicants />
+                  <Shell activeItem="Posted Opportunities"><Applicants /></Shell>
                 </RequireAuth>
               }
             />
@@ -370,7 +382,7 @@ function App() {
               path="/enabler/profile-setup"
               element={
                 <RequireAuth role="enabler">
-                  <EnablerProfileSetup />
+                  <Shell activeItem="Organisational Profile"><EnablerProfileSetup /></Shell>
                 </RequireAuth>
               }
             />
@@ -403,7 +415,7 @@ function App() {
               path="/enabler/online-presence"
               element={
                 <RequireAuth role="enabler">
-                  <OnlinePresence />
+                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -411,7 +423,7 @@ function App() {
               path="/enabler/online"
               element={
                 <RequireAuth role="enabler">
-                  <OnlinePresence />
+                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -419,7 +431,7 @@ function App() {
               path="/enabler/show-work"
               element={
                 <RequireAuth role="enabler">
-                  <ShowWork />
+                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -427,7 +439,7 @@ function App() {
               path="/enabler/work"
               element={
                 <RequireAuth role="enabler">
-                  <ShowWork />
+                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -435,7 +447,7 @@ function App() {
               path="/enabler/congratulations"
               element={
                 <RequireAuth role="enabler">
-                  <Congratulations />
+                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -451,7 +463,7 @@ function App() {
               path="/enabler/submitted"
               element={
                 <RequireAuth role="enabler">
-                  <Submitted />
+                  <Shell activeItem="Verification Center"><Submitted /></Shell>
                 </RequireAuth>
               }
             />
@@ -576,7 +588,7 @@ function App() {
               path="/enabler/attestations"
               element={
                 <RequireAuth role="enabler">
-                  <Navigate to="/enabler/credentials" replace />
+                  <Shell activeItem="Volunteer Engagements"><PendingAttestations /></Shell>
                 </RequireAuth>
               }
             />
@@ -639,7 +651,7 @@ function App() {
               path="/org/show-work"
               element={
                 <RequireAuth role="enabler">
-                  <ShowWork />
+                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -647,7 +659,7 @@ function App() {
               path="/org/work"
               element={
                 <RequireAuth role="enabler">
-                  <ShowWork />
+                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -655,7 +667,7 @@ function App() {
               path="/org/online-presence"
               element={
                 <RequireAuth role="enabler">
-                  <OnlinePresence />
+                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -663,7 +675,7 @@ function App() {
               path="/org/online"
               element={
                 <RequireAuth role="enabler">
-                  <OnlinePresence />
+                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -671,7 +683,7 @@ function App() {
               path="/org/congratulations"
               element={
                 <RequireAuth role="enabler">
-                  <Congratulations />
+                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -679,7 +691,7 @@ function App() {
               path="/org/registration-success"
               element={
                 <RequireAuth role="enabler">
-                  <Congratulations />
+                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -705,8 +717,7 @@ function App() {
               path="/kyc"
               element={
                 <RequireAuth>
-                  <Navbar />
-                  <KYCForm />
+                  <Shell activeItem="Verification Center"><KYCForm /></Shell>
                 </RequireAuth>
               }
             />

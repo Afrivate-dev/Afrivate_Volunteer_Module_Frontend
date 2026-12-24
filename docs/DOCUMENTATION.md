@@ -134,6 +134,8 @@ On **organization profile** (`/organization/:id`), **Save organization** uses th
 
 All calls go through **`src/services/api.js`**. Full URLs: `{REACT_APP_API_BASE_URL}` + `/api` + path (default base is Railway unless `.env` overrides).
 
+When the site opens, **`src/services/wakeApi.js`** pings `/api/health/` so the Render API can start before someone clicks Proceed. While the tab stays visible, it pings again every 10 minutes.
+
 ### Login & account (`auth`)
 
 | Plain English | HTTP | Path (after `/api`) |

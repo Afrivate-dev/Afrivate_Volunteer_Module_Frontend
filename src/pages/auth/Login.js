@@ -257,15 +257,32 @@ const Login = () => {
             </h1>
 
             {/* Google / Gmail Button */}
-            <div className="w-full mb-4">
+            <div className="w-full mb-3">
               <GoogleAuthButton
                 mode="login"
                 role={formData.userType}
+                remember={formData.rememberMe}
                 buttonText="Sign in with Google"
                 onError={setServerError}
                 className="py-4 px-6 rounded-2xl text-[15px] sm:text-[16px]"
               />
             </div>
+            <label className="flex items-center gap-2 cursor-pointer select-none mb-1">
+              <input
+                type="checkbox"
+                name="rememberMe"
+                checked={formData.rememberMe}
+                onChange={handleChange}
+                className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
+              />
+              <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
+            </label>
+            <p className="text-xs text-gray-500 mb-3 pl-6">
+              Keep me signed in on this browser after it is closed.
+            </p>
+            {serverError && (
+              <p className="text-red-500 text-center text-xs sm:text-sm font-semibold mb-3">{serverError}</p>
+            )}
 
             {/* Divider */}
             <div className="flex items-center my-4">
@@ -337,20 +354,9 @@ const Login = () => {
                 />
               )}
 
-              {/* Remember me & Forgot Password Row */}
+              {/* Forgot Password stays next to the password field */}
               <div className="pt-1">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      name="rememberMe"
-                      checked={formData.rememberMe}
-                      onChange={handleChange}
-                      className="w-4 h-4 rounded border-gray-300 text-[#843A7F] focus:ring-[#843A7F]/40 accent-[#843A7F]"
-                    />
-                    <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
-                  </label>
-
+                <div className="flex items-center justify-end">
                   {!passwordless && (
                     <Link
                       to="/forgot-password"
@@ -361,15 +367,7 @@ const Login = () => {
                     </Link>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1.5 pl-6">
-                  Keep me signed in on this browser after it is closed.
-                </p>
               </div>
-
-              {/* Server Error display */}
-              {serverError && (
-                <p className="text-red-500 text-center text-xs sm:text-sm font-semibold pt-1">{serverError}</p>
-              )}
 
               {/* Proceed Submit Button */}
               <button

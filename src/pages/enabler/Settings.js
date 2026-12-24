@@ -5,9 +5,16 @@ import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
-import { profile, auth, downloadAccountData, getApiErrorMessage } from "../../services/api";
+import { profile, auth, organization, downloadAccountData, getApiErrorMessage } from "../../services/api";
+import { PROFILE_DOCUMENT_HINT, validateMaxFileSize } from "../../utils/documentLimits";
 import { useUser } from "../../context/UserContext";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
+import ProfilePhotoCropper from "../../components/common/ProfilePhotoCropper";
+import {
+  PROFILE_PHOTO_ACCEPT,
+  PROFILE_PHOTO_HINT,
+  validateProfilePhoto,
+} from "../../utils/profilePhoto";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
 
 const INDUSTRIES = [
@@ -22,7 +29,7 @@ const Settings = () => {
   const documentInputRef = useRef(null);
   const initialSocialLinksRef = useRef([]);
 
-  useEffect(() => { document.title = "Enabler Settings - AfriVate"; }, []);
+  useEffect(() => { document.title = "Organisation Settings - AfriVate"; }, []);
 
   const [formData, setFormData] = useState({
     name: "", employees: "", role: "", contact_email: "", address: "", state: "",
@@ -32,9 +39,10 @@ const Settings = () => {
   const [socialLinks, setSocialLinks] = useState([]);
   const [baseDetailsId, setBaseDetailsId] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
+  const [cropFile, setCropFile] = useState(null);
   const [credentials, setCredentials] = useState([]);
+  const [orgId, setOrgId] = useState(null);
   const [documentFile, setDocumentFile] = useState(null);
-  const [documentName, setDocumentName] = useState("");
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [deleteModal, setDeleteModal] = useState({ isOpen: false });
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
@@ -71,8 +79,17 @@ const Settings = () => {
       problems.push("Your logo could not be loaded.");
     }
     try {
-      const credList = await profile.credentialsListAll();
-      setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
+      const orgs = await organization.mine();
+      const list = Array.isArray(orgs) ? orgs : Array.isArray(orgs?.results) ? orgs.results : [];
+      const currentOrg = list[0];
+      setOrgId(currentOrg?.id || null);
+      if (currentOrg?.id) {
+        const docs = await organization.documents.list(currentOrg.id);
+        setCredentials(Array.isArray(docs) ? docs : Array.isArray(docs?.results) ? docs.results : []);
+      } else {
+        setCredentials([]);
+        problems.push("Create your organisation in the Verification Center before uploading organisation documents.");
+      }
     } catch {
       problems.push("Your documents could not be loaded.");
     }
@@ -87,19 +104,25 @@ const Settings = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePhotoChange = async (e) => {
+  const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => setProfilePhotoUrl(reader.result);
-    reader.readAsDataURL(file);
-    try {
-      const fd = new FormData(); fd.append("profile_pic", file);
-      await profile.picturePatch(fd);
-      setToast({ isOpen: true, message: "Profile picture updated!", type: "success" });
-    } catch {
-      setToast({ isOpen: true, message: "Failed to upload picture.", type: "error" });
+    e.target.value = "";
+    if (!file) return;
+    const photoError = validateProfilePhoto(file);
+    if (photoError) {
+      setToast({ isOpen: true, message: photoError, type: "error" });
+      return;
     }
+    setCropFile(file);
+  };
+
+  const handleCroppedPhoto = async (file) => {
+    const fd = new FormData();
+    fd.append("profile_pic", file);
+    const res = await profile.picturePatch(fd);
+    if (res?.profile_pic) setProfilePhotoUrl(res.profile_pic);
+    setCropFile(null);
+    setToast({ isOpen: true, message: "Profile picture updated!", type: "success" });
   };
 
   const handleSave = async () => {
@@ -165,26 +188,25 @@ const Settings = () => {
 
   const handleDocumentUpload = async () => {
     if (!documentFile) return;
+    if (!orgId) {
+      setToast({ isOpen: true, message: "Create your organisation before uploading organisation documents.", type: "error" });
+      return;
+    }
+    const sizeError = validateMaxFileSize(documentFile);
+    if (sizeError) {
+      setToast({ isOpen: true, message: sizeError, type: "error" });
+      return;
+    }
     setUploadingDoc(true);
     try {
-      const fd = new FormData();
-      const name = documentName.trim() || documentFile.name.replace(/\.[^/.]+$/, "");
-      if (!name) {
-        setToast({ isOpen: true, message: "Add a document name before uploading.", type: "error" });
-        setUploadingDoc(false);
-        return;
-      }
-      fd.append("document_name", name);
-      fd.append("document", documentFile);
-      await profile.credentialsCreate(fd);
-      const credList = await profile.credentialsListAll();
-      setCredentials(Array.isArray(credList) ? credList : credList?.results || []);
+      await organization.documents.create(orgId, "other", documentFile);
+      const docs = await organization.documents.list(orgId);
+      setCredentials(Array.isArray(docs) ? docs : Array.isArray(docs?.results) ? docs.results : []);
       setDocumentFile(null);
-      setDocumentName("");
       if (documentInputRef.current) documentInputRef.current.value = "";
       setToast({ isOpen: true, message: "Document uploaded.", type: "success" });
-    } catch {
-      setToast({ isOpen: true, message: "Failed to upload document.", type: "error" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to upload document.", type: "error" });
     } finally {
       setUploadingDoc(false);
     }
@@ -192,11 +214,11 @@ const Settings = () => {
 
   const handleDeleteCredential = async (id) => {
     try {
-      await profile.credentialsDelete(id);
+      await organization.documents.delete(id);
       setCredentials((prev) => prev.filter((c) => c.id !== id));
       setToast({ isOpen: true, message: "Document removed.", type: "success" });
-    } catch {
-      setToast({ isOpen: true, message: "Failed to remove document.", type: "error" });
+    } catch (err) {
+      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to remove document.", type: "error" });
     }
   };
 
@@ -267,11 +289,11 @@ const Settings = () => {
                   className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white cursor-pointer">
                   <Camera size={12} />
                 </label>
-                <input id="org-logo-upload" ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="sr-only" />
+                <input id="org-logo-upload" ref={fileInputRef} type="file" accept={PROFILE_PHOTO_ACCEPT} onChange={handlePhotoChange} className="sr-only" />
               </div>
               <div>
                 <h2 className="font-bold text-gray-900">Organization Profile</h2>
-                <p className="text-xs text-gray-400">Update your company details and visibility.</p>
+                <p className="text-xs text-gray-400">Update your company details and visibility. Logo: {PROFILE_PHOTO_HINT}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -366,30 +388,36 @@ const Settings = () => {
           {/* Organization Documents */}
           <div className={cardCls}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-gray-900 flex items-center gap-2"><FileText size={16} className="text-[#8D4087]" /> Organization Documents</h2>
+              <h2 className="font-bold text-gray-900 flex items-center gap-2"><FileText size={16} className="text-[#8D4087]" /> Organisation Documents</h2>
               <label className="border border-[#8D4087] text-[#8D4087] px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer hover:bg-purple-50 flex items-center gap-1.5">
                 <Upload size={13} /> Upload new
                 <input ref={documentInputRef} type="file" accept=".pdf,.png,.jpeg,.jpg,.webp"
                   onChange={(e) => {
                     const f = e.target.files?.[0] || null;
+                    if (f) {
+                      const sizeError = validateMaxFileSize(f);
+                      if (sizeError) {
+                        setToast({ isOpen: true, message: sizeError, type: "error" });
+                        e.target.value = "";
+                        return;
+                      }
+                    }
                     setDocumentFile(f);
-                    setDocumentName(f ? f.name.replace(/\.[^/.]+$/, "") : "");
                   }} className="sr-only" />
               </label>
             </div>
+            <p className="text-xs text-gray-400 mb-3">{PROFILE_DOCUMENT_HINT} These files go to organisation verification, not volunteer credentials.</p>
             {documentFile && (
               <div className="mb-4 bg-gray-50 rounded-xl p-3">
                 <p className="text-xs text-gray-400 mb-2 break-all">File: {documentFile.name}</p>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <input type="text" value={documentName} onChange={(e) => setDocumentName(e.target.value)}
-                    placeholder="Document name (e.g. Business Registration)"
-                    className="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#8D4087] focus:border-[#8D4087]" />
+                  <p className="flex-1 text-sm text-gray-700">Upload this file to organisation verification.</p>
                   <div className="flex items-center gap-2 shrink-0">
                     <button onClick={handleDocumentUpload} disabled={uploadingDoc}
                       className="bg-[#8D4087] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#651F5F] disabled:opacity-50">
                       {uploadingDoc ? "Uploading..." : "Upload"}
                     </button>
-                    <button onClick={() => { setDocumentFile(null); setDocumentName(""); if (documentInputRef.current) documentInputRef.current.value = ""; }}
+                    <button onClick={() => { setDocumentFile(null); if (documentInputRef.current) documentInputRef.current.value = ""; }}
                       className="text-gray-400 hover:text-gray-600 text-sm px-2">✕</button>
                   </div>
                 </div>
@@ -404,10 +432,10 @@ const Settings = () => {
                     <div key={cred.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0"><FileText size={18} className="text-[#8D4087]" /></div>
-                        <p className="text-sm font-semibold text-gray-800 truncate">{cred.document_name}</p>
+                        <p className="text-sm font-semibold text-gray-800 truncate">{cred.document_type || cred.document_name || "Document"}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        {cred.is_verified
+                        {cred.review_status === "approved" || cred.is_verified
                           ? <span className="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-1 rounded-full">Verified</span>
                           : <span className="text-xs font-semibold bg-orange-100 text-orange-600 px-2.5 py-1 rounded-full">Pending review</span>}
                         <button onClick={() => handleDeleteCredential(cred.id)}
@@ -449,6 +477,20 @@ const Settings = () => {
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
+      {cropFile && (
+        <ProfilePhotoCropper
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={async (file) => {
+            try {
+              await handleCroppedPhoto(file);
+            } catch (err) {
+              setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to upload picture.", type: "error" });
+              throw err;
+            }
+          }}
+        />
+      )}
     </OrganizationLayout>
   );
 };
