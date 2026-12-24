@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
+import { enablerProfileComplete, pathfinderProfileComplete } from '../../utils/profileComplete';
 import { ArrowRight } from 'lucide-react';
 import * as api from '../../services/api';
 import { useUser } from '../../context/UserContext';
@@ -28,6 +29,34 @@ const GoogleIcon = () => (
   </svg>
 );
 
+function ageFromIsoDate(iso) {
+  if (!iso) return null;
+  const born = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(born.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - born.getFullYear();
+  const month = today.getMonth() - born.getMonth();
+  if (month < 0 || (month === 0 && today.getDate() < born.getDate())) age -= 1;
+  return age;
+}
+
+function googleErrorMessage(err, mode) {
+  const body = err?.body;
+  const dobError = body && (body.date_of_birth || body.dateOfBirth);
+  if (dobError) {
+    const text = Array.isArray(dobError) ? dobError[0] : dobError;
+    if (mode === 'login') {
+      return 'No AfriVate account uses this Google email yet. Sign up first so we can confirm you are 18 or older.';
+    }
+    if (typeof text === 'string' && /18 or older/i.test(text)) return text;
+    return 'Enter your date of birth and accept the terms, then continue with Google.';
+  }
+  if (body && body.token) {
+    return 'Google sign-in failed. Please try again.';
+  }
+  return api.getApiErrorMessage(err) || 'Google sign-in failed';
+}
+
 /**
  * Shared Google sign-in button for Login and SignUp.
  * - For login: pass onError only (or use default).
@@ -38,6 +67,7 @@ export function GoogleAuthButton({
   role: signupRole = 'pathfinder',
   dateOfBirth = '',
   acceptedTerms = false,
+  remember = false,
   buttonText = 'Sign in with Google',
   onError: onErrorProp,
   className = '',
@@ -64,31 +94,28 @@ export function GoogleAuthButton({
       if (onErrorProp) onErrorProp('No credential from Google');
       return;
     }
-    if (mode === 'signup' && (!acceptedTerms || !dateOfBirth)) {
-      if (onErrorProp) onErrorProp('Enter your date of birth and accept the terms before continuing.');
-      return;
-    }
-    if (mode === 'signup') {
-      const born = new Date(`${dateOfBirth}T00:00:00`);
-      const today = new Date();
-      let years = today.getFullYear() - born.getFullYear();
-      const month = today.getMonth() - born.getMonth();
-      if (month < 0 || (month === 0 && today.getDate() < born.getDate())) years -= 1;
-      if (Number.isNaN(born.getTime()) || years < 18) {
+    if (mode === 'signup' && dateOfBirth) {
+      const years = ageFromIsoDate(dateOfBirth);
+      if (years === null) {
+        if (onErrorProp) onErrorProp('Enter a real date of birth.');
+        return;
+      }
+      if (years < 18) {
         if (onErrorProp) onErrorProp('You must be 18 or older to create an account.');
         return;
       }
     }
     try {
+      const sendSignupDetails = mode === 'signup' && Boolean(dateOfBirth) && Boolean(acceptedTerms);
       const data = await api.googleAuthWithRole({
         idToken,
         mode,
         role: signupRole,
-        dateOfBirth: mode === 'signup' ? dateOfBirth : '',
+        dateOfBirth: sendSignupDetails ? dateOfBirth : '',
+        remember: Boolean(remember),
       });
       if (data?.access) {
-        // Session-only by default for Google (no Remember me control on this button).
-        api.setTokens(data.access, data.refresh, false);
+        api.setTokens(data.access, data.refresh, Boolean(remember));
         const normalizedRole = (data.user?.role || data.role || '').toLowerCase();
         if (normalizedRole === 'enabler' || normalizedRole === 'pathfinder') {
           api.setRole(normalizedRole);
@@ -106,7 +133,7 @@ export function GoogleAuthButton({
             if (enabler && enabler.id != null) {
               api.setRole('enabler');
               detectedRole = 'enabler';
-              profileExists = true;
+              profileExists = enablerProfileComplete(enabler);
             }
           } catch (enablerErr) {
             if (enablerErr.status !== 403 && enablerErr.status !== 404) {
@@ -121,7 +148,7 @@ export function GoogleAuthButton({
               if (pathfinder && pathfinder.id != null) {
                 api.setRole('pathfinder');
                 detectedRole = 'pathfinder';
-                profileExists = true;
+                profileExists = pathfinderProfileComplete(pathfinder);
               }
             } catch (pathfinderErr) {
               const msg = api.getApiErrorMessage(pathfinderErr) || 'Could not load your profile';
@@ -139,7 +166,9 @@ export function GoogleAuthButton({
             const profileData = detectedRole === 'enabler'
               ? await api.profile.enablerGet()
               : await api.profile.pathfinderGet();
-            profileExists = !!(profileData && profileData.id != null);
+            profileExists = detectedRole === 'pathfinder'
+              ? pathfinderProfileComplete(profileData)
+              : enablerProfileComplete(profileData);
           } catch (_) {
             profileExists = false;
           }
@@ -155,7 +184,10 @@ export function GoogleAuthButton({
         // Signup and login share the same post-auth branch: unfinished profiles go
         // to setup; returning users go to their dashboard (even if they used Sign Up).
         if (!profileExists) {
-          navigate(detectedRole === 'enabler' ? '/enabler/profile-setup' : '/pathfinder/profile-setup');
+          navigate(
+            detectedRole === 'enabler' ? '/enabler/profile-setup' : '/pathfinder/profile-setup',
+            { state: { mode: 'edit' } }
+          );
         } else {
           navigate(detectedRole === 'enabler' ? '/enabler/dashboard' : '/pathf');
         }
@@ -163,8 +195,7 @@ export function GoogleAuthButton({
         onErrorProp('Sign-in succeeded but no token received');
       }
     } catch (err) {
-      const msg = err.body?.detail || err.body?.message || err.message || 'Google sign-in failed';
-      if (onErrorProp) onErrorProp(typeof msg === 'string' ? msg : 'Google sign-in failed');
+      if (onErrorProp) onErrorProp(googleErrorMessage(err, mode));
     }
   };
 
@@ -178,7 +209,7 @@ export function GoogleAuthButton({
         type="button"
         onClick={() => {
           if (onErrorProp) {
-            onErrorProp('Google sign-in is not configured. Please set REACT_APP_GOOGLE_CLIENT_ID in your environment.');
+            onErrorProp('Google sign-in is temporarily unavailable. Please use email instead.');
           }
         }}
         className={`w-full flex items-center justify-between px-5 py-3 border border-gray-200/90 rounded-2xl bg-white hover:bg-gray-50/80 active:bg-gray-100 transition shadow-sm text-sm font-semibold text-gray-700 ${className}`}

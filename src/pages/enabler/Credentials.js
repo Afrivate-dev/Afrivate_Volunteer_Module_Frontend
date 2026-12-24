@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ExternalLink, Award, ShieldCheck, X } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { collectPaged, engagements, profile } from "../../services/api";
+import { collectPaged, engagements } from "../../services/api";
 
 export default function Credentials() {
   const navigate = useNavigate();
@@ -12,25 +12,21 @@ export default function Credentials() {
   const [credentials, setCredentials] = useState([]);
 
   useEffect(() => {
-    document.title = "Credentials - Organization - AfriVate";
+    document.title = "Credentials - Organisation - AfriVate";
     loadCredentials();
   }, []);
 
   const loadCredentials = async () => {
     try {
       setLoading(true);
-      const [engRes, profCredsRes] = await Promise.allSettled([
+      const [engRes] = await Promise.allSettled([
         collectPaged((page) => engagements.list({ page, page_size: 50 })),
-        profile.credentialsListAll(),
       ]);
 
       const engagementsFailed = engRes.status !== "fulfilled";
-      const documentsFailed = profCredsRes.status !== "fulfilled";
       const engList = !engagementsFailed && Array.isArray(engRes.value) ? engRes.value : [];
-      const profCreds = !documentsFailed && Array.isArray(profCredsRes.value) ? profCredsRes.value : [];
       const notes = [];
       if (engagementsFailed) notes.push("Issued engagements could not be loaded.");
-      if (documentsFailed) notes.push("Uploaded documents could not be loaded.");
       setLoadNote(notes.join(" "));
 
       const issuedEngagements = engList.filter(
@@ -80,36 +76,6 @@ export default function Credentials() {
           verificationCode: certCode,
           skills: Array.isArray(item.skills) ? item.skills.filter(Boolean) : [],
         });
-      });
-
-      profCreds.forEach((cred) => {
-        if (!mapped.some((m) => m.id === String(cred.id))) {
-          const issuedDateStr = cred.created_at
-            ? new Date(cred.created_at).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
-            : "—";
-
-          mapped.push({
-            id: String(cred.id),
-            orgBadge: "—",
-            badgeBg: "bg-purple-100/70 text-purple-800",
-            status: "Active",
-            statusCls: "bg-emerald-50 text-emerald-700 border-emerald-100",
-            dotCls: "bg-emerald-500",
-            type: cred.is_verified ? "VERIFIED DOCUMENT" : "UPLOADED DOCUMENT",
-            title: cred.document_name || "Untitled document",
-            recipient: "Name not recorded",
-            role: cred.is_verified ? "Verified" : "Uploaded",
-            organization: cred.is_verified ? "Verified document" : "Not verified yet",
-            issuedDate: issuedDateStr,
-            hours: cred.is_verified ? "Verified document" : "Uploaded, not verified",
-            verificationCode: "",
-            skills: [],
-          });
-        }
       });
 
       setCredentials(mapped);
@@ -162,7 +128,7 @@ export default function Credentials() {
             When you confirm and attest volunteer contributions in the Volunteer Engagements center, their issued credentials with unique public verification IDs will appear here.
           </p>
           <button
-            onClick={() => navigate("/enabler/opportunities-posted")}
+            onClick={() => navigate("/enabler/attestations")}
             className="bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
           >
             Go to engagements

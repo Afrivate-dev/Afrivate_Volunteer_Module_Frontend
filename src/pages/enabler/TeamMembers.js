@@ -11,24 +11,32 @@ import {
   UserPlus,
 } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { organization, profile } from "../../services/api";
+import { organization, profile, getApiErrorMessage } from "../../services/api";
+
+const emptyForm = {
+  full_name: "",
+  role_title: "",
+  work_email: "",
+  phone_number: "",
+  social_media_url: "",
+  appointment_letter: null,
+};
 
 export default function TeamMembers() {
   const navigate = useNavigate();
-  const [viewMode, setViewMode] = useState("members"); // "members" (Image 5) or "workspace" (Image 4)
+  const [viewMode, setViewMode] = useState("members");
   const [loading, setLoading] = useState(true);
   const [org, setOrg] = useState(null);
   const [teamList, setTeamList] = useState([]);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("attestor");
+  const [form, setForm] = useState(emptyForm);
   const [inviting, setInviting] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [loadNote, setLoadNote] = useState("");
 
   useEffect(() => {
-    document.title = "Team Members - Organization - AfriVate";
+    document.title = "Team Members - Organisation - AfriVate";
     loadTeamData();
   }, []);
 
@@ -55,9 +63,13 @@ export default function TeamMembers() {
 
       let members = [];
 
-      const ownerEmail = userProfile?.user?.email || currentOrg?.email || "";
+      const ownerEmail =
+        userProfile?.base_details?.contact_email ||
+        userProfile?.user?.email ||
+        currentOrg?.email ||
+        "";
       const personName = [userProfile?.user?.first_name, userProfile?.user?.last_name].filter(Boolean).join(" ").trim();
-      const ownerName = personName || currentOrg?.name || "";
+      const ownerName = personName || userProfile?.name || currentOrg?.name || "";
 
       if (ownerName || ownerEmail) {
         members.push({
@@ -76,6 +88,7 @@ export default function TeamMembers() {
             reps.forEach((rep) => {
               const repEmail = rep.work_email || rep.user?.email || "";
               const repName =
+                rep.full_name ||
                 rep.name ||
                 (rep.user ? `${rep.user.first_name || ""} ${rep.user.last_name || ""}`.trim() : "") ||
                 "";
@@ -83,7 +96,7 @@ export default function TeamMembers() {
               members.push({
                 id: String(rep.id),
                 name: repName || "Name not recorded",
-                role: rep.role || "Role not recorded",
+                role: rep.role_title || rep.role || "Role not recorded",
                 email: repEmail,
                 photo: null,
               });
@@ -108,12 +121,32 @@ export default function TeamMembers() {
 
   const handleInvite = async (e) => {
     e.preventDefault();
-    if (!inviteEmail.trim() || !/\S+@\S+\.\S+/.test(inviteEmail.trim())) {
-      setErrorMessage("Enter an email address. A Gmail address is fine.");
+    if (!form.full_name.trim()) {
+      setErrorMessage("Enter the representative's full name.");
+      return;
+    }
+    if (!form.role_title.trim()) {
+      setErrorMessage("Enter the representative's role.");
+      return;
+    }
+    if (!form.phone_number.trim()) {
+      setErrorMessage("Enter a phone number.");
+      return;
+    }
+    if (!form.social_media_url.trim()) {
+      setErrorMessage("Enter a social media URL.");
+      return;
+    }
+    if (!form.work_email.trim() && !form.appointment_letter) {
+      setErrorMessage("Provide a work email or an appointment letter.");
+      return;
+    }
+    if (form.work_email.trim() && !/\S+@\S+\.\S+/.test(form.work_email.trim())) {
+      setErrorMessage("Enter a valid work email address.");
       return;
     }
     if (!org?.id) {
-      setErrorMessage("Your organisation could not be loaded, so the invitation was not sent.");
+      setErrorMessage("Your organisation could not be loaded, so the representative was not registered.");
       return;
     }
 
@@ -122,20 +155,23 @@ export default function TeamMembers() {
       setErrorMessage(null);
 
       await organization.representatives.create(org.id, {
-        work_email: inviteEmail.trim(),
-        role: inviteRole,
+        full_name: form.full_name.trim(),
+        role_title: form.role_title.trim(),
+        work_email: form.work_email.trim() || undefined,
+        phone_number: form.phone_number.trim(),
+        social_media_url: form.social_media_url.trim(),
+        appointment_letter: form.appointment_letter || undefined,
       });
 
-      setToastMessage(`Invitation sent to ${inviteEmail}!`);
+      setToastMessage("Representative registration submitted for review.");
       setTimeout(() => setToastMessage(null), 5000);
       setIsInviteModalOpen(false);
-      setInviteEmail("");
+      setForm(emptyForm);
 
-      // Reload team members
       await loadTeamData();
     } catch (err) {
-      console.error("Failed to invite member", err);
-      setErrorMessage(err.message || "Failed to invite member. Please check the email address.");
+      console.error("Failed to register representative", err);
+      setErrorMessage(getApiErrorMessage(err) || "Could not register this representative.");
     } finally {
       setInviting(false);
     }
@@ -143,15 +179,12 @@ export default function TeamMembers() {
 
   return (
     <OrganizationLayout activeItem="Team Members">
-      {/* ══════════════════════════════════════════════════════
-          INVITE TEAM MEMBER MODAL
-      ══════════════════════════════════════════════════════ */}
       {isInviteModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-150 border border-gray-100">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-gray-900 tracking-tight">
-                Add team member
+                Register representative
               </h3>
               <button
                 onClick={() => setIsInviteModalOpen(false)}
@@ -162,7 +195,7 @@ export default function TeamMembers() {
             </div>
 
             <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed">
-              Invite an authorized attestor or colleague to represent {org?.name || "your organization"} on AfriVate.
+              This registers the signed-in account as a representative of {org?.name || "your organisation"}. AfriVate does not send email invitations from this page.
             </p>
 
             {errorMessage && (
@@ -175,32 +208,82 @@ export default function TeamMembers() {
             <form onSubmit={handleInvite} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Work email address <span className="text-red-500">*</span>
+                  Full name <span className="text-red-500">*</span>
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  placeholder="name@gmail.com"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
+                  value={form.full_name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, full_name: e.target.value }))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
                 />
-                <p className="text-[11px] text-gray-400 mt-1.5">Any email address works, including Gmail. It does not have to be a custom domain.</p>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Role & permissions
+                  Role title <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition whitespace-normal"
-                >
-                  <option value="attestor">Authorized Attestor</option>
-                  <option value="admin">Administrator</option>
-                  <option value="member">Team Member</option>
-                </select>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Programme Manager"
+                  value={form.role_title}
+                  onChange={(e) => setForm((prev) => ({ ...prev, role_title: e.target.value }))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Work email
+                </label>
+                <input
+                  type="email"
+                  placeholder="name@organisation.org"
+                  value={form.work_email}
+                  onChange={(e) => setForm((prev) => ({ ...prev, work_email: e.target.value }))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                />
+                <p className="text-[11px] text-gray-400 mt-1.5">Provide a work email or an appointment letter.</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Phone number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={form.phone_number}
+                  onChange={(e) => setForm((prev) => ({ ...prev, phone_number: e.target.value }))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Social media URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="url"
+                  required
+                  placeholder="https://"
+                  value={form.social_media_url}
+                  onChange={(e) => setForm((prev) => ({ ...prev, social_media_url: e.target.value }))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Appointment letter
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf,.png,.jpeg,.jpg"
+                  onChange={(e) => setForm((prev) => ({ ...prev, appointment_letter: e.target.files?.[0] || null }))}
+                  className="w-full text-xs text-gray-600"
+                />
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-3">
@@ -216,7 +299,7 @@ export default function TeamMembers() {
                   disabled={inviting}
                   className="bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm disabled:opacity-50"
                 >
-                  {inviting ? "Sending..." : "Send invitation"}
+                  {inviting ? "Submitting..." : "Submit registration"}
                 </button>
               </div>
             </form>
@@ -224,17 +307,13 @@ export default function TeamMembers() {
         </div>
       )}
 
-      {/* Notifications */}
       {toastMessage && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs animate-in fade-in duration-200">
+        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm shadow-xs">
           <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════
-          PAGE HEADER (Matches Images 4 & 5)
-      ══════════════════════════════════════════════════════ */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <span className="text-xs font-semibold text-gray-500 block mb-1">
@@ -244,11 +323,10 @@ export default function TeamMembers() {
             Team Members
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Manage your AfriVate workspace information and authorized representatives.
+            The account owner and registered representatives for this organisation.
           </p>
         </div>
 
-        {/* View Switcher toggle */}
         <div className="flex items-center gap-2">
           <div className="bg-gray-100 p-1 rounded-xl flex items-center text-xs font-semibold">
             <button
@@ -280,14 +358,11 @@ export default function TeamMembers() {
             className="bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-sm"
           >
             <Plus size={15} />
-            <span>Add member</span>
+            <span>Register representative</span>
           </button>
         </div>
       </div>
 
-      {/* ══════════════════════════════════════════════════════
-          VIEW 1: DIRECTORY GRID (Matches Image 5)
-      ══════════════════════════════════════════════════════ */}
       {viewMode === "members" ? (
         loading ? (
           <div className="py-20 flex justify-center items-center">
@@ -304,10 +379,8 @@ export default function TeamMembers() {
                 key={`${member.id}-${idx}`}
                 className="bg-white rounded-2xl border border-gray-100 shadow-2xs hover:shadow-md transition-all p-4 sm:p-6 flex flex-row sm:flex-col items-center sm:text-center text-left gap-4 sm:gap-0 relative overflow-hidden group"
               >
-                {/* Subtle top watermark / ambient glow on desktop */}
                 <div className="hidden sm:block absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-200/40 via-purple-300/30 to-teal-200/40 opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                {/* Avatar circle */}
                 <div className="relative shrink-0 sm:mb-3.5">
                   {member.photo ? (
                     <img
@@ -324,19 +397,15 @@ export default function TeamMembers() {
                   )}
                 </div>
 
-                {/* Content Info */}
                 <div className="min-w-0 flex-1">
-                  {/* Name */}
                   <h3 className="font-bold text-gray-900 text-sm sm:text-base leading-tight truncate">
                     {member.name}
                   </h3>
 
-                  {/* Role */}
                   <p className="text-xs text-gray-400 font-medium capitalize mt-0.5 sm:mt-1">
                     {member.role}
                   </p>
 
-                  {/* Email */}
                   {member.email ? (
                   <a
                     href={`mailto:${member.email}`}
@@ -355,7 +424,6 @@ export default function TeamMembers() {
               </div>
             ))}
 
-            {/* Quick Add Member Card */}
             <div
               onClick={() => setIsInviteModalOpen(true)}
               className="bg-gray-50/60 hover:bg-purple-50/40 border-2 border-dashed border-gray-200 hover:border-[#843A7F]/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all min-h-[220px] group"
@@ -364,19 +432,16 @@ export default function TeamMembers() {
                 <UserPlus size={20} />
               </div>
               <p className="font-bold text-xs sm:text-sm text-gray-800 group-hover:text-[#843A7F] transition-colors">
-                Add team member
+                Register representative
               </p>
               <p className="text-[11px] text-gray-400 mt-1 max-w-[160px]">
-                Add an authorized representative to attest volunteer hours
+                Register the signed-in account as an authorised representative
               </p>
             </div>
           </div>
           </div>
         )
       ) : (
-        /* ══════════════════════════════════════════════════════
-            VIEW 2: WORKSPACE CARD (Matches Image 4)
-        ══════════════════════════════════════════════════════ */
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 sm:p-16 min-h-[540px] flex flex-col items-center justify-center text-center">
           <div className="w-14 h-14 rounded-full bg-purple-50 text-[#843A7F] flex items-center justify-center mb-4 shadow-sm">
             <SettingsIcon size={26} strokeWidth={2} />
@@ -387,7 +452,7 @@ export default function TeamMembers() {
           </h3>
 
           <p className="text-xs sm:text-sm text-gray-500 mb-6 max-w-md leading-relaxed">
-            Manage your organization profile, representative permissions, and workspace preferences.
+            Organisation profile and account preferences are managed in Settings. This page lists the owner and registered representatives.
           </p>
 
           <button

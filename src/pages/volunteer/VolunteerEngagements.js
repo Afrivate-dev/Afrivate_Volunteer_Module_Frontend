@@ -29,12 +29,8 @@ export default function VolunteerEngagements() {
       const data = await collectPaged((page) => engagementsApi.list({ page, page_size: 50 }));
       if (Array.isArray(data) && data.length > 0) {
         const mapped = data.map((item) => {
-          const named =
-            item.pathfinder_name ||
-            item.volunteer_name ||
-            item.pathfinder?.user?.email ||
-            "";
-          const volName = named || "Name not recorded";
+          const named = item.organization_name || "";
+          const volName = named || "Organisation not named";
           const initials = named
             ? named
             .split(" ")
@@ -274,7 +270,7 @@ export default function VolunteerEngagements() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase tracking-wider bg-gray-50/40">
-                    <th className="py-3.5 px-6 font-semibold">VOLUNTEER</th>
+                    <th className="py-3.5 px-6 font-semibold">ORGANISATION</th>
                     <th className="py-3.5 px-4 font-semibold">ENGAGEMENT</th>
                     <th className="py-3.5 px-4 font-semibold">HOURS</th>
                     <th className="py-3.5 px-4 font-semibold">STATUS</th>

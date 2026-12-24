@@ -110,7 +110,7 @@ export default function VerificationStatus() {
     try {
       setUploading(true);
       setErrorMessage(null);
-      await organization.documents.create(org.id, "cac", file);
+      await organization.documents.create(org.id, "cac_certificate", file);
       setToastMessage("CAC registration document uploaded successfully for review!");
       setTimeout(() => setToastMessage(null), 5000);
       // Reload documents

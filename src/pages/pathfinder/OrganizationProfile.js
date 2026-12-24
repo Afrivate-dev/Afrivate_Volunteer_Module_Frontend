@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import { profile, bookmarks, getAccessToken, getRole } from "../../services/api";
 import { normalizeBookmarkList, findEnablerBookmarkRow } from "../../utils/bookmarkHelpers";
@@ -17,7 +16,7 @@ const OrganizationProfile = () => {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
-  useEffect(() => { document.title = "Organization Profile - AfriVate"; }, []);
+  useEffect(() => { document.title = "Organisation Profile - AfriVate"; }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -86,8 +85,7 @@ const OrganizationProfile = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <NavBar />
-        <div className="pt-20 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
+        <div className="pt-4 flex justify-center"><div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" /></div>
       </div>
     );
   }
@@ -95,8 +93,7 @@ const OrganizationProfile = () => {
   if (error && !profileData) {
     return (
       <div className="min-h-screen bg-[#FAFAFA]">
-        <NavBar />
-        <div className="pt-20 px-4 max-w-2xl mx-auto text-center">
+        <div className="pt-4 px-4 max-w-2xl mx-auto text-center">
           <h1 className="text-xl font-bold text-gray-900 mb-2">{displayName}</h1>
           <p className="text-gray-600 mb-4">{error}</p>
           {getSafeExternalUrl(stateData.website) && (
@@ -110,8 +107,7 @@ const OrganizationProfile = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <NavBar />
-      <div className="pt-16">
+      <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">

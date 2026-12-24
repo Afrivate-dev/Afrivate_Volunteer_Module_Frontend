@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import EnablerNavbar from '../../components/auth/EnablerNavbar';
 import { engagements as apiEngagements } from '../../services/api';
 import { CheckCircle2, XCircle, Clock, Loader, AlertTriangle } from 'lucide-react';
 
@@ -69,9 +68,8 @@ export default function PendingAttestations() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans pb-12">
-      <EnablerNavbar />
 
-      <div className="pt-16">
+      <div>
         <div
           style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
           className="px-4 sm:px-8 py-8 sm:py-10"

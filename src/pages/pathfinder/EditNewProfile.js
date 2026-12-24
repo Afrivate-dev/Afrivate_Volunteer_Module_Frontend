@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { User, Camera, Edit2, BookOpen, Award, FileText } from "lucide-react";
-import NavBar from "../../components/auth/Navbar";
 import Toast from "../../components/common/Toast";
 import { useUser } from "../../context/UserContext";
 import { profile, getApiErrorMessage } from "../../services/api";
@@ -12,6 +11,13 @@ import {
   normalizeSocialLink,
 } from "../../utils/pathfinderProfilePayload";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
+import ProfilePhotoCropper from "../../components/common/ProfilePhotoCropper";
+import {
+  PROFILE_PHOTO_ACCEPT,
+  PROFILE_PHOTO_HINT,
+  validateProfilePhoto,
+} from "../../utils/profilePhoto";
+import { PROFILE_DOCUMENT_HINT, validateMaxFileSize } from "../../utils/documentLimits";
 
 
 const EditNewProfile = () => {
@@ -66,7 +72,11 @@ const EditNewProfile = () => {
   const [documentFile, setDocumentFile] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [docUploadError, setDocUploadError] = useState(null);
-  const [isPreviewMode, setIsPreviewMode] = useState(location.state?.mode !== "edit");
+  const onboarding = location.pathname === "/pathfinder/profile-setup";
+  const [isPreviewMode, setIsPreviewMode] = useState(
+    !(location.state?.mode === "edit" || onboarding)
+  );
+  const [cropFile, setCropFile] = useState(null);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [redirectCountdown, setRedirectCountdown] = useState(null);
 
@@ -98,10 +108,11 @@ const EditNewProfile = () => {
     try {
       const data = await profile.pathfinderGet();
       if (data) {
-        // Profile has real data if any name/title/about/email field is non-empty
-        const hasData = !!(data.first_name || data.last_name || data.title || data.about || data.base_details?.contact_email);
+        // Signup copies the account email onto contact_email, so that field
+        // cannot be used as proof the volunteer has filled in a profile.
+        const hasData = !!(data.first_name || data.last_name || data.title || data.about);
         if (hasData) isFirstSaveRef.current = false;
-        if (!hasData) setIsPreviewMode(false);
+        if (!hasData || onboarding) setIsPreviewMode(false);
         const base = data.base_details || {};
         if (base.id != null) setLoadedBaseDetailsId(base.id);
         setFormData({
@@ -155,7 +166,7 @@ const EditNewProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, onboarding]);
 
   useEffect(() => {
     loadProfile();
@@ -179,20 +190,25 @@ const EditNewProfile = () => {
     }));
   };
 
-  const handlePhotoChange = async (e) => {
+  const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    setPhotoUploadError(null);
-    const reader = new FileReader();
-    reader.onload = () => setProfilePhotoUrl(reader.result);
-    reader.readAsDataURL(file);
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("profile_pic", file);
-      await profile.picturePatch(formDataToSend);
-    } catch (err) {
-      setPhotoUploadError(getApiErrorMessage(err) || "Failed to upload picture.");
+    e.target.value = "";
+    if (!file) return;
+    const photoError = validateProfilePhoto(file);
+    if (photoError) {
+      setPhotoUploadError(photoError);
+      return;
     }
+    setPhotoUploadError(null);
+    setCropFile(file);
+  };
+
+  const handleCroppedPhoto = async (file) => {
+    const formDataToSend = new FormData();
+    formDataToSend.append("profile_pic", file);
+    const res = await profile.picturePatch(formDataToSend);
+    if (res?.profile_pic) setProfilePhotoUrl(res.profile_pic);
+    setCropFile(null);
   };
 
   const handleDocumentUpload = async () => {
@@ -434,8 +450,7 @@ const EditNewProfile = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-white font-sans relative">
-        <NavBar />
-        <div className="pt-16 text-center">
+        <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#8D4087] border-t-transparent mx-auto"></div>
           <p className="text-gray-600 mt-4">Loading profile...</p>
         </div>
@@ -463,14 +478,13 @@ const EditNewProfile = () => {
       ) : null;
     return (
       <div className="min-h-screen bg-[#FAFAFA] font-sans">
-        <NavBar />
         <Toast
           isOpen={toast.isOpen}
           message={toast.message}
           type={toast.type}
           onClose={() => setToast((prev) => ({ ...prev, isOpen: false }))}
         />
-        <div className="pt-16">
+        <div>
 
           {/* Notifications */}
           {(successMessage || (redirectCountdown !== null && redirectCountdown > 0)) && (
@@ -619,9 +633,8 @@ const EditNewProfile = () => {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans">
-      <NavBar />
 
-      <div className="pt-16">
+      <div>
         {/* Purple header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
@@ -652,7 +665,7 @@ const EditNewProfile = () => {
             <div className={sectionCls}>
               <div className="flex items-center gap-5 mb-6">
                 <div className="relative flex-shrink-0">
-                  <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
+                  <input ref={photoInputRef} type="file" accept={PROFILE_PHOTO_ACCEPT} className="hidden" onChange={handlePhotoChange} />
                   <button type="button" onClick={() => photoInputRef.current?.click()}
                     className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 relative flex items-center justify-center border-2 border-gray-200 hover:border-[#8D4087] transition-colors focus:outline-none">
                     {profilePhotoUrl ? (
@@ -666,7 +679,7 @@ const EditNewProfile = () => {
                 </div>
                 <div>
                   <p className="font-semibold text-gray-800">Profile Photo</p>
-                  <p className="text-xs text-gray-400">Click to upload. PNG or JPG recommended.</p>
+                  <p className="text-xs text-gray-400">Click to upload. {PROFILE_PHOTO_HINT}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -849,11 +862,26 @@ const EditNewProfile = () => {
             {/* Documents / Credentials */}
             <div className={sectionCls}>
               <h2 className="font-bold text-gray-900 mb-1">Documents</h2>
-              <p className="text-sm text-gray-400 mb-4">Upload your CV, certificates, or other credentials (PDF or image).</p>
+              <p className="text-sm text-gray-400 mb-4">Upload your CV, certificates, or other documents. {PROFILE_DOCUMENT_HINT} These stay on your profile. They are not volunteer credentials.</p>
 
               <div className="border-2 border-dashed border-gray-200 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-3 mb-4">
                 <input ref={documentInputRef} type="file" accept=".pdf,.png,.jpeg,.jpg,.jfif,.webp"
-                  onChange={(e) => setDocumentFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    if (!file) {
+                      setDocumentFile(null);
+                      return;
+                    }
+                    const sizeError = validateMaxFileSize(file);
+                    if (sizeError) {
+                      setDocUploadError(sizeError);
+                      setDocumentFile(null);
+                      e.target.value = "";
+                      return;
+                    }
+                    setDocUploadError(null);
+                    setDocumentFile(file);
+                  }}
                   className="text-sm text-gray-600 file:mr-2 file:py-1.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#651F5F] file:text-white file:cursor-pointer flex-1" />
                 <button type="button" onClick={handleDocumentUpload} disabled={!documentFile || uploadingDoc}
                   className="shrink-0 bg-[#651F5F] text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-[#4a1647] disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
@@ -898,6 +926,20 @@ const EditNewProfile = () => {
             </div>
         </div>
       </div>
+      {cropFile && (
+        <ProfilePhotoCropper
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={async (file) => {
+            try {
+              await handleCroppedPhoto(file);
+            } catch (err) {
+              setPhotoUploadError(getApiErrorMessage(err) || "Failed to upload picture.");
+              throw err;
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

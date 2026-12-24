@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
+import { CONTACT_EMAIL } from '../constants/brand';
 
 export default function PrivacyPolicy() {
   useEffect(() => {
@@ -151,7 +152,7 @@ export default function PrivacyPolicy() {
           </p>
           <p className="text-gray-700">
             <strong>AfriVate Technologies Limited</strong><br />
-            Email: <a href="mailto:contact@afrivate.africa" className="text-[#8D4087] font-semibold hover:underline">contact@afrivate.africa</a>
+            Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#8D4087] font-semibold hover:underline">{CONTACT_EMAIL}</a>
           </p>
         </section>
       </main>

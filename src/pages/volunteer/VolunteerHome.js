@@ -257,7 +257,7 @@ export default function VolunteerHome() {
                       Home
                     </Link>
                     <Link
-                      to="/pathfinder/opportunities"
+                      to="/volunteer/opportunities"
                       onClick={() => setNavMenuOpen(false)}
                       className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
                     >
