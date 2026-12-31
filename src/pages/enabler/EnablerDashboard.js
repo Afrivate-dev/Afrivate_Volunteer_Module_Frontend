@@ -22,6 +22,7 @@ import {
 } from "../../services/api";
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
 import { describeApplicationStatus, describeEngagementStatus } from "../../utils/engagementStatus";
+import { volunteerDisplayName, volunteerDisplayNameOrUnknown } from "../../utils/volunteerName";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -120,8 +121,8 @@ export default function EnablerDashboard() {
         // Compute metrics
         const totalEngagementsCount = opps.length + engs.length;
         const volunteerNames = new Set([
-          ...apps.map((a) => a.pathfinder_name || a.pathfinder || a.applicant_name).filter(Boolean),
-          ...engs.map((e) => e.volunteer_name || e.pathfinder_name).filter(Boolean),
+          ...apps.map((a) => volunteerDisplayName(a) || a.applicant_id || a.user).filter(Boolean),
+          ...engs.map((e) => volunteerDisplayName(e) || e.volunteer || e.pathfinder).filter(Boolean),
         ]);
         const activeVolunteersCount = volunteerNames.size;
         const credentialsIssuedCount = engs.filter(
@@ -143,9 +144,10 @@ export default function EnablerDashboard() {
 
         // Add pending attestations first (highest priority)
         pendingAtts.forEach((record) => {
-          const vName = record.volunteer_name || "Name not recorded";
-          const initials = record.volunteer_name
-            ? vName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
+          const named = volunteerDisplayName(record);
+          const vName = volunteerDisplayNameOrUnknown(record);
+          const initials = named
+            ? named.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
             : "—";
           formattedList.push({
             id: record.id,
@@ -166,8 +168,8 @@ export default function EnablerDashboard() {
         // Add other engagements
         engs.forEach((e) => {
           if (formattedList.some((item) => String(item.id) === String(e.id))) return;
-          const named = e.volunteer_name || e.pathfinder_name || "";
-          const vName = named || "Name not recorded";
+          const named = volunteerDisplayName(e);
+          const vName = volunteerDisplayNameOrUnknown(e);
           const initials = named
             ? named.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "—"
             : "—";
@@ -192,8 +194,8 @@ export default function EnablerDashboard() {
         // Add applicant activities if list has few items
         apps.slice(0, 5).forEach((app) => {
           if (formattedList.length >= 5) return;
-          const named = app.pathfinder_name || app.applicant_name || "";
-          const vName = named || "Name not recorded";
+          const named = volunteerDisplayName(app);
+          const vName = volunteerDisplayNameOrUnknown(app);
           const initials = named
             ? named
             .split(" ")

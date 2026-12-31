@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Toast from "../../components/common/Toast";
 import { applications, opportunities, bookmarks, collectPaged } from "../../services/api";
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
+import { volunteerDisplayNameOrUnknown } from "../../utils/volunteerName";
 
 const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
 
@@ -78,7 +79,7 @@ const Applicants = () => {
           const userId = app.applicant_id ?? app.user;
           return {
             id: app.id, userId, bookmarkPathfinderId: userId,
-            pathfinderName: app.username || app.user_name || parsed.name,
+            pathfinderName: volunteerDisplayNameOrUnknown(app),
             pathfinderEmail: app.email || parsed.email,
             opportunityTitle: app.opportunity_title || titleFromOpp,
             status: app.status || "pending", applicationText: app.cover_letter || "",
