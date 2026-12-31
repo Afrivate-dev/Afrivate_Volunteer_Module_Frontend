@@ -2,12 +2,17 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Toast from "../../components/common/Toast";
 import { profile, getApiErrorMessage } from "../../services/api";
+import { useUser } from "../../context/UserContext";
+import { enablerProfileComplete } from "../../utils/profileComplete";
 import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
+
+const BIO_MAX_LENGTH = 150;
 
 const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
 
 const EnablerProfileSetup = () => {
   const navigate = useNavigate();
+  const { refetchUser } = useUser();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -77,8 +82,25 @@ const EnablerProfileSetup = () => {
     }
 
     const name = (formData.name || "").trim();
+    const role = (formData.role || "").trim();
+    const bio = (formData.bio || "").trim();
     if (!name) {
+      setCurrentStep(1);
       setToast({ isOpen: true, message: "An organisation name is needed before this profile can be saved.", type: "error" });
+      return;
+    }
+    if (!bio) {
+      setCurrentStep(1);
+      setToast({ isOpen: true, message: "A short bio is needed before this profile can be saved.", type: "error" });
+      return;
+    }
+    if (bio.length > BIO_MAX_LENGTH) {
+      setCurrentStep(1);
+      setToast({ isOpen: true, message: `The bio can be at most ${BIO_MAX_LENGTH} characters.`, type: "error" });
+      return;
+    }
+    if (!role) {
+      setToast({ isOpen: true, message: "Your role is needed before this profile can be saved.", type: "error" });
       return;
     }
 
@@ -97,7 +119,7 @@ const EnablerProfileSetup = () => {
         country: formData.country || "",
         phone_number: formData.phone_number || "",
         website: normalizeWebsiteForStorage(formData.website),
-        bio: formData.bio || "",
+        bio,
       };
       if (existingProfile?.base_details?.id != null) {
         baseDetails.id = existingProfile.base_details.id;
@@ -106,48 +128,57 @@ const EnablerProfileSetup = () => {
       const profileData = {
         name,
         employees,
-        role: formData.role || null,
+        role,
         contact_name: formData.contact_name || "",
         base_details: baseDetails,
         social_links: Array.isArray(formData.social_links) ? formData.social_links : [],
       };
 
-      let saved = false;
+      let savedProfile = null;
       if (existingProfile?.id != null) {
         try {
-          await profile.enablerUpdate(profileData);
-          saved = true;
+          savedProfile = await profile.enablerUpdate(profileData);
         } catch (updateErr) {
           try {
-            await profile.enablerPatch(profileData);
-            saved = true;
+            savedProfile = await profile.enablerPatch(profileData);
           } catch (_) {
             throw updateErr;
           }
         }
       } else {
         try {
-          await profile.enablerPatch(profileData);
-          saved = true;
+          savedProfile = await profile.enablerPatch(profileData);
         } catch (patchErr) {
           try {
-            await profile.enablerUpdate(profileData);
-            saved = true;
+            savedProfile = await profile.enablerUpdate(profileData);
           } catch (_) {
             throw patchErr;
           }
         }
       }
 
-      if (!saved) throw new Error("Failed to save profile");
+      const fresh = savedProfile?.id != null ? savedProfile : await profile.enablerGet();
+      if (!enablerProfileComplete(fresh)) {
+        setToast({
+          isOpen: true,
+          message: "The profile was sent, but the organisation name or your role is still missing. Please check those fields and try again.",
+          type: "error",
+        });
+        return;
+      }
 
-      navigate('/enabler/dashboard');
+      await refetchUser();
+      navigate("/enabler/dashboard");
     } catch (err) {
       console.error("Error saving profile:", err);
       const rawMsg = getApiErrorMessage(err) || "";
-      const msg = (rawMsg.toLowerCase().includes("website") || rawMsg.toLowerCase().includes("enter a valid url"))
-        ? "Please enter a valid website URL (e.g. https://yourwebsite.com) or leave it blank"
-        : rawMsg || "Failed to save profile. Please try again.";
+      const lower = rawMsg.toLowerCase();
+      let msg = rawMsg || "Failed to save profile. Please try again.";
+      if (lower.includes("website") || lower.includes("enter a valid url")) {
+        msg = "Please enter a valid website URL (e.g. https://yourwebsite.com) or leave it blank";
+      } else if (lower.includes("bio") && lower.includes("150")) {
+        msg = `The bio can be at most ${BIO_MAX_LENGTH} characters.`;
+      }
       setToast({ isOpen: true, message: msg, type: "error" });
     } finally {
       setLoading(false);
@@ -157,8 +188,9 @@ const EnablerProfileSetup = () => {
   const missingFields = () => {
     const missing = [];
     if (currentStep === 1) {
-      if (!formData.name.trim()) missing.push("organization name");
+      if (!formData.name.trim()) missing.push("organisation name");
       if (!formData.bio.trim()) missing.push("bio");
+      if (formData.bio.trim().length > BIO_MAX_LENGTH) missing.push(`bio under ${BIO_MAX_LENGTH} characters`);
     } else if (currentStep === 2) {
       if (!formData.contact_email.trim()) missing.push("contact email");
       if (!formData.country.trim()) missing.push("country");
@@ -247,7 +279,7 @@ const EnablerProfileSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Organization Name *</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Organisation Name *</label>
               <input type="text" name="name" value={formData.name} onChange={handleInputChange}
                 placeholder="Your organization name" className={inputCls} required />
             </div>
@@ -255,8 +287,9 @@ const EnablerProfileSetup = () => {
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Bio *</label>
               <textarea name="bio" value={formData.bio} onChange={handleInputChange}
-                placeholder="Describe your organization and mission"
-                rows="4" className={inputCls + " resize-none"} required />
+                placeholder="Describe your organisation and mission"
+                rows="4" maxLength={BIO_MAX_LENGTH} className={inputCls + " resize-none"} required />
+              <p className="text-xs text-gray-400 mt-1">{(formData.bio || "").length}/{BIO_MAX_LENGTH} characters</p>
             </div>
 
             {missingFields().length > 0 && (
