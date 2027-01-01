@@ -135,12 +135,24 @@ export function parseDescription(combinedDescription) {
   return result;
 }
 
+/** Readable card excerpt with internal section markers removed. */
+export function descriptionExcerpt(text, max = 200) {
+  const { description, keyResponsibilities } = parseDescription(text || "");
+  const raw = [description, keyResponsibilities]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!raw) return "";
+  return raw.length > max ? `${raw.slice(0, max).trim()}…` : raw;
+}
+
 /**
  * Creates a safe URL link from opportunity details.
  * Format: job-type-job-title-company
  * @param {string} title - The opportunity title
  * @param {string} opportunityType - The opportunity type (e.g., "volunteering")
- * @param {string} company - The company/organization name
+ * @param {string} company - The company/organisation name
  * @returns {string} A valid URL
  */
 export function createOpportunityLink(title, opportunityType = "", company = "") {

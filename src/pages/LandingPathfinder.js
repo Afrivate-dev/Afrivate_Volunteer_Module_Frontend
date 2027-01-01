@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { copyrightLine } from '../constants/brand';
 import bgImg from '../Assets/Subtract (5).png';
 import logoImg from '../Assets/Vector (1).png';
 import pic1 from '../Assets/Picture 1.png';
@@ -23,8 +24,8 @@ const LandingPathfinder = () => {
   };
 
   const sections = [
-    { title: "Hands-on Experience", text: `Gain experience that opens doors. Use volunteering to build practical skills, strengthen your CV, and get noticed by organizations looking for proven, committed talent across Africa and beyond.`, img: pic1 },
-    { title: "Purpose-Driven Work", text: `Join impactful volunteer programs that build your skills, expand your network, and help you make a difference in your community.`, img: pic2 },
+    { title: "Hands-on Experience", text: `Gain experience that opens doors. Use volunteering to build practical skills, strengthen your CV, and get noticed by organisations looking for proven, committed talent across Africa and beyond.`, img: pic1 },
+    { title: "Purpose-Driven Work", text: `Join impactful volunteer programmes that build your skills, expand your network, and help you make a difference in your community.`, img: pic2 },
     { title: "Gain Leadership Experience", text: `The AfriVate Volunteer Module helps Africans gain real, hands-on experience without being exploited, while preparing them for internships, jobs, and leadership opportunities. You don't just volunteer, you build skills, grow professionally, and create real impact that moves Africa forward.`, img: pic3 },
     { title: "Building trust that follows you", text: `Earn verified experience, references, and a public contribution record that strengthens your profile and makes it easier to access future opportunities on AfriVate and beyond.`, img: pic4 },
   ];
@@ -146,13 +147,13 @@ const LandingPathfinder = () => {
               <Link to="/contact">
                 <li className="bg-[#8D40871A] backdrop-blur-xl border border-white/20 w-[100%] py-2 pr-4 pl-1 rounded-xl hover:bg-gray-300 mt-5 block lg:hidden">
                   <i className="fa-solid fa-phone pr-4 pl-2 m-2"></i>
-                  Contact Us
+                  Contact us
                 </li>
               </Link>
               <Link to="/about">
                 <li className="bg-[#8D40871A] backdrop-blur-xl border border-white/20 w-[100%] py-2 pr-4 pl-1 rounded-xl hover:bg-gray-300 mt-5 block lg:hidden">
                   <i className="fas fa-users pr-4 pl-2 m-2"></i>
-                  About Us
+                  About us
                 </li>
               </Link>
               <Link to="/signup">
@@ -289,7 +290,7 @@ const LandingPathfinder = () => {
 
 
       <div className="w-full flex justify-center md:justify-end md:px-[300px] gap-8 md:gap-16 md:mt-[170px] mt-8 font-sans">
-        <p className="text-center text-sm text-[#191919] max-w-md">Volunteer and organization counts are published from live activity.</p>
+        <p className="text-center text-sm text-[#191919] max-w-md">Volunteer and organisation counts are published from live activity.</p>
       </div>
 
 
@@ -301,14 +302,14 @@ const LandingPathfinder = () => {
           </div>
           <nav className="flex flex-wrap md:gap-8 gap-x-4 gap-y-2 text-[#8D4087] text-xs md:text-sm font-extrabold">
             <Link to="/" className="hover:underline"> <p>Home</p></Link>
-            <Link to="/about" className="hover:underline"> <p>About Us</p></Link>
-            <Link to="/contact" className="hover:underline"> <p>Contact Us</p></Link>
+            <Link to="/about" className="hover:underline"> <p>About us</p></Link>
+            <Link to="/contact" className="hover:underline"> <p>Contact us</p></Link>
             <Link to="/privacy" className="hover:underline"> <p>Privacy Policy</p></Link>
             <Link to="/terms" className="hover:underline"> <p>Terms of Use</p></Link>
           </nav>
         </div>
         <div className="flex items-center justify-between md:mt-20 mt-4 lg:flex-row flex-col gap-3 md:gap-6 text-center">
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
           <div className="flex items-center gap-4 md:gap-7 text-[#8D4087] text-base md:text-2xl">
             <a href="https://x.com/Afrivate_/" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
             <a href="https://www.linkedin.com/company/afrivate/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a>

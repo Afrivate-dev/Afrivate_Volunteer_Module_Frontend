@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
-import { CONTACT_EMAIL } from '../constants/brand';
+import { CONTACT_EMAIL, copyrightLine } from '../constants/brand';
+import PublicHeader from '../components/layout/PublicHeader';
 
 export default function PrivacyPolicy() {
   useEffect(() => {
@@ -10,27 +11,14 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
-      {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-          <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
-          </Link>
-          <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
-            <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
-            <Link to="/opportunity" className="hover:underline whitespace-nowrap">Volunteering</Link>
-            <Link to="/contact" className="hover:underline whitespace-nowrap">Contact Us</Link>
-            <Link to="/about" className="hover:underline whitespace-nowrap">About Us</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <main className="max-w-3xl mx-auto px-4 py-12">
+      <main className="max-w-3xl mx-auto px-4 pt-28 pb-12">
         <h1 className="text-3xl md:text-4xl font-extrabold text-[#8D4087] mb-2">
           Privacy Policy
         </h1>
         <p className="text-sm text-gray-600 mb-8">
-          Effective date: February 5, 2026
+          Effective date: 5 February 2026
         </p>
 
         <section className="mb-10">
@@ -68,7 +56,7 @@ export default function PrivacyPolicy() {
             <li>Manage your account, profile, bookmarks, and applications.</li>
             <li>Improve our services and user experience (including via analytics).</li>
             <li>Communicate with you about opportunities, support, or platform updates.</li>
-            <li>Verify organizations and users in line with our operational guidelines and Code of Conduct.</li>
+            <li>Verify organisations and users in line with our operational guidelines and Code of Conduct.</li>
             <li>Comply with legal obligations and enforce our terms and policies.</li>
           </ul>
         </section>
@@ -78,7 +66,7 @@ export default function PrivacyPolicy() {
           <p className="text-gray-700 mb-2">We may share your data with:</p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
             <li><strong>Google Analytics:</strong> To measure site usage and improve our service. Google may collect and process data according to its own privacy policy.</li>
-            <li><strong>Partner organizations (Enablers):</strong> When you apply for opportunities, relevant profile and application information may be shared with the organization posting the opportunity.</li>
+            <li><strong>Partner organisations:</strong> When you apply for opportunities, relevant profile and application information may be shared with the organisation posting the opportunity.</li>
             <li><strong>Service providers:</strong> Third-party vendors who help us operate the platform (e.g., hosting, analytics). We require them to protect your data and use it only for the purposes we specify.</li>
             <li><strong>Legal and safety:</strong> When required by law or to protect rights, safety, or property.</li>
           </ul>
@@ -94,8 +82,8 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
             <li><strong>Essential cookies:</strong> Required for the site to work (login, profile, bookmarks). These cannot be disabled.</li>
-            <li><strong>Google Analytics:</strong> Required to understand how visitors use our site and improve our service. This is mandatory when you accept our cookies.</li>
-            <li><strong>Preferences:</strong> Optional cookies that save your search and form preferences. You can opt out of these.</li>
+            <li><strong>Google Analytics:</strong> Optional. It stays off unless you turn it on in the cookie dialog.</li>
+            <li><strong>Preferences:</strong> Optional cookies that save your search and form preferences. They stay off unless you turn them on.</li>
           </ul>
           <p className="text-gray-700 mt-4">
             You can adjust your choices via our cookie banner or by clearing your browser storage. Refusing non-essential cookies may limit some features.
@@ -120,14 +108,14 @@ export default function PrivacyPolicy() {
         <section className="mb-10">
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">7. Security Measures</h2>
           <p className="text-gray-700">
-            We implement technical and organizational measures to protect your data, including secure transmission (HTTPS), access controls, and secure storage practices. While we strive to protect your information, no method of transmission or storage over the internet is completely secure. We also uphold confidentiality and NDA obligations as described in our Volunteer Code of Conduct and operational guidelines. If you experience harassment or unsafe conditions, you may report via our Safe-Channel communication channel.
+            We implement technical and organisational measures to protect your data, including secure transmission (HTTPS), access controls, and secure storage practices. While we strive to protect your information, no method of transmission or storage over the internet is completely secure. We also uphold confidentiality and NDA obligations as described in our Volunteer Code of Conduct and operational guidelines. If you experience harassment or unsafe conditions, you may report via our Safe-Channel communication channel.
           </p>
         </section>
 
         <section className="mb-10">
           <h2 className="text-xl font-bold text-[#8D4087] mb-4">8. Children&apos;s Privacy</h2>
           <p className="text-gray-700">
-            Our services are not directed at children under 13 (or 16 in some jurisdictions). We do not knowingly collect personal information from children. If you believe we have collected such information, please contact us immediately so we can delete it.
+            You must be 18 or older to use AfriVate. We do not knowingly collect personal information from anyone under 18. If you believe we have collected such information, please contact us immediately so we can delete it.
           </p>
         </section>
 
@@ -146,7 +134,7 @@ export default function PrivacyPolicy() {
         </section>
 
         <section className="mb-12">
-          <h2 className="text-xl font-bold text-[#8D4087] mb-4">11. Contact Us</h2>
+          <h2 className="text-xl font-bold text-[#8D4087] mb-4">11. Contact us</h2>
           <p className="text-gray-700 mb-2">
             For questions about this Privacy Policy or your personal data:
           </p>
@@ -167,7 +155,7 @@ export default function PrivacyPolicy() {
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
         </div>
       </footer>
     </div>

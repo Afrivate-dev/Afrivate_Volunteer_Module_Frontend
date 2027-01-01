@@ -20,7 +20,7 @@ const OrganizationProfile = () => {
 
   useEffect(() => {
     const load = async () => {
-      if (!id) { setLoading(false); setError("Organization not found."); return; }
+      if (!id) { setLoading(false); setError("Organisation not found."); return; }
       setLoading(true);
       setError(null);
       try {
@@ -39,7 +39,7 @@ const OrganizationProfile = () => {
           }
         }
       } catch (err) {
-        console.error("Error loading organization profile:", err);
+        console.error("Error loading organisation profile:", err);
         setProfileData(null);
         setError(err?.status === 404 ? "Profile not available." : "Could not load profile.");
       } finally { setLoading(false); }
@@ -50,7 +50,7 @@ const OrganizationProfile = () => {
   const handleBookmark = async () => {
     const enablerPk = id;
     if (enablerPk == null || !getAccessToken() || getRole() !== "pathfinder") {
-      setToast({ isOpen: true, message: "Sign in as a volunteer to bookmark organizations.", type: "error" }); return;
+      setToast({ isOpen: true, message: "Sign in as a volunteer to bookmark organisations.", type: "error" }); return;
     }
     if (isBookmarked) {
       try {
@@ -65,13 +65,13 @@ const OrganizationProfile = () => {
       try {
         await bookmarks.enablersSavedCreate({ enabler_id: enablerPk });
         setIsBookmarked(true);
-        setToast({ isOpen: true, message: "Organization saved to bookmarks.", type: "success" });
+        setToast({ isOpen: true, message: "Organisation saved to bookmarks.", type: "success" });
       } catch (err) {
         console.error("Create bookmark error:", err);
         const errorMessage = err?.body?.non_field_errors?.[0] || "";
         if (errorMessage.includes("already bookmarked")) {
           setIsBookmarked(true);
-          setToast({ isOpen: true, message: "Organization is already saved.", type: "success" });
+          setToast({ isOpen: true, message: "Organisation is already saved.", type: "success" });
         } else {
           setToast({ isOpen: true, message: "Could not save bookmark. Try again.", type: "error" });
         }
@@ -133,7 +133,7 @@ const OrganizationProfile = () => {
                       isBookmarked ? "bg-white text-[#651F5F] hover:bg-purple-50" : "bg-white/20 border border-white/40 text-white hover:bg-white/30"
                     }`}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                    {isBookmarked ? "Saved" : "Save organization"}
+                    {isBookmarked ? "Saved" : "Save organisation"}
                   </button>
                 )}
               </div>

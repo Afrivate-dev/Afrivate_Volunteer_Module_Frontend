@@ -34,7 +34,7 @@ export default function Congratulations() {
                 <span className="text-[#8D4087] font-semibold">AfriVate</span> will review your credentials.
               </>
             ) : (
-              "This page cannot confirm a submission on its own. Open the Verification Center to see the documents that were actually sent."
+              "This page cannot confirm a submission on its own. Open the Verification Centre to see the documents that were actually sent."
             )}
           </p>
 

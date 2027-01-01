@@ -70,7 +70,7 @@ export default function Credentials() {
           title: item.title || item.role || "Untitled engagement",
           recipient: recipientName,
           role: item.role || "Role not recorded",
-          organization: orgName || "Organisation not named",
+          organisation: orgName || "Organisation not named",
           issuedDate: issuedDateStr,
           hours: item.hours_contributed ? `${item.hours_contributed} hours verified` : "Hours not recorded",
           verificationCode: certCode,
@@ -113,11 +113,11 @@ export default function Credentials() {
           <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
         </div>
       ) : credentials.length === 0 && loadNote ? (
-        <div className="bg-white rounded-2xl border border-amber-100 shadow-sm p-12 text-center max-w-xl mx-auto">
+        <div className="bg-white rounded-2xl border border-amber-100 shadow-sm p-12 text-center">
           <h3 className="text-base font-bold text-gray-900 mb-1">{loadNote}</h3>
         </div>
       ) : credentials.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-xl mx-auto">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <div className="w-14 h-14 rounded-full bg-purple-50 text-[#843A7F] flex items-center justify-center mx-auto mb-4">
             <Award size={28} />
           </div>
@@ -155,7 +155,7 @@ export default function Credentials() {
                       {item.orgBadge}
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-gray-800 truncate">
-                      {item.organization}
+                      {item.organisation}
                     </span>
                   </div>
 
@@ -253,9 +253,9 @@ export default function Credentials() {
 
             <div className="space-y-4 my-6 text-xs sm:text-sm text-gray-600 border-y border-gray-100 py-5">
               <div className="flex justify-between">
-                <span className="text-gray-400">Organization:</span>
+                <span className="text-gray-400">Organisation:</span>
                 <span className="font-semibold text-gray-900">
-                  {selectedCredential.organization}
+                  {selectedCredential.organisation}
                 </span>
               </div>
               <div className="flex justify-between">

@@ -35,7 +35,7 @@ export default function VolunteerSkillsPortfolio() {
     supportedSkills: 0,
     verifiedEngagements: 0,
     organizations: 0,
-    lastUpdated: "—",
+    lastUpdated: "Not updated yet",
   });
 
   useEffect(() => {
@@ -112,9 +112,9 @@ export default function VolunteerSkillsPortfolio() {
                 name,
                 status: "Self-selected",
                 type: "self-selected",
-                description: "No description recorded.",
+                description: "",
                 engagementsCount: 0,
-                primaryEngagement: "—",
+                primaryEngagement: "No engagement recorded",
               };
             }
           });
@@ -137,7 +137,7 @@ export default function VolunteerSkillsPortfolio() {
                 month: "short",
                 year: "numeric",
               })
-            : "—",
+            : "Not updated yet",
         });
       } catch (e) {
         console.warn("Could not load backend engagements", e);
@@ -148,7 +148,7 @@ export default function VolunteerSkillsPortfolio() {
           supportedSkills: null,
           verifiedEngagements: null,
           organizations: null,
-          lastUpdated: "—",
+          lastUpdated: "Not updated yet",
         });
       } finally {
         setLoading(false);
@@ -195,9 +195,9 @@ export default function VolunteerSkillsPortfolio() {
           name,
           status: "Self-selected",
           type: "self-selected",
-          description: newSkillDesc.trim() || "No description recorded.",
+          description: newSkillDesc.trim(),
           engagementsCount: 0,
-          primaryEngagement: "—",
+          primaryEngagement: "No engagement recorded",
         },
         ...current.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
       ]);
@@ -294,7 +294,7 @@ export default function VolunteerSkillsPortfolio() {
                 <button
                   type="submit"
                   disabled={savingSkill}
-                  className="bg-[#0B7B69] hover:bg-[#096657] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm cursor-pointer disabled:opacity-50"
+                  className="bg-[#8D4087] hover:bg-[#651F5F] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   {savingSkill ? "Saving…" : "Add skill"}
                 </button>
@@ -329,7 +329,7 @@ export default function VolunteerSkillsPortfolio() {
             </div>
 
             <p className="text-xs text-gray-500 mb-6 leading-relaxed">
-              Choose how your verified skills and portfolio appear to organizations and recruiters.
+              Choose how your verified skills and portfolio appear to organisations and recruiters.
             </p>
 
             <div className="space-y-4 mb-6">
@@ -370,7 +370,7 @@ export default function VolunteerSkillsPortfolio() {
                     Private portfolio
                   </h4>
                   <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-                    Only organizations you actively apply to can see your skills portfolio.
+                    Only organisations you actively apply to can see your skills portfolio.
                   </p>
                 </div>
               </div>
@@ -383,7 +383,7 @@ export default function VolunteerSkillsPortfolio() {
                 setToastMessage("Portfolio visibility updated.");
                 setTimeout(() => setToastMessage(null), 3000);
               }}
-              className="w-full bg-[#0B7B69] hover:bg-[#096657] text-white text-xs sm:text-sm font-semibold py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+              className="w-full bg-[#8D4087] hover:bg-[#651F5F] text-white text-xs sm:text-sm font-semibold py-2.5 rounded-xl transition shadow-sm cursor-pointer"
             >
               Save visibility setting
             </button>
@@ -439,7 +439,7 @@ export default function VolunteerSkillsPortfolio() {
             </div>
 
             <p className="text-xs text-gray-600 leading-relaxed mb-5">
-              {selectedSkill.description}
+              {selectedSkill.description || "No description added yet."}
             </p>
 
             <div className="space-y-3 bg-gray-50 rounded-2xl p-4 text-xs text-gray-700 border border-gray-100 mb-6">
@@ -460,7 +460,7 @@ export default function VolunteerSkillsPortfolio() {
             <button
               type="button"
               onClick={() => setSelectedSkill(null)}
-              className="w-full bg-gray-900 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+              className="w-full bg-[#8D4087] text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm cursor-pointer"
             >
               Close details
             </button>
@@ -498,7 +498,7 @@ export default function VolunteerSkillsPortfolio() {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="w-full sm:w-auto bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
+          className="w-full sm:w-auto bg-[#8D4087] hover:bg-[#651F5F] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
         >
           <PlusCircle size={16} />
           <span>Add skill interest</span>
@@ -517,7 +517,7 @@ export default function VolunteerSkillsPortfolio() {
             Supported does not mean independently certified
           </h3>
           <p className="text-xs text-[#3B82F6] mt-0.5 leading-relaxed">
-            Supported skills were included in an engagement attested by an organization. AfriVate does not independently certify professional proficiency.
+            Supported skills were included in an engagement attested by an organisation. AfriVate does not independently certify professional proficiency.
           </p>
         </div>
       </div>
@@ -545,7 +545,7 @@ export default function VolunteerSkillsPortfolio() {
                 onClick={() => setActiveFilter("all")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   activeFilter === "all"
-                    ? "bg-white text-gray-900 shadow-2xs font-bold"
+                    ? "bg-[#8D4087] text-white shadow-2xs font-bold"
                     : "text-gray-500 hover:text-gray-800"
                 }`}
               >
@@ -555,7 +555,7 @@ export default function VolunteerSkillsPortfolio() {
                 onClick={() => setActiveFilter("supported")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   activeFilter === "supported"
-                    ? "bg-white text-gray-900 shadow-2xs font-bold"
+                    ? "bg-[#8D4087] text-white shadow-2xs font-bold"
                     : "text-gray-500 hover:text-gray-800"
                 }`}
               >
@@ -565,7 +565,7 @@ export default function VolunteerSkillsPortfolio() {
                 onClick={() => setActiveFilter("self-selected")}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   activeFilter === "self-selected"
-                    ? "bg-white text-gray-900 shadow-2xs font-bold"
+                    ? "bg-[#8D4087] text-white shadow-2xs font-bold"
                     : "text-gray-500 hover:text-gray-800"
                 }`}
               >
@@ -580,7 +580,7 @@ export default function VolunteerSkillsPortfolio() {
           {/* List of skills */}
           {loading ? (
             <div className="py-20 flex justify-center items-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0B7B69] border-t-transparent" />
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#8D4087] border-t-transparent" />
             </div>
           ) : skillsList.length === 0 && loadNote ? (
             <div className="py-16 px-6 text-center">
@@ -601,7 +601,7 @@ export default function VolunteerSkillsPortfolio() {
               </p>
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="mt-4 inline-flex items-center gap-1.5 bg-[#0B7B69] hover:bg-[#096657] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 bg-[#8D4087] hover:bg-[#651F5F] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs cursor-pointer"
               >
                 <PlusCircle size={14} />
                 <span>Add skill interest</span>
@@ -645,9 +645,11 @@ export default function VolunteerSkillsPortfolio() {
                         </span>
                       </div>
 
+                      {skill.description ? (
                       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                         {skill.description}
                       </p>
+                      ) : null}
 
                       <div className="flex items-center gap-3 text-[11px] text-gray-400 mt-2.5 flex-wrap">
                         <span className="flex items-center gap-1 font-medium text-gray-700">
@@ -717,7 +719,7 @@ export default function VolunteerSkillsPortfolio() {
                 {/* Inner label */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-3xl sm:text-4xl font-bold text-gray-900 leading-none">
-                    {loading || summaryStats.supportedSkills == null ? "—" : summaryStats.supportedSkills}
+                    {loading || summaryStats.supportedSkills == null ? "Not recorded" : summaryStats.supportedSkills}
                   </span>
                   <span className="text-[11px] text-gray-400 font-medium mt-1">
                     supported skills
@@ -733,16 +735,16 @@ export default function VolunteerSkillsPortfolio() {
                   Verified engagements
                 </span>
                 <span className="font-bold text-gray-900">
-                  {loading || summaryStats.verifiedEngagements == null ? "—" : summaryStats.verifiedEngagements}
+                  {loading || summaryStats.verifiedEngagements == null ? "Not recorded" : summaryStats.verifiedEngagements}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-500 font-medium">
-                  Organizations
+                  Organisations
                 </span>
                 <span className="font-bold text-gray-900">
-                  {loading || summaryStats.organizations == null ? "—" : summaryStats.organizations}
+                  {loading || summaryStats.organizations == null ? "Not recorded" : summaryStats.organizations}
                 </span>
               </div>
 
@@ -751,7 +753,7 @@ export default function VolunteerSkillsPortfolio() {
                   Last updated
                 </span>
                 <span className="font-bold text-gray-900">
-                  {loading ? "—" : summaryStats.lastUpdated}
+                  {loading ? "Not recorded" : summaryStats.lastUpdated}
                 </span>
               </div>
             </div>

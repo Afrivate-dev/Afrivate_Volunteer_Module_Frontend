@@ -15,6 +15,7 @@ import { getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityU
 import { opportunityMatchText, skillMatchesText } from "../../utils/skillMatch";
 import { describeGoal, goalFromProfile, loadPersonalGoal } from "../../utils/personalGoal";
 import { collectPaged } from "../../services/api";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 export default function VolunteerOverview() {
   const navigate = useNavigate();
@@ -34,6 +35,8 @@ export default function VolunteerOverview() {
   const [matchesNote, setMatchesNote] = useState("");
   const [loadNote, setLoadNote] = useState("");
   const [storedGoal, setStoredGoal] = useState(() => loadPersonalGoal());
+  const [profileReady, setProfileReady] = useState(false);
+  const [hasApplied, setHasApplied] = useState(false);
 
   const firstName =
     user?.first_name ||
@@ -64,6 +67,7 @@ export default function VolunteerOverview() {
         const pfData =
           !profileFailed && pfRes.value ? pfRes.value : null;
         setStoredGoal(goalFromProfile(pfData));
+        setProfileReady(Boolean(pfData && (pfData.first_name || pfData.last_name || pfData.title || pfData.about)));
 
         const verified = engList.filter(
           (e) =>
@@ -130,6 +134,19 @@ export default function VolunteerOverview() {
           setPendingItem(null);
         }
 
+        try {
+          const rows = [];
+          for (let page = 1; page <= 10; page += 1) {
+            const apps = await applicationsApi.list({ page, page_size: 100 });
+            const batch = Array.isArray(apps) ? apps : (apps?.results || []);
+            rows.push(...batch);
+            if (Array.isArray(apps) || !apps?.next || batch.length === 0) break;
+          }
+          setHasApplied(rows.length > 0);
+        } catch (applicationError) {
+          console.warn("Could not load applications for the journey checklist", applicationError);
+        }
+
         const skillNames = [];
         if (pfData && Array.isArray(pfData.skills)) {
           pfData.skills.forEach((skill) => {
@@ -159,6 +176,7 @@ export default function VolunteerOverview() {
               if (Array.isArray(apps) || !apps?.next || batch.length === 0) break;
             }
             appliedIds = new Set(rows.map((row) => String(row.opportunity ?? row.opportunity_id)));
+            setHasApplied(rows.length > 0);
           } catch (applicationError) {
             console.warn("Could not load applications for recommendations", applicationError);
             applicationsFailed = true;
@@ -207,10 +225,37 @@ export default function VolunteerOverview() {
           {`${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}${firstName ? `, ${firstName}` : ""}`}
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Track your contributions and share verified records of your experience.
+          Track your progress, verified hours, and next steps. Use Home to browse open roles.
         </p>
         {loadNote && (
           <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-4">{loadNote}</p>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm mb-6">
+        <h2 className="text-base font-bold text-gray-900 mb-3">Your volunteering journey</h2>
+        {loading ? (
+          <ListSkeleton rows={2} />
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {[
+              { done: profileReady, label: "Complete your volunteer profile", to: "/pathfinder/profile-setup" },
+              { done: hasApplied, label: "Apply to an opportunity", to: "/volunteer/home" },
+              { done: (stats.verifiedEngagements || 0) > 0 || (stats.pendingConfirmations || 0) > 0, label: "Complete an engagement", to: "/volunteer/engagements" },
+              { done: (stats.verifiedEngagements || 0) > 0, label: "Get an organisation attestation", to: "/volunteer/credentials" },
+            ].map((item) => (
+              <li key={item.label} className="flex items-center justify-between gap-3">
+                <span className={item.done ? "text-gray-500" : "text-gray-900 font-medium"}>
+                  {item.done ? "Done: " : "Next: "}{item.label}
+                </span>
+                {!item.done ? (
+                  <button type="button" onClick={() => navigate(item.to)} className="text-xs font-semibold text-[#843A7F] hover:underline">
+                    Open
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
@@ -270,7 +315,7 @@ export default function VolunteerOverview() {
             {loading || stats.verifiedHours == null ? "—" : stats.verifiedHours}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-teal-600 mt-2">
-            <span>Organization attested</span>
+            <span>Organisation attested</span>
           </div>
         </div>
 
@@ -288,7 +333,7 @@ export default function VolunteerOverview() {
             {loading || stats.pendingConfirmations == null ? "—" : stats.pendingConfirmations}
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 mt-2">
-            <span>Awaiting organization review</span>
+            <span>Awaiting organisation review</span>
           </div>
         </div>
       </div>
@@ -306,9 +351,7 @@ export default function VolunteerOverview() {
         </div>
         <p className="text-xs text-gray-400 mb-4">Matched from the skills on your profile and open opportunities.</p>
         {loading ? (
-          <div className="py-6 flex justify-center">
-            <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#843A7F] border-t-transparent" />
-          </div>
+          <ListSkeleton rows={2} />
         ) : matches.length === 0 ? (
           <p className="text-xs text-gray-500">{matchesNote}</p>
         ) : (
@@ -357,16 +400,14 @@ export default function VolunteerOverview() {
             </p>
 
             {loading ? (
-              <div className="py-8 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#843A7F] border-t-transparent" />
-              </div>
+              <ListSkeleton rows={2} />
             ) : skillsList.length === 0 ? (
               <div className="py-8 text-center bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
                 <p className="text-xs font-semibold text-gray-700">
                   No skills documented yet
                 </p>
                 <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto">
-                  Skills will appear here as organizations attest your contributions.
+                  Skills will appear here as organisations attest your contributions.
                 </p>
                 <button
                   onClick={() => navigate("/volunteer/home")}
@@ -518,20 +559,18 @@ export default function VolunteerOverview() {
               </button>
             </div>
             <p className="text-xs text-gray-400 mb-6">
-              Chronological record of organization-attested contributions
+              Chronological record of organisation-attested contributions
             </p>
 
             {loading ? (
-              <div className="py-10 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#843A7F] border-t-transparent" />
-              </div>
+              <ListSkeleton rows={2} />
             ) : timelineItems.length === 0 ? (
               <div className="py-10 text-center bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
                 <p className="text-xs font-semibold text-gray-700">
                   No verified experience yet
                 </p>
                 <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto">
-                  Once an organization attests your completed engagement, your timeline will appear here.
+                  Once an organisation attests your completed engagement, your timeline will appear here.
                 </p>
                 <button
                   onClick={() => navigate("/volunteer/home")}

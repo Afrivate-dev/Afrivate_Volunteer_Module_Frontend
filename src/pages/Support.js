@@ -78,6 +78,15 @@ export default function Support() {
       ""
   );
   const [contactEmail, setContactEmail] = useState(user?.email || "");
+
+  useEffect(() => {
+    if (!user) return;
+    const accountName =
+      user.name && user.name !== "Name not recorded" ? user.name : "";
+    const accountEmail = user.email || user.raw?.email || user.raw?.base_details?.contact_email || "";
+    if (accountName) setContactName((current) => current || accountName);
+    if (accountEmail) setContactEmail((current) => current || accountEmail);
+  }, [user]);
   const [contactMessage, setContactMessage] = useState("");
   const [contactIsMisleading, setContactIsMisleading] = useState(false);
   const [contactSubmitting, setContactSubmitting] = useState(false);
@@ -101,7 +110,7 @@ export default function Support() {
     {
       id: "welcome",
       sender: "bot",
-      text: "Hello. I can help explain AfriVate credentials, organization tiers, and volunteer workflows. What would you like to know?",
+      text: "Hello. I can help explain AfriVate credentials, organisation tiers, and volunteer workflows. What would you like to know?",
     },
   ]);
 
@@ -127,19 +136,19 @@ export default function Support() {
   // FAQ Items
   const faqItems = [
     {
-      question: "What do the three organization tiers mean?",
+      question: "What do the three organisation tiers mean?",
       answer:
         "AfriVate uses a 3-tier trust model: Tier 1 (Self-Attested) allows basic community postings; Tier 2 (Community-Referenced) includes validated referee checks and verified activities; Tier 3 (Fully Verified & Registered) requires certified legal registration documents (e.g. CAC/government license) verified by AfriVate administrators.",
     },
     {
       question: "How is volunteer experience verified?",
       answer:
-        "Engagements are attested directly by authorized organization leaders. Once submitted and confirmed, cryptographic digital certificates are issued that can be publicly checked on the blockchain or via public verification links.",
+        "Engagements are attested directly by authorized organisation leaders. Once submitted and confirmed, cryptographic digital certificates are issued that can be publicly checked on the blockchain or via public verification links.",
     },
     {
       question: "Can a credential be revoked?",
       answer:
-        "Yes. If an engagement is found to be fraudulent, misleading, or submitted in error, the issuing organization or AfriVate compliance team can flag and revoke the credential with full audit transparency.",
+        "Yes. If an engagement is found to be fraudulent, misleading, or submitted in error, the issuing organisation or AfriVate compliance team can flag and revoke the credential with full audit transparency.",
     },
     {
       question: "Who can see my private goals?",
@@ -149,7 +158,7 @@ export default function Support() {
     {
       question: "How long does verification take?",
       answer:
-        "Automated credential confirmation is instantaneous upon organization approval. Organization registration tier reviews (Tier 2 and Tier 3) typically take 1–3 business days.",
+        "Automated credential confirmation is instantaneous upon organisation approval. Organisation registration tier reviews (Tier 2 and Tier 3) typically take 1–3 business days.",
     },
   ];
 
@@ -223,7 +232,7 @@ export default function Support() {
             sender: "chatbot",
             text:
               lastMsg?.content ||
-              "Thank you for your message. I am here to help answer questions about AfriVate, credentials, or guide you through volunteer & organization tools.",
+              "Thank you for your message. I am here to help answer questions about AfriVate, credentials, or guide you through volunteer & organisation tools.",
             time: currentTime,
           },
         ]);
@@ -337,18 +346,18 @@ export default function Support() {
           <div className="w-full flex flex-col">
             {/* Desktop Hero Banner: 100% Edge-to-Edge Solid Brand Purple */}
             <div className="w-full bg-[#843A7F] text-white pt-8 sm:pt-10 pb-20 sm:pb-24 px-4 sm:px-8 relative text-center">
-              {/* Top-right subtle toggle to switch to Chatbot */}
-              <div className="absolute top-4 right-4 sm:right-8 z-10 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("chatbot")}
-                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                >
-                  <Bot size={13} />
-                  <span>Open full AI Chatbot</span>
-                  <ArrowRight size={12} />
-                </button>
-              </div>
+              <div className="flex flex-col items-center gap-3 sm:block">
+                <div className="sm:absolute sm:top-4 sm:right-8 z-10 flex flex-col sm:flex-row items-center sm:items-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("chatbot")}
+                    className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <Bot size={13} />
+                    <span>Open full AI Chatbot</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
 
               {/* Correctly Capitalized AfriVate Help Centre */}
               <span className="text-xs sm:text-sm tracking-wider font-semibold text-purple-200 mb-1.5 inline-block">
@@ -360,6 +369,7 @@ export default function Support() {
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
                 How can we help?
               </h1>
+              </div>
             </div>
 
             {/* Main Content Area (Overlaps the bottom of the purple banner) */}
@@ -418,10 +428,10 @@ export default function Support() {
                                 Credential verification issue
                               </option>
                               <option value="account_login">
-                                Account & Login issue
+                                Account or login issue
                               </option>
                               <option value="trust_tiers">
-                                Organization trust tiers
+                                Organisation trust tiers
                               </option>
                               <option value="engagement_query">
                                 Volunteer engagement query
@@ -472,7 +482,7 @@ export default function Support() {
                             rows={4}
                             value={contactMessage}
                             onChange={(e) => setContactMessage(e.target.value)}
-                            placeholder="Include any relevant credential IDs or organization names..."
+                            placeholder="Include any relevant credential IDs or organisation names..."
                             required
                             className="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087]/20 focus:border-[#8D4087] transition resize-none"
                           />
@@ -497,7 +507,7 @@ export default function Support() {
                           <button
                             type="submit"
                             disabled={contactSubmitting}
-                            className="bg-[#0B6B56] hover:bg-[#085242] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer disabled:opacity-50"
+                            className="bg-[#8D4087] hover:bg-[#651F5F] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer disabled:opacity-50"
                           >
                             {contactSubmitting ? "Sending..." : "Send to support"}
                           </button>
@@ -615,10 +625,10 @@ export default function Support() {
                               Credential verification issue
                             </option>
                             <option value="account_login">
-                              Account & Login issue
+                              Account or login issue
                             </option>
                             <option value="trust_tiers">
-                              Organization trust tiers
+                              Organisation trust tiers
                             </option>
                             <option value="engagement_query">
                               Volunteer engagement query
@@ -668,7 +678,7 @@ export default function Support() {
                           rows={3}
                           value={contactMessage}
                           onChange={(e) => setContactMessage(e.target.value)}
-                          placeholder="Include any relevant credential IDs or organization names..."
+                          placeholder="Include any relevant credential IDs or organisation names..."
                           required
                           className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#8D4087] resize-none"
                         />
@@ -692,7 +702,7 @@ export default function Support() {
                       <button
                         type="submit"
                         disabled={contactSubmitting}
-                        className="bg-[#0B6B56] hover:bg-[#085242] text-white w-full py-2.5 rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer disabled:opacity-50 mt-1"
+                        className="bg-[#8D4087] hover:bg-[#651F5F] text-white w-full py-2.5 rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer disabled:opacity-50 mt-1"
                       >
                         {contactSubmitting ? "Sending..." : "Send to support"}
                       </button>
@@ -831,7 +841,7 @@ export default function Support() {
                     {/* Welcome Bot Message */}
                     <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 text-xs text-gray-700 leading-relaxed shadow-2xs">
                       Hello. I can help explain AfriVate credentials,
-                      organization tiers, and volunteer workflows. What would you
+                      organisation tiers, and volunteer workflows. What would you
                       like to know?
                     </div>
 
@@ -956,7 +966,7 @@ export default function Support() {
                 <button
                   type="button"
                   onClick={handleNewMessage}
-                  className="bg-[#0B6B56] hover:bg-[#085242] text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition active:scale-95"
+                  className="bg-[#8D4087] hover:bg-[#651F5F] text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition active:scale-95"
                 >
                   <Plus size={16} />
                   <span>New Message</span>

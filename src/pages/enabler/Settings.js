@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera, Lock, User, FileText, Trash2, Upload } from "lucide-react";
+import { Lock, User, FileText, Trash2, Upload } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import Modal from "../../components/common/Modal";
 import Toast from "../../components/common/Toast";
@@ -8,38 +8,19 @@ import PasswordRequirements, { isPasswordValid } from "../../components/common/P
 import { profile, auth, organization, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { PROFILE_DOCUMENT_HINT, validateMaxFileSize } from "../../utils/documentLimits";
 import { useUser } from "../../context/UserContext";
-import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
-import ProfilePhotoCropper from "../../components/common/ProfilePhotoCropper";
-import {
-  PROFILE_PHOTO_ACCEPT,
-  PROFILE_PHOTO_HINT,
-  validateProfilePhoto,
-} from "../../utils/profilePhoto";
-import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
-
-const INDUSTRIES = [
-  "Technology & Innovation","Education & Training","Healthcare","Finance & Fintech",
-  "Agriculture","Creative & Media","Non-profit & NGO","Government","Other",
-];
 
 const Settings = () => {
   const navigate = useNavigate();
   const { logout } = useUser();
-  const fileInputRef = useRef(null);
   const documentInputRef = useRef(null);
-  const initialSocialLinksRef = useRef([]);
 
   useEffect(() => { document.title = "Organisation Settings - AfriVate"; }, []);
 
   const [formData, setFormData] = useState({
-    name: "", employees: "", role: "", contact_email: "", address: "", state: "",
-    country: "", bio: "", phone_number: "", website: "", industry: "",
+    name: "",
     currentPassword: "", newPassword: "", confirmNewPassword: "",
   });
-  const [socialLinks, setSocialLinks] = useState([]);
-  const [baseDetailsId, setBaseDetailsId] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
-  const [cropFile, setCropFile] = useState(null);
   const [credentials, setCredentials] = useState([]);
   const [orgId, setOrgId] = useState(null);
   const [documentFile, setDocumentFile] = useState(null);
@@ -55,22 +36,13 @@ const Settings = () => {
     try {
       const data = await profile.enablerGet();
       if (data) {
-        const base = data.base_details || {};
-        if (base.id != null) setBaseDetailsId(base.id);
         setFormData((prev) => ({
           ...prev,
-          name: data.name || "", employees: String(data.employees ?? ""), role: data.role || "",
-          contact_email: base.contact_email || "", address: base.address || "",
-          state: base.state || "", country: base.country || "",
-          bio: base.bio || "", phone_number: base.phone_number || "", website: base.website || "",
-          industry: data.industry || "",
+          name: data.name || "",
         }));
-        const sl = Array.isArray(data.social_links) ? data.social_links : [];
-        setSocialLinks(sl);
-        initialSocialLinksRef.current = JSON.parse(JSON.stringify(sl));
       }
     } catch {
-      problems.push("Your organisation profile could not be loaded. You can still edit the fields and save.");
+      problems.push("Your organisation profile could not be loaded. Open Edit organisation profile and try again.");
     }
     try {
       const picData = await profile.pictureGet();
@@ -80,7 +52,7 @@ const Settings = () => {
     }
     try {
       const orgs = await organization.mine();
-      const list = Array.isArray(orgs) ? orgs : Array.isArray(orgs?.results) ? orgs.results : [];
+      const list = Array.isArray(orgs) ? orgs : Array.isArray(orgs?.results) ? orgs.results : orgs?.id ? [orgs] : [];
       const currentOrg = list[0];
       setOrgId(currentOrg?.id || null);
       if (currentOrg?.id) {
@@ -88,7 +60,7 @@ const Settings = () => {
         setCredentials(Array.isArray(docs) ? docs : Array.isArray(docs?.results) ? docs.results : []);
       } else {
         setCredentials([]);
-        problems.push("Create your organisation in the Verification Center before uploading organisation documents.");
+        problems.push("Your organisation record could not be found, so documents cannot be uploaded yet. Open Organisational Profile or the Verification Centre and try again.");
       }
     } catch {
       problems.push("Your documents could not be loaded.");
@@ -102,66 +74,6 @@ const Settings = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const photoError = validateProfilePhoto(file);
-    if (photoError) {
-      setToast({ isOpen: true, message: photoError, type: "error" });
-      return;
-    }
-    setCropFile(file);
-  };
-
-  const handleCroppedPhoto = async (file) => {
-    const fd = new FormData();
-    fd.append("profile_pic", file);
-    const res = await profile.picturePatch(fd);
-    if (res?.profile_pic) setProfilePhotoUrl(res.profile_pic);
-    setCropFile(null);
-    setToast({ isOpen: true, message: "Profile picture updated!", type: "success" });
-  };
-
-  const handleSave = async () => {
-    const { name, contact_email, address, state, country } = formData;
-    if (!name.trim() || !contact_email.trim() || !address.trim() || !state.trim() || !country.trim()) {
-      setToast({ isOpen: true, message: "Name, email, address, state and country are required.", type: "error" });
-      return;
-    }
-    try {
-      const employeesNum = formData.employees.trim() === "" ? null : parseInt(formData.employees, 10);
-      const base_details = {
-        bio: formData.bio.trim(), contact_email: contact_email.trim(),
-        phone_number: formData.phone_number.trim(), address: address.trim(),
-        state: state.trim(), country: country.trim(),
-        website: normalizeWebsiteForStorage(formData.website),
-      };
-      if (baseDetailsId != null) base_details.id = baseDetailsId;
-      const filteredLinks = socialLinks
-        .map((l) => ({ id: l.id, platform_name: (l.platform_name || "").trim(), platform_url: (l.platform_url || "").trim() }))
-        .filter((l) => l.platform_name || l.platform_url);
-      const useRest = socialLinksHaveRestIds(initialSocialLinksRef.current) || socialLinksHaveRestIds(filteredLinks);
-      const updateData = {
-        name: name.trim(),
-        employees: Number.isNaN(employeesNum) ? null : employeesNum,
-        role: formData.role.trim() || null,
-        industry: formData.industry || "",
-        base_details,
-      };
-      if (!useRest) updateData.social_links = filteredLinks.map(({ platform_name, platform_url }) => ({ platform_name, platform_url }));
-      await profile.enablerPatch(updateData);
-      if (useRest) await syncSocialLinksRestApi(initialSocialLinksRef.current, filteredLinks);
-      const fresh = await profile.enablerGet();
-      const newSl = Array.isArray(fresh.social_links) ? fresh.social_links : [];
-      setSocialLinks(newSl);
-      initialSocialLinksRef.current = JSON.parse(JSON.stringify(newSl));
-      setToast({ isOpen: true, message: "Changes saved successfully!", type: "success" });
-    } catch (err) {
-      setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to save.", type: "error" });
-    }
   };
 
   const handleChangePassword = async () => {
@@ -189,7 +101,7 @@ const Settings = () => {
   const handleDocumentUpload = async () => {
     if (!documentFile) return;
     if (!orgId) {
-      setToast({ isOpen: true, message: "Create your organisation before uploading organisation documents.", type: "error" });
+      setToast({ isOpen: true, message: "Your organisation record could not be found, so this document was not uploaded.", type: "error" });
       return;
     }
     const sizeError = validateMaxFileSize(documentFile);
@@ -243,7 +155,7 @@ const Settings = () => {
   };
 
   const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
-  const cardCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
+  const cardCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6";
 
   if (loading) {
     return (
@@ -265,101 +177,56 @@ const Settings = () => {
             <h1 className="text-2xl font-bold text-white">Settings</h1>
             <p className="text-purple-200 text-sm mt-1">Manage your profile, password, and account.</p>
           </div>
-          <button onClick={handleSave}
+          <button type="button" onClick={() => navigate("/enabler/edit-profile")}
             className="border border-white text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-white hover:text-[#651F5F] transition-colors flex items-center gap-2">
-            Save changes
+            Edit organisation profile
           </button>
         </div>
 
-        <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+        <div className="max-w-3xl mx-auto px-4 py-4 sm:py-8 space-y-5">
           {loadNote && (
             <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">{loadNote}</p>
           )}
 
-          {/* Organization Profile */}
           <div className={cardCls}>
-            <div className="flex items-center gap-4 mb-6">
-              <div className="relative w-16 h-16">
-                <div className="w-16 h-16 rounded-xl bg-gray-100 overflow-hidden flex items-center justify-center">
-                  {profilePhotoUrl
-                    ? <img src={profilePhotoUrl} alt="Logo" className="w-full h-full object-cover" />
-                    : <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>}
-                </div>
-                <label htmlFor="org-logo-upload"
-                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#8D4087] rounded-full flex items-center justify-center text-white cursor-pointer">
-                  <Camera size={12} />
-                </label>
-                <input id="org-logo-upload" ref={fileInputRef} type="file" accept={PROFILE_PHOTO_ACCEPT} onChange={handlePhotoChange} className="sr-only" />
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-xl bg-gray-100 overflow-hidden flex items-center justify-center shrink-0">
+                {profilePhotoUrl
+                  ? <img src={profilePhotoUrl} alt="" className="w-full h-full object-cover" />
+                  : <span className="text-lg font-bold text-[#8D4087]">{(formData.name || "O").charAt(0)}</span>}
               </div>
-              <div>
-                <h2 className="font-bold text-gray-900">Organization Profile</h2>
-                <p className="text-xs text-gray-400">Update your company details and visibility. Logo: {PROFILE_PHOTO_HINT}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Company Name</label>
-                <input name="name" value={formData.name} onChange={handleInputChange} placeholder="Your organization name" className={inputCls} />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Industry</label>
-                <div className="relative">
-                  <select name="industry" value={formData.industry} onChange={handleInputChange}
-                    className={inputCls + " appearance-none pr-8"}>
-                    <option value="">Select industry</option>
-                    {INDUSTRIES.map((ind) => <option key={ind} value={ind}>{ind}</option>)}
-                  </select>
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>
+              <div className="min-w-0">
+                <h2 className="font-bold text-gray-900">{formData.name || "Organisation profile"}</h2>
+                <p className="text-xs text-gray-600 mt-1">Name, logo, and organisation details are edited in one place.</p>
+                <div className="flex flex-wrap gap-3 mt-2">
+                  <button type="button" onClick={() => navigate("/enabler/profile")} className="text-xs font-semibold text-[#8D4087] hover:underline">
+                    View organisational profile
+                  </button>
+                  <button type="button" onClick={() => navigate("/enabler/edit-profile")} className="text-xs font-semibold text-[#8D4087] hover:underline">
+                    Edit organisation profile
+                  </button>
                 </div>
               </div>
-            </div>
-            <div className="mt-4">
-              <label className="block text-xs text-gray-500 mb-1.5">Short Biography</label>
-              <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3}
-                placeholder="What your organization does and who it serves"
-                className={inputCls + " resize-none"} />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Phone</label>
-                <input name="phone_number" value={formData.phone_number} onChange={handleInputChange} placeholder="+234 …" className={inputCls} />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Website</label>
-                <input name="website" value={formData.website} onChange={handleInputChange} placeholder="https://" className={inputCls} />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Country</label>
-                <input name="country" value={formData.country} onChange={handleInputChange} placeholder="Country" className={inputCls} />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">State</label>
-                <input name="state" value={formData.state} onChange={handleInputChange} placeholder="State" className={inputCls} />
-              </div>
-            </div>
-            <div className="mt-4">
-              <label className="block text-xs text-gray-500 mb-1.5">Address</label>
-              <input name="address" value={formData.address} onChange={handleInputChange} placeholder="Street, city" className={inputCls} />
             </div>
           </div>
 
           {/* Security & Privacy */}
           <div className={cardCls}>
-            <h2 className="font-bold text-gray-900 flex items-center gap-2 mb-4"><Lock size={16} className="text-[#8D4087]" /> Security &amp; Privacy</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <h2 className="font-bold text-gray-900 flex items-center gap-2 mb-4"><Lock size={16} className="text-[#8D4087]" /> Security and privacy</h2>
+            <div className="space-y-4 max-w-md">
               <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Current Password</label>
+                <label className="block text-xs text-gray-500 mb-1.5">Current password</label>
                 <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleInputChange}
                   placeholder="••••••••" className={inputCls} />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1.5">New Password</label>
+                <label className="block text-xs text-gray-500 mb-1.5">New password</label>
                 <input type="password" name="newPassword" value={formData.newPassword} onChange={handleInputChange}
                   placeholder="••••••••" className={inputCls} />
                 <PasswordRequirements password={formData.newPassword} />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Confirm New Password</label>
+                <label className="block text-xs text-gray-500 mb-1.5">Confirm new password</label>
                 <input type="password" name="confirmNewPassword" value={formData.confirmNewPassword} onChange={handleInputChange}
                   placeholder="••••••••" className={inputCls} />
               </div>
@@ -385,7 +252,7 @@ const Settings = () => {
             </button>
           </div>
 
-          {/* Organization Documents */}
+          {/* Organisation Documents */}
           <div className={cardCls}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-gray-900 flex items-center gap-2"><FileText size={16} className="text-[#8D4087]" /> Organisation Documents</h2>
@@ -477,20 +344,6 @@ const Settings = () => {
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />
-      {cropFile && (
-        <ProfilePhotoCropper
-          file={cropFile}
-          onCancel={() => setCropFile(null)}
-          onConfirm={async (file) => {
-            try {
-              await handleCroppedPhoto(file);
-            } catch (err) {
-              setToast({ isOpen: true, message: getApiErrorMessage(err) || "Failed to upload picture.", type: "error" });
-              throw err;
-            }
-          }}
-        />
-      )}
     </OrganizationLayout>
   );
 };

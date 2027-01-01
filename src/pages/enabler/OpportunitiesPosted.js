@@ -7,7 +7,12 @@ import {
   FolderOpen,
 } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
-import { opportunities as opportunitiesApi } from "../../services/api";
+import { opportunities as opportunitiesApi, organization, profile as profileApi, getApiErrorMessage } from "../../services/api";
+import {
+  loadOrganisationPublishStatus,
+  PUBLISH_BLOCKED_MESSAGE,
+} from "../../utils/orgVerification";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 function rawDateValue(value) {
   if (!value) return null;
@@ -29,10 +34,14 @@ export default function OpportunitiesPosted() {
   const [loadError, setLoadError] = useState("");
   const [updateNote, setUpdateNote] = useState("");
   const [items, setItems] = useState([]);
+  const [canPublish, setCanPublish] = useState(false);
 
   useEffect(() => {
     document.title = "Posted Opportunities - AfriVate";
     loadData();
+    loadOrganisationPublishStatus(organization, profileApi)
+      .then((status) => setCanPublish(status.canPublish))
+      .catch(() => setCanPublish(false));
   }, []);
 
   const loadData = async () => {
@@ -91,6 +100,13 @@ export default function OpportunitiesPosted() {
 
   const setVisibility = async (event, item, nextOpen) => {
     event.stopPropagation();
+    if (nextOpen && !canPublish) {
+      setUpdateNote(PUBLISH_BLOCKED_MESSAGE);
+      return;
+    }
+    if (nextOpen && !window.confirm(`Publish "${item.title}" so volunteers can see and apply?`)) {
+      return;
+    }
     try {
       setUpdateNote("");
       await opportunitiesApi.patch(item.id, { is_open: nextOpen });
@@ -99,7 +115,36 @@ export default function OpportunitiesPosted() {
       )));
     } catch (err) {
       console.error("Could not update opportunity visibility", err);
-      setUpdateNote("This opportunity could not be updated.");
+      const body = err?.body;
+      const serverNote =
+        (typeof body?.is_open === "string" && body.is_open) ||
+        (Array.isArray(body?.is_open) && body.is_open[0]) ||
+        (typeof body?.detail === "string" && body.detail) ||
+        "";
+      setUpdateNote(serverNote || "This opportunity could not be updated.");
+    }
+  };
+
+  const deleteListing = async (event, item) => {
+    event.stopPropagation();
+    if (!window.confirm(`Delete "${item.title}"? If volunteers have already applied, the listing will be closed instead so engagement records stay.`)) {
+      return;
+    }
+    try {
+      setUpdateNote("");
+      const result = await opportunitiesApi.delete(item.id);
+      const closedInstead = typeof result?.message === "string" && /closed instead/i.test(result.message);
+      if (closedInstead) {
+        setItems((current) => current.map((row) => (
+          row.id === item.id ? { ...row, openState: "hidden" } : row
+        )));
+        setUpdateNote(result.message);
+        return;
+      }
+      setItems((current) => current.filter((row) => row.id !== item.id));
+    } catch (err) {
+      console.error("Could not delete opportunity", err);
+      setUpdateNote(getApiErrorMessage(err) || "This opportunity could not be deleted.");
     }
   };
 
@@ -154,8 +199,8 @@ export default function OpportunitiesPosted() {
 
         <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-xl text-xs font-semibold self-start md:self-auto overflow-x-auto max-w-full">
           {[
-            { key: "all", label: `All ${items.length}` },
-            { key: "open", label: `Open ${openCount}` },
+            { key: "all", label: loading ? "All" : `All ${items.length}` },
+            { key: "open", label: loading ? "Open" : `Open ${openCount}` },
             { key: "closed", label: "Hidden" },
           ].map((tab) => (
             <button
@@ -179,8 +224,8 @@ export default function OpportunitiesPosted() {
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="py-20 flex justify-center items-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
+          <div className="p-4">
+            <ListSkeleton rows={4} />
           </div>
         ) : loadError ? (
           <div className="py-16 px-6 text-center">
@@ -213,13 +258,7 @@ export default function OpportunitiesPosted() {
                 : "Post your first opportunity so volunteers can discover and apply."}
             </p>
             {!(activeFilter === "closed" && items.length > 0) && (
-            <button
-              onClick={() => navigate("/create-opportunity")}
-              className="mt-4 inline-flex items-center gap-1.5 bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs"
-            >
-              <Plus size={14} />
-              <span>Post an opportunity</span>
-            </button>
+              <p className="mt-3 text-xs text-gray-500">Use Post an opportunity above to add a role.</p>
             )}
           </div>
         ) : (
@@ -258,10 +297,27 @@ export default function OpportunitiesPosted() {
                     <span className="text-gray-400">{item.date}</span>
                     <button
                       type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        navigate(`/enabler/applicants/${item.id}`);
+                      }}
+                      className="text-[#843A7F] font-semibold"
+                    >
+                      View applicants
+                    </button>
+                    <button
+                      type="button"
                       onClick={(event) => setVisibility(event, item, item.openState !== "open")}
                       className="text-[#843A7F] font-semibold"
                     >
                       {item.openState === "open" ? "Close" : "Publish"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => deleteListing(event, item)}
+                      className="text-red-600 font-semibold"
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -310,10 +366,27 @@ export default function OpportunitiesPosted() {
                       <td className="px-5 py-3.5 text-right">
                         <button
                           type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            navigate(`/enabler/applicants/${item.id}`);
+                          }}
+                          className="text-xs font-semibold text-[#843A7F] hover:underline mr-3"
+                        >
+                          View applicants
+                        </button>
+                        <button
+                          type="button"
                           onClick={(event) => setVisibility(event, item, item.openState !== "open")}
                           className="text-xs font-semibold text-[#843A7F] hover:underline mr-3"
                         >
                           {item.openState === "open" ? "Close" : "Publish"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => deleteListing(event, item)}
+                          className="text-xs font-semibold text-red-600 hover:underline mr-3"
+                        >
+                          Delete
                         </button>
                         <ChevronRight size={16} className="inline text-gray-300" />
                       </td>

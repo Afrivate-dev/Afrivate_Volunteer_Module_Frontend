@@ -57,7 +57,7 @@ const ForgotPassword = () => {
             LEFT HERO PANEL
         ══════════════════════════════════════════════════════ */}
         <div
-          className="w-full lg:w-[46%] xl:w-[45%] p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
+          className="hidden lg:flex w-full lg:w-[46%] xl:w-[45%] p-8 sm:p-10 lg:p-14 xl:p-16 flex-col justify-between relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
           style={{ backgroundColor: BRAND_PURPLE }}
         >
           {/* Circular back button */}
@@ -102,8 +102,16 @@ const ForgotPassword = () => {
         {/* ══════════════════════════════════════════════════════
             RIGHT FORM PANEL
         ══════════════════════════════════════════════════════ */}
-        <div className="w-full lg:w-[54%] xl:w-[55%] p-8 sm:p-12 lg:p-14 xl:p-16 flex flex-col justify-center bg-white">
+        <div className="w-full lg:w-[54%] xl:w-[55%] p-5 sm:p-8 lg:p-14 xl:p-16 flex flex-col justify-center bg-white">
           <div className="w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] mx-auto">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="lg:hidden mb-4 text-sm font-semibold text-[#843A7F]"
+            >
+              ← Back
+            </button>
             {/* Title */}
             <h1
               className="font-bold text-2xl sm:text-3xl lg:text-[32px] mb-3 text-center"
@@ -114,7 +122,7 @@ const ForgotPassword = () => {
 
             {/* Subtitle / Instructions */}
             <p className="text-sm sm:text-base text-gray-500 mb-8 leading-relaxed text-center">
-              Please enter your email address. You will receive a 6-digit code to create a new password via email.
+              We'll email you a 6-digit code to reset your password.
             </p>
 
             {/* Form */}

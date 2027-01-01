@@ -138,14 +138,20 @@ const PathfinderSettings = () => {
             <div className="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl px-4 py-3 text-sm">{loadNote}</div>
           )}
           {/* Profile summary */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-xl overflow-hidden bg-purple-100 flex items-center justify-center shrink-0">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex items-center gap-4">
+            <Link
+              to="/pathfinder/profile-setup"
+              state={{ mode: "edit" }}
+              className="relative w-14 h-14 rounded-xl overflow-hidden bg-purple-100 flex items-center justify-center shrink-0"
+              aria-label="Edit profile photo"
+            >
               {profilePhotoUrl ? (
                 <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
                 <span className="text-[#8D4087] font-bold text-xl">{displayName === "Name not recorded" ? "—" : displayName.charAt(0)}</span>
               )}
-            </div>
+              <span className="absolute bottom-0 right-0 w-5 h-5 bg-[#8D4087] rounded-full flex items-center justify-center text-white text-[10px]">✎</span>
+            </Link>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-gray-900">{displayName}</p>
               {formData.title && <p className="text-sm text-gray-500">{formData.title}</p>}
@@ -157,20 +163,20 @@ const PathfinderSettings = () => {
 
           {/* Change password */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="font-bold text-gray-900 mb-1">Security & Privacy</h2>
+            <h2 className="font-bold text-gray-900 mb-1">Security and privacy</h2>
             <p className="text-sm text-gray-400 mb-5">Change the password you use to sign in.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div className="space-y-4 mb-4 max-w-md">
               <div>
-                <label className={labelCls}>Current Password</label>
+                <label className={labelCls}>Current password</label>
                 <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleInputChange} placeholder="Current password" className={inputCls} />
               </div>
               <div>
-                <label className={labelCls}>New Password</label>
+                <label className={labelCls}>New password</label>
                 <input type="password" name="newPassword" value={formData.newPassword} onChange={handleInputChange} placeholder="New password" className={inputCls} />
                 <PasswordRequirements password={formData.newPassword} />
               </div>
               <div>
-                <label className={labelCls}>Confirm New Password</label>
+                <label className={labelCls}>Confirm new password</label>
                 <input type="password" name="confirmNewPassword" value={formData.confirmNewPassword} onChange={handleInputChange} placeholder="Confirm new password" className={inputCls} />
               </div>
             </div>

@@ -1,29 +1,19 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
+import PublicHeader from '../components/layout/PublicHeader';
+import { copyrightLine } from '../constants/brand';
 
 export default function AboutUs() {
   useEffect(() => {
-    document.title = 'About Us - AfriVate';
+    document.title = 'About us - AfriVate';
   }, []);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
-      {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-          <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
-          </Link>
-          <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
-            <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
-            <Link to="/opportunity" className="hover:underline whitespace-nowrap">Volunteering</Link>
-            <Link to="/contact" className="hover:underline whitespace-nowrap">Contact Us</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <main className="max-w-4xl mx-auto px-4 py-12">
+      <main className="max-w-4xl mx-auto px-4 pt-28 pb-12">
         {/* Hero */}
         <section className="text-center mb-16">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#8D4087] mb-4">
@@ -33,7 +23,7 @@ export default function AboutUs() {
             Elevating life in Africa through innovation, opportunity, and technology
           </p>
           <p className="text-gray-700 max-w-2xl mx-auto">
-            AfriVate is a technology organization building the future of skills-based volunteering across Africa. We connect talented Africans with meaningful opportunities to grow, contribute, and thrive.
+            AfriVate is a technology organisation building the future of skills-based volunteering across Africa. We connect talented Africans with meaningful opportunities to grow, contribute, and thrive.
           </p>
         </section>
 
@@ -43,15 +33,15 @@ export default function AboutUs() {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Connect Talent with Opportunity</h3>
-              <p className="text-gray-600">We operate a platform that connects African volunteers with organizations seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
+              <p className="text-gray-600">We operate a platform that connects African volunteers with organisations seeking skills and impact. We curate volunteering opportunities from verified partners across tech, non-profits, and enterprises.</p>
             </div>
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Enable Career Growth</h3>
               <p className="text-gray-600">We help Africans gain real-world experience, build portfolios, and access opportunities that value impact over borders. Our focus is on outcomes: professional growth, network expansion, and measurable impact.</p>
             </div>
             <div className="bg-white rounded-2xl p-6 border border-[#E9E9E9] shadow-sm">
-              <h3 className="font-bold text-lg text-[#8D4087] mb-2">Power Organizations with Impact</h3>
-              <p className="text-gray-600">We enable enablers to discover, vet, and onboard skilled volunteers. Organizations can post opportunities, receive applications, and build teams that drive real change across the continent.</p>
+              <h3 className="font-bold text-lg text-[#8D4087] mb-2">Power organisations with impact</h3>
+              <p className="text-gray-600">We help organisations discover, vet, and onboard skilled volunteers. Organisations can post opportunities, receive applications, and build teams that drive real change across the continent.</p>
             </div>
           </div>
         </section>
@@ -62,7 +52,7 @@ export default function AboutUs() {
           <div className="space-y-6">
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Verification & Trust</h3>
-              <p className="text-gray-700">We verify every partner organization to ensure opportunities are legitimate and valuable. Volunteers can trust that they&apos;re engaging with real projects and reputable enablers.</p>
+              <p className="text-gray-700">We verify every partner organisation to ensure opportunities are legitimate and valuable. Volunteers can trust that they&apos;re engaging with real projects and reputable organisations.</p>
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Curation & Matching</h3>
@@ -70,7 +60,7 @@ export default function AboutUs() {
             </div>
             <div className="bg-[#8D40871A] rounded-2xl p-6 border border-[#8D4087]/20">
               <h3 className="font-bold text-lg text-[#8D4087] mb-2">Community & Support</h3>
-              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both volunteers and enablers to succeed.</p>
+              <p className="text-gray-700">We foster a community of change-makers and innovators. From profile creation to application and beyond, we provide the tools and support needed for both volunteers and organisations to succeed.</p>
             </div>
           </div>
         </section>
@@ -78,7 +68,7 @@ export default function AboutUs() {
         {/* Stats */}
         <section className="text-center max-w-xl mx-auto mb-16 px-4">
           <p className="text-gray-600 text-sm leading-relaxed">
-            AfriVate is growing with volunteers and organizations across Africa. We publish counts only when they come from live activity.
+            AfriVate is growing with volunteers and organisations across Africa. We publish counts only when they come from live activity.
           </p>
         </section>
 
@@ -104,7 +94,7 @@ export default function AboutUs() {
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
         </div>
       </footer>
     </div>

@@ -40,7 +40,7 @@ export default function Registration() {
   const [orgId, setOrgId] = useState(null);
   const [orgName, setOrgName] = useState('');
 
-  // 1. Is organization formally registered? ('yes' | 'no')
+  // 1. Is organisation formally registered? ('yes' | 'no')
   const [isRegistered, setIsRegistered] = useState('yes');
 
   const [country, setCountry] = useState('');
@@ -244,7 +244,7 @@ export default function Registration() {
 
   if (initialLoading) {
     return (
-      <OrganizationLayout activeItem="Verification Center" fullWidth>
+      <OrganizationLayout activeItem="Verification Centre" fullWidth>
         <div className="flex justify-center items-center min-h-[60vh]">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
@@ -271,7 +271,7 @@ export default function Registration() {
   ];
 
   return (
-    <OrganizationLayout activeItem="Verification Center" fullWidth>
+    <OrganizationLayout activeItem="Verification Centre" fullWidth>
       <div>
         {/* Purple gradient header */}
         <div
@@ -289,7 +289,7 @@ export default function Registration() {
               Tell us about your registration
             </h1>
             <p className="text-purple-200 text-sm max-w-xl">
-              If your organization is formally registered, provide the registration details below. This information helps us verify your organization's identity.
+              If your organisation is formally registered, provide the registration details below. This information helps us verify your organisation's identity.
             </p>
           </div>
         </div>
@@ -303,10 +303,10 @@ export default function Registration() {
           )}
           {/* Main Card */}
           <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-8 shadow-sm space-y-8">
-            {/* Section 1: Is your organization formally registered? */}
+            {/* Section 1: Is your organisation formally registered? */}
             <div className="space-y-3">
               <label className="block text-sm font-bold text-gray-900">
-                Is your organization formally registered?
+                Is your organisation formally registered?
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -333,7 +333,7 @@ export default function Registration() {
                       isRegistered === 'yes' ? 'text-[#70236A]' : 'text-gray-700'
                     }`}
                   >
-                    Yes, my organization is registered
+                    Yes, my organisation is registered
                   </span>
                 </div>
 
@@ -360,7 +360,7 @@ export default function Registration() {
                       isRegistered === 'no' ? 'text-[#70236A]' : 'text-gray-500'
                     }`}
                   >
-                    No, my organization is not formally registered
+                    No, my organisation is not formally registered
                   </span>
                 </div>
               </div>
@@ -456,10 +456,10 @@ export default function Registration() {
                 </div>
                 )}
 
-                {/* Section 4: Organization type — determines whether SCUML applies */}
+                {/* Section 4: Organisation type — determines whether SCUML applies */}
                 <div className="space-y-2">
                   <label className="block text-sm font-bold text-gray-900">
-                    Organization Type
+                    Organisation Type
                   </label>
                   <select
                     value={organizationType}

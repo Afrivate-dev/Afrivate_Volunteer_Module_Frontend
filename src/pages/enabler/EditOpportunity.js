@@ -389,7 +389,7 @@ export default function EditOpportunity() {
             </div>
 
             <div>
-              <label className={labelCls}>About the Organization</label>
+              <label className={labelCls}>About the Organisation</label>
               <textarea
                 name="aboutCompany"
                 value={formData.aboutCompany}

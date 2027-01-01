@@ -187,7 +187,7 @@ export default function ShowWork() {
       return;
     }
     if (!letterheadFile) {
-      setToast({ isOpen: true, message: 'Please upload your organizational letterhead before continuing.', type: 'error' });
+      setToast({ isOpen: true, message: 'Please upload your organisational letterhead before continuing.', type: 'error' });
       return;
     }
     setSaving(true);
@@ -224,7 +224,7 @@ export default function ShowWork() {
               Show us your work
             </h1>
             <p className="text-purple-200 text-sm max-w-xl">
-              Share evidence of programs, events, projects, or activities your organization has carried out. One item is enough to get started.
+              Share evidence of programmes, events, projects, or activities your organisation has carried out. One item is enough to get started.
             </p>
           </div>
         </div>
@@ -242,7 +242,7 @@ export default function ShowWork() {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                Upload at least one photo, video, or document demonstrating your organization's activities.
+                Upload at least one photo, video, or document demonstrating your organisation's activities.
               </p>
             </div>
 
@@ -341,19 +341,19 @@ export default function ShowWork() {
             )}
           </div>
 
-          {/* 2. Organizational Letterhead Card */}
+          {/* 2. Organisational Letterhead Card */}
           <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-sm space-y-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-bold text-gray-900">
-                  Organizational Letterhead
+                  Organisational Letterhead
                 </h2>
                 <span className="bg-[#FFEBEB] text-[#E03131] text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
                   REQUIRED
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                Please provide an official document on your organization's letterhead.
+                Please provide an official document on your organisation's letterhead.
               </p>
             </div>
 
@@ -410,7 +410,7 @@ export default function ShowWork() {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                Add any other relevant documents that verify your organization's standing.
+                Add any other relevant documents that verify your organisation's standing.
               </p>
             </div>
 

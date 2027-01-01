@@ -37,7 +37,7 @@ const PasswordField = ({ name, placeholder, value, onChange, error }) => {
           value={value}
           onChange={onChange}
           style={{ paddingRight: "3.5rem" }}
-          className={`w-full px-5 sm:px-6 py-4 sm:py-4.5 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
+          className={`w-full px-5 sm:px-6 py-3 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
             error
               ? "border border-red-400 bg-red-50/20 focus:ring-2 focus:ring-red-400/20"
               : isFilled
@@ -66,7 +66,7 @@ const SignUp = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = "Sign Up - AfriVate";
+    document.title = "Sign up - AfriVate";
   }, []);
 
   const [formData, setFormData] = useState({
@@ -193,14 +193,14 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBFC] flex items-center justify-center p-3 sm:p-6 lg:p-8 xl:p-12 lg:h-screen lg:overflow-hidden font-sans">
-      <div className="max-w-[1260px] xl:max-w-[1340px] w-full min-h-[680px] lg:min-h-0 lg:h-[calc(100vh-4rem)] xl:h-[calc(100vh-6rem)] bg-white rounded-[36px] sm:rounded-[44px] lg:rounded-[48px] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#FBFBFC] flex items-center justify-center p-3 sm:p-4 lg:p-4 xl:p-6 lg:h-screen lg:overflow-hidden font-sans">
+      <div className="max-w-[1260px] xl:max-w-[1340px] w-full min-h-[680px] lg:min-h-0 lg:h-[calc(100vh-2rem)] xl:h-[calc(100vh-3rem)] bg-white rounded-[36px] sm:rounded-[44px] lg:rounded-[48px] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
 
         {/* ══════════════════════════════════════════════════════
             LEFT HERO PANEL
         ══════════════════════════════════════════════════════ */}
         <div
-          className="w-full lg:w-[46%] xl:w-[45%] lg:h-full lg:min-h-0 p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-start relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
+          className="hidden lg:flex w-full lg:w-[46%] xl:w-[45%] lg:h-full lg:min-h-0 p-8 sm:p-10 lg:p-14 xl:p-16 flex-col justify-start relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
           style={{ backgroundColor: BRAND_PURPLE }}
         >
           {/* Circular back button */}
@@ -245,45 +245,58 @@ const SignUp = () => {
         {/* ══════════════════════════════════════════════════════
             RIGHT FORM PANEL
         ══════════════════════════════════════════════════════ */}
-        <div className="w-full lg:w-[54%] xl:w-[55%] lg:h-full p-8 sm:p-12 lg:p-10 xl:p-12 flex flex-col justify-start bg-white lg:overflow-y-auto">
+        <div className="w-full lg:w-[54%] xl:w-[55%] lg:h-full p-4 sm:p-6 lg:p-6 xl:p-8 flex flex-col justify-start bg-white lg:overflow-y-auto">
           <div className="w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] mx-auto lg:my-auto">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="lg:hidden mb-4 text-sm font-semibold text-[#843A7F]"
+            >
+              ← Back
+            </button>
             {/* Title */}
             <h1
-              className="text-center font-bold text-2xl sm:text-3xl lg:text-[32px] uppercase tracking-wider mb-7 sm:mb-8"
+              className="text-center font-bold text-2xl sm:text-3xl lg:text-[32px] tracking-tight mb-3"
               style={{ color: BRAND_PURPLE }}
             >
-              SIGN UP
+              Sign up
             </h1>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-2">
               {/* Role Toggle Pills - placed at the top */}
               <div className="flex items-center gap-2 p-1 bg-gray-50/90 rounded-2xl border border-gray-100 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => handleRoleChange("pathfinder")}
-                  className={`flex-1 py-3 sm:py-3.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
                     formData.userType === "pathfinder"
                       ? "bg-[#843A7F] text-white font-bold shadow-sm"
-                      : "text-gray-400 hover:text-gray-600 font-semibold"
+                      : "text-gray-700 hover:text-gray-900 font-semibold"
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  PATHFINDER
+                  VOLUNTEER
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRoleChange("enabler")}
-                  className={`flex-1 py-3 sm:py-3.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
                     formData.userType === "enabler"
                       ? "bg-[#843A7F] text-white font-bold shadow-sm"
-                      : "text-gray-400 hover:text-gray-600 font-semibold"
+                      : "text-gray-700 hover:text-gray-900 font-semibold"
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  ENABLER
+                  ORGANISATION
                 </button>
               </div>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {formData.userType === "enabler"
+                  ? "Organisation accounts post opportunities and manage volunteer applications."
+                  : "Volunteer accounts find roles, apply, and keep a record of completed work."}
+              </p>
 
               {/* Email / Username field - brought down directly above password */}
               <div>
@@ -293,7 +306,7 @@ const SignUp = () => {
                   placeholder="Email address"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`w-full px-5 sm:px-6 py-4 sm:py-4.5 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
+                  className={`w-full px-5 sm:px-6 py-3 rounded-2xl text-[15px] sm:text-base outline-none transition-all duration-200 ${
                     errors.email
                       ? "border border-red-400 bg-red-50/20 focus:ring-2 focus:ring-red-400/20"
                       : formData.email
@@ -312,7 +325,7 @@ const SignUp = () => {
                 onChange={handleChange}
                 error={errors.password}
               />
-              <PasswordRequirements password={formData.password} />
+              <PasswordRequirements password={formData.password} className="mt-1 space-y-1" />
 
               {/* Confirm Password */}
               <PasswordField
@@ -323,7 +336,7 @@ const SignUp = () => {
                 error={errors.confirmPassword}
               />
 
-              <div className={`rounded-2xl border px-4 py-4 sm:px-5 sm:py-4.5 transition-all ${
+              <div className={`rounded-2xl border px-4 py-3 transition-all ${
                 errors.dateOfBirth
                   ? "border-red-300 bg-red-50/40"
                   : formData.dateOfBirth
@@ -349,7 +362,7 @@ const SignUp = () => {
                       : "border-gray-200 focus:border-[#843A7F] focus:ring-2 focus:ring-[#843A7F]/15"
                   }`}
                 />
-                <p className="mt-2.5 rounded-xl bg-white/80 border border-purple-100 px-3 py-2 text-[11px] sm:text-xs text-[#843A7F] font-medium leading-relaxed">
+                <p className="mt-1.5 rounded-xl bg-white/80 border border-purple-100 px-3 py-1.5 text-[11px] sm:text-xs text-[#843A7F] font-medium leading-relaxed">
                   We use your date of birth to confirm you are 18 or older.
                 </p>
                 {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1.5 pl-1">{errors.dateOfBirth}</p>}
@@ -383,7 +396,7 @@ const SignUp = () => {
                 />
                 <span className="text-xs sm:text-sm text-gray-600 font-medium">Remember me</span>
               </label>
-              <p className="text-xs text-gray-500 pl-6">
+              <p className="text-xs text-gray-500 pl-6 leading-tight">
                 Keep me signed in on this browser after it is closed.
               </p>
 
@@ -391,7 +404,7 @@ const SignUp = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 sm:py-4.5 rounded-2xl text-white font-bold text-base sm:text-[17px] tracking-wide shadow-[0_12px_28px_-6px_rgba(132,58,127,0.42)] transition-all duration-200 mt-3 hover:opacity-95 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full py-3 rounded-2xl text-white font-bold text-base sm:text-[17px] tracking-wide shadow-[0_12px_28px_-6px_rgba(132,58,127,0.42)] transition-all duration-200 mt-1 hover:opacity-95 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 style={{
                   backgroundColor: BRAND_PURPLE,
                 }}

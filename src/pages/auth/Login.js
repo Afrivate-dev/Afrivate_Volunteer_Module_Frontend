@@ -62,7 +62,7 @@ const Login = () => {
   const { refetchUser } = useUser();
 
   useEffect(() => {
-    document.title = "Login - AfriVate";
+    document.title = "Log in - AfriVate";
   }, []);
 
   const [formData, setFormData] = useState({
@@ -197,7 +197,7 @@ const Login = () => {
             LEFT HERO PANEL
         ══════════════════════════════════════════════════════ */}
         <div
-          className="w-full lg:w-[46%] xl:w-[45%] p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
+          className="hidden lg:flex w-full lg:w-[46%] xl:w-[45%] p-8 sm:p-10 lg:p-14 xl:p-16 flex-col justify-between relative overflow-hidden text-white rounded-t-[36px] lg:rounded-t-none lg:rounded-l-[44px] xl:rounded-l-[48px]"
           style={{ backgroundColor: BRAND_PURPLE }}
         >
           {/* Circular back button */}
@@ -246,14 +246,22 @@ const Login = () => {
         {/* ══════════════════════════════════════════════════════
             RIGHT FORM PANEL
         ══════════════════════════════════════════════════════ */}
-        <div className="w-full lg:w-[54%] xl:w-[55%] p-8 sm:p-12 lg:p-14 xl:p-16 flex flex-col justify-center bg-white">
+        <div className="w-full lg:w-[54%] xl:w-[55%] p-5 sm:p-8 lg:p-14 xl:p-16 flex flex-col justify-center bg-white">
           <div className="w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] mx-auto">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="lg:hidden mb-4 text-sm font-semibold text-[#843A7F]"
+            >
+              ← Back
+            </button>
             {/* Title */}
             <h1
               className="text-center font-bold text-2xl sm:text-3xl lg:text-[32px] tracking-tight mb-7 sm:mb-8"
               style={{ color: BRAND_PURPLE }}
             >
-              Login
+              Log in
             </h1>
 
             {/* Google / Gmail Button */}
@@ -301,11 +309,11 @@ const Login = () => {
                   className={`flex-1 py-3 sm:py-3.5 px-3 rounded-xl text-xs sm:text-[13px] flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
                     formData.userType === "pathfinder"
                       ? "bg-[#843A7F] text-white font-bold shadow-sm"
-                      : "text-gray-400 hover:text-gray-600 font-semibold"
+                      : "text-gray-700 hover:text-gray-900 font-semibold"
                   }`}
                 >
                   <User size={15} className={formData.userType === "pathfinder" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  PATHFINDER
+                  VOLUNTEER
                 </button>
                 <button
                   type="button"
@@ -313,13 +321,18 @@ const Login = () => {
                   className={`flex-1 py-3 sm:py-3.5 px-3 rounded-xl text-xs sm:text-[13px] flex items-center justify-center gap-2 transition-all tracking-wide cursor-pointer ${
                     formData.userType === "enabler"
                       ? "bg-[#843A7F] text-white font-bold shadow-sm"
-                      : "text-gray-400 hover:text-gray-600 font-semibold"
+                      : "text-gray-700 hover:text-gray-900 font-semibold"
                   }`}
                 >
                   <User size={15} className={formData.userType === "enabler" ? "stroke-[2.5]" : "stroke-[2]"} />
-                  ENABLER
+                  ORGANISATION
                 </button>
               </div>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {formData.userType === "enabler"
+                  ? "Sign in as an organisation to manage opportunities and applicants."
+                  : "Sign in as a volunteer to browse roles and track applications."}
+              </p>
 
               {/* Username / Email field - brought down directly above password */}
               <div>
@@ -409,7 +422,7 @@ const Login = () => {
                 className="font-bold hover:underline ml-1"
                 style={{ color: BRAND_PURPLE }}
               >
-                Sign Up
+                Sign up
               </Link>
             </p>
           </div>
