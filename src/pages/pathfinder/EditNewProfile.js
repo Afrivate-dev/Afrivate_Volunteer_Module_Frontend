@@ -184,10 +184,17 @@ const EditNewProfile = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => {
+      const next = { ...prev, [name]: value };
+      if (
+        error === "First name and last name are required." &&
+        (next.first_name || "").trim() &&
+        (next.last_name || "").trim()
+      ) {
+        setError(null);
+      }
+      return next;
+    });
   };
 
   const handlePhotoChange = (e) => {
@@ -355,6 +362,7 @@ const EditNewProfile = () => {
       setToast({ isOpen: true, message: savedMessage, type: saveNotes.length ? "error" : "success" });
       setTimeout(() => setSuccessMessage(null), 4000);
       setIsPreviewMode(true);
+      window.scrollTo(0, 0);
       // Only start the countdown after the very first profile save so returning
       // users are not redirected every time they update their profile.
       if (wasFirstSave) {
@@ -504,7 +512,7 @@ const EditNewProfile = () => {
 
           {/* Purple gradient header */}
           <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
-            <div className="max-w-4xl mx-auto flex items-start gap-6">
+            <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start gap-6">
               <div className="w-20 h-20 rounded-full overflow-hidden bg-white/20 flex-shrink-0 flex items-center justify-center border-2 border-white/30">
                 {profilePhotoUrl ? (
                   <img src={profilePhotoUrl} alt={displayName} className="w-full h-full object-cover" />
@@ -513,7 +521,7 @@ const EditNewProfile = () => {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-2xl font-bold text-white mb-0.5">{displayName}</h1>
+                <h1 className="text-2xl font-bold text-white mb-0.5 break-words">{displayName}</h1>
                 {formData.title && <p className="text-purple-200 text-sm mb-1">{formData.title}</p>}
                 {formData.bio && <p className="text-purple-300 text-xs italic">{formData.bio}</p>}
               </div>
@@ -639,7 +647,11 @@ const EditNewProfile = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-2xl font-bold text-white mb-0.5">Volunteer profile</h1>
-            <p className="text-purple-200 text-sm">Complete your profile to get started on your volunteering journey.</p>
+            <p className="text-purple-200 text-sm">
+              {formData.first_name || formData.last_name || formData.title || formData.about
+                ? "Your profile is ready. You can update these details at any time."
+                : "Complete your profile to get started on your volunteering journey."}
+            </p>
           </div>
         </div>
 
@@ -915,7 +927,7 @@ const EditNewProfile = () => {
 
             {/* Save / Preview */}
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <button type="button" onClick={() => setIsPreviewMode(true)}
+              <button type="button" onClick={() => { setIsPreviewMode(true); window.scrollTo(0, 0); }}
                 className="px-6 sm:px-8 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors">
                 Preview
               </button>
@@ -923,6 +935,9 @@ const EditNewProfile = () => {
                 className="px-6 sm:px-8 py-3 rounded-xl bg-[#651F5F] text-white font-semibold text-sm hover:bg-[#4a1647] transition-colors disabled:opacity-50">
                 {saving ? "Saving..." : "Save profile"}
               </button>
+              {saving && (
+                <p className="w-full text-center text-sm text-gray-500">Saving your profile…</p>
+              )}
             </div>
         </div>
       </div>

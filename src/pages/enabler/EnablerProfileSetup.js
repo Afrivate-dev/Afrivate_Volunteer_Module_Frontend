@@ -4,7 +4,7 @@ import Toast from "../../components/common/Toast";
 import { profile, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { enablerProfileComplete } from "../../utils/profileComplete";
-import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
+import { isValidWebsite, normalizeWebsiteForStorage, WEBSITE_ERROR } from "../../utils/websiteUrl";
 
 const BIO_MAX_LENGTH = 150;
 
@@ -101,6 +101,10 @@ const EnablerProfileSetup = () => {
     }
     if (!role) {
       setToast({ isOpen: true, message: "Your role is needed before this profile can be saved.", type: "error" });
+      return;
+    }
+    if (!isValidWebsite(formData.website)) {
+      setToast({ isOpen: true, message: WEBSITE_ERROR, type: "error" });
       return;
     }
 
@@ -275,13 +279,13 @@ const EnablerProfileSetup = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
               <h2 className="text-base font-bold text-gray-900 mb-0.5">Set up your profile</h2>
-              <p className="text-gray-500 text-xs">Tell volunteers about your organization</p>
+              <p className="text-gray-500 text-xs">Tell volunteers about your organisation</p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Organisation Name *</label>
               <input type="text" name="name" value={formData.name} onChange={handleInputChange}
-                placeholder="Your organization name" className={inputCls} required />
+                placeholder="Your organisation name" className={inputCls} required />
             </div>
 
             <div>
@@ -316,7 +320,7 @@ const EnablerProfileSetup = () => {
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Contact Email *</label>
               <input type="email" name="contact_email" value={formData.contact_email} onChange={handleInputChange}
-                placeholder="contact@organization.com" className={inputCls} required />
+                placeholder="contact@example.com" className={inputCls} required />
             </div>
 
             <div>
@@ -387,7 +391,11 @@ const EnablerProfileSetup = () => {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Website</label>
               <input type="url" name="website" value={formData.website} onChange={handleInputChange}
                 placeholder="https://yourwebsite.com (optional)" className={inputCls} />
-              <p className="text-xs text-gray-400 mt-1">Include https:// or leave blank</p>
+              {!isValidWebsite(formData.website) ? (
+                <p className="text-xs text-red-600 mt-1">{WEBSITE_ERROR}</p>
+              ) : (
+                <p className="text-xs text-gray-400 mt-1">Include https:// or leave blank</p>
+              )}
             </div>
 
             <div>
@@ -404,7 +412,7 @@ const EnablerProfileSetup = () => {
 
             <div className="rounded-xl border border-purple-100 bg-purple-50 px-4 py-3">
               <p className="text-sm text-gray-700">
-                CAC certificates and other verification files are uploaded in the Verification Center after this profile is saved. They are not stored as volunteer credentials.
+                CAC certificates and other verification files are uploaded in the Verification Centre after this profile is saved. They are not stored as volunteer credentials.
               </p>
             </div>
 

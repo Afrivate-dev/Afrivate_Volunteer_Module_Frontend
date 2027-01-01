@@ -23,6 +23,7 @@ import {
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
 import { describeApplicationStatus, describeEngagementStatus } from "../../utils/engagementStatus";
 import { volunteerDisplayName, volunteerDisplayNameOrUnknown } from "../../utils/volunteerName";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -93,14 +94,13 @@ export default function EnablerDashboard() {
         const pendingFailed = pendingAttsRes.status !== "fulfilled";
         const notifsFailed = notifsRes.status !== "fulfilled";
 
-        // 1. Organization
+        // 1. Organisation
         const orgList = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
         const currentOrg = orgList[0] || null;
         setOrg(currentOrg);
         setOrgLoadFailed(orgFailed);
 
         // 2. Counts & collections
-        const opps = !oppsFailed && Array.isArray(oppsRes.value) ? oppsRes.value : [];
         const apps = !appsFailed && Array.isArray(appsRes.value) ? appsRes.value : [];
         const engs = !engsFailed && Array.isArray(engsRes.value) ? engsRes.value : [];
         const pendingAtts = !pendingFailed && Array.isArray(pendingAttsRes.value) ? pendingAttsRes.value : [];
@@ -118,14 +118,28 @@ export default function EnablerDashboard() {
         if (notifsFailed) notes.push("Recent activity could not be loaded.");
         setLoadNote(notes.join(" "));
 
-        // Compute metrics
-        const totalEngagementsCount = opps.length + engs.length;
-        const volunteerNames = new Set([
-          ...apps.map((a) => volunteerDisplayName(a) || a.applicant_id || a.user).filter(Boolean),
-          ...engs.map((e) => volunteerDisplayName(e) || e.volunteer || e.pathfinder).filter(Boolean),
-        ]);
-        const activeVolunteersCount = volunteerNames.size;
-        const credentialsIssuedCount = engs.filter(
+        // Compute metrics from unique engagement records, not posted roles.
+        const uniqueEngagements = [];
+        const seenEngagementIds = new Set();
+        engs.forEach((engagement) => {
+          const key = String(engagement.id);
+          if (seenEngagementIds.has(key)) return;
+          seenEngagementIds.add(key);
+          uniqueEngagements.push(engagement);
+        });
+        const totalEngagementsCount = uniqueEngagements.length;
+        const volunteerIds = new Set(
+          [
+            ...uniqueEngagements.map((engagement) => engagement.volunteer || engagement.pathfinder),
+            ...apps
+              .filter((application) => application.status === "accepted")
+              .map((application) => application.user || application.applicant_id),
+          ]
+            .filter(Boolean)
+            .map(String)
+        );
+        const activeVolunteersCount = volunteerIds.size;
+        const credentialsIssuedCount = uniqueEngagements.filter(
           (e) => e.status === "attested" || e.certificate_id
         ).length;
         const pendingConfirmationsCount =
@@ -166,7 +180,7 @@ export default function EnablerDashboard() {
         });
 
         // Add other engagements
-        engs.forEach((e) => {
+        uniqueEngagements.forEach((e) => {
           if (formattedList.some((item) => String(item.id) === String(e.id))) return;
           const named = volunteerDisplayName(e);
           const vName = volunteerDisplayNameOrUnknown(e);
@@ -191,9 +205,16 @@ export default function EnablerDashboard() {
           });
         });
 
-        // Add applicant activities if list has few items
+        // Add applicant activities if list has few items. Skip accepted
+        // applications that already have an engagement row.
         apps.slice(0, 5).forEach((app) => {
           if (formattedList.length >= 5) return;
+          const alreadyEngaged = uniqueEngagements.some(
+            (engagement) =>
+              String(engagement.volunteer) === String(app.user || app.applicant_id) &&
+              String(engagement.opportunity) === String(app.opportunity)
+          );
+          if (app.status === "accepted" && alreadyEngaged) return;
           const named = volunteerDisplayName(app);
           const vName = volunteerDisplayNameOrUnknown(app);
           const initials = named
@@ -288,7 +309,7 @@ export default function EnablerDashboard() {
       title: "Registered & Verified",
       desc: "Your formal registration and representative identity have been verified.",
       nextStepTitle: "Verification complete",
-      nextStepSub: "Your organization is at the highest trust tier.",
+      nextStepSub: "Your organisation is at the highest trust tier.",
     },
     tier_2: {
       tierNumber: "Tier 2",
@@ -300,16 +321,18 @@ export default function EnablerDashboard() {
     tier_3: {
       tierNumber: "Tier 3",
       title: "Self-Declared / Pending",
-      desc: "Organization registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
+      desc: "Organisation registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
       nextStepTitle: "Complete your verification profile",
       nextStepSub: "Upload documents to unlock community verification.",
     },
   }[tier] || {
-    tierNumber: "Not started",
-    title: "Verification not started",
-    desc: "Open the Verification Center to see which requirements are still outstanding.",
-    nextStepTitle: "Start verification",
-    nextStepSub: "Your checklist is based on documents you have actually submitted.",
+    tierNumber: loading ? "Loading" : "Not started",
+    title: loading ? "Checking verification" : "Verification not started",
+    desc: loading
+      ? "Verification status appears after your organisation profile loads."
+      : "Open the Verification Centre to see which requirements are still outstanding.",
+    nextStepTitle: loading ? "Please wait" : "Start verification",
+    nextStepSub: "Upload documents to complete your verification checklist.",
   };
 
   // Values for display (strictly from backend)
@@ -345,7 +368,7 @@ export default function EnablerDashboard() {
                 : (new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening")}
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Here's how your organization's trust profile and volunteer programme are doing
+              Here's how your organisation's trust profile and volunteer programme are doing
             </p>
             {loadNote && (
               <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-4">{loadNote}</p>
@@ -408,7 +431,7 @@ export default function EnablerDashboard() {
             {/* Progress bar */}
             <p className="text-[11px] text-white/80 mt-1.5 font-medium">
               <button type="button" onClick={() => navigate("/enabler/verification-status")} className="underline">
-                See your live checklist in the Verification Center
+                See your live checklist in the Verification Centre
               </button>
             </p>
           </div>
@@ -424,13 +447,15 @@ export default function EnablerDashboard() {
             <p className="text-xs text-white/70 mb-3 text-left lg:text-right">
               {orgLoadFailed ? "Verification status stays hidden until the organisation profile loads." : tierConfig.nextStepSub}
             </p>
+            {!loading && (
             <button
               onClick={() => navigate("/enabler/verification-status")}
               className="w-full sm:w-auto border border-white/40 hover:bg-white/15 active:scale-95 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
-              <span>Continue verification</span>
+              <span>{tier === "tier_1" ? "View Verification Centre" : tier ? "Continue verification" : "Start verification"}</span>
               <span>→</span>
             </button>
+            )}
           </div>
         </div>
       </div>
@@ -460,7 +485,7 @@ export default function EnablerDashboard() {
         <div className="bg-white rounded-2xl border border-gray-100 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] sm:text-xs text-gray-500 font-medium">
-              Active Volunteers
+              Active volunteers
             </span>
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <Package size={15} />
@@ -494,7 +519,7 @@ export default function EnablerDashboard() {
         <div className="bg-white rounded-2xl border border-gray-100 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] sm:text-xs text-gray-500 font-medium">
-              Pending Confirmations
+              Pending confirmations
             </span>
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
               <Clock size={15} />
@@ -527,7 +552,9 @@ export default function EnablerDashboard() {
             </button>
           </div>
 
-          {recentEngagements.length === 0 ? (
+          {loading ? (
+            <ListSkeleton rows={3} />
+          ) : recentEngagements.length === 0 ? (
             <div className="py-12 text-center">
               <p className={`text-xs sm:text-sm ${engagementsNote ? "text-amber-800" : "text-gray-400"}`}>
                 {engagementsNote || "No volunteer activity recorded yet."}

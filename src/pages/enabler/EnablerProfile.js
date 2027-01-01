@@ -7,6 +7,7 @@ export default function EnablerProfile() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
 
   useEffect(() => {
     document.title = "Organisational Profile - AfriVate";
@@ -22,6 +23,9 @@ export default function EnablerProfile() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    profile.pictureGet().then((pic) => {
+      if (!cancelled && pic?.profile_pic) setLogoUrl(pic.profile_pic);
+    }).catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -29,12 +33,12 @@ export default function EnablerProfile() {
 
   const base = data?.base_details || {};
   const rows = [
-    ["Organization", data?.name],
+    ["Organisation name", data?.name],
     ["Industry", data?.industry],
     ["Contact person", data?.contact_name],
-    ["Role", data?.role],
-    ["Email", base.contact_email],
-    ["Phone", base.phone_number],
+    ["Your position", data?.role],
+    ["Email address", base.contact_email],
+    ["Contact number", base.phone_number],
     ["Website", base.website],
     ["Country", base.country],
     ["State", base.state],
@@ -47,7 +51,7 @@ export default function EnablerProfile() {
         <div>
           <span className="text-xs font-semibold text-gray-500 block mb-1">Organisational Profile</span>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Organisational Profile</h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">The details volunteers see about your organization.</p>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">The details volunteers see about your organisation.</p>
         </div>
         <Link
           to="/enabler/edit-profile"
@@ -58,6 +62,15 @@ export default function EnablerProfile() {
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-16 h-16 rounded-xl bg-gray-100 overflow-hidden flex items-center justify-center shrink-0">
+            {logoUrl ? <img src={logoUrl} alt="" className="w-full h-full object-cover" /> : <span className="text-lg font-bold text-[#8D4087]">{(data?.name || "O").charAt(0)}</span>}
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">{data?.name || "Organisation not named"}</h2>
+            <p className="text-xs text-gray-500">Organisation logo and name</p>
+          </div>
+        </div>
         {loading ? (
           <div className="space-y-3">
             <div className="h-6 w-48 bg-gray-100 rounded animate-pulse" />

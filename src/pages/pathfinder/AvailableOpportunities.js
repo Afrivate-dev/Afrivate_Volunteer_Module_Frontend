@@ -2,20 +2,53 @@
 
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import Toast from "../../components/common/Toast";
 import Pagination from "../../components/common/Pagination";
-import { opportunities, bookmarks, collectPaged } from "../../services/api";
+import { opportunities, bookmarks, collectPaged, getAccessToken } from "../../services/api";
 // import {application } from "../../services/api";
 import { getExternalSourceLabel, getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
 import { parseDescription } from "../../utils/descriptionUtils";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 const PAGE_SIZE = 10;
 // The API paginates (max 100 per request); fetch every page so scraped listings aren't cut off.
 const FETCH_PAGE_SIZE = 100;
 const MAX_FETCH_PAGES = 10;
-const OPP_TYPES = ["All", "Volunteer Work", "Internship", "Mentorship"];
+const OPP_TYPES = ["All", "Volunteering", "Internship", "Mentorship", "Micro-Tasks", "Leadership"];
 const WORK_MODES = ["All", "Remote", "Hybrid", "On-site"];
+const TYPE_FROM_QUERY = {
+  volunteering: "Volunteering",
+  internship: "Internship",
+  mentorship: "Mentorship",
+  "micro-tasks": "Micro-Tasks",
+  leadership: "Leadership",
+};
+const MODE_FROM_QUERY = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  "on-site": "On-site",
+  onsite: "On-site",
+};
+
+function matchesType(opportunity, filterType) {
+  if (filterType === "All") return true;
+  const haystack = [
+    opportunity.type,
+    opportunity.title,
+    opportunity.description,
+    opportunity._raw?.description,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  if (filterType === "Volunteering") return haystack.includes("volunteer");
+  if (filterType === "Internship") return haystack.includes("intern");
+  if (filterType === "Mentorship") return haystack.includes("mentor");
+  if (filterType === "Micro-Tasks") return haystack.includes("micro");
+  if (filterType === "Leadership") return haystack.includes("leader");
+  return haystack.includes(filterType.toLowerCase());
+}
 
 function sameWorkMode(stored, selected) {
   const fold = (value) => {
@@ -113,10 +146,13 @@ const AvailableOpportunities = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Search text carried over from the dashboard search bar, if any.
-  const querySearch = new URLSearchParams(location.search).get("search") || "";
+  const queryParams = new URLSearchParams(location.search);
+  const querySearch = queryParams.get("search") || "";
+  const queryType = TYPE_FROM_QUERY[(queryParams.get("type") || "").toLowerCase()] || "All";
+  const queryMode = MODE_FROM_QUERY[(queryParams.get("mode") || "").toLowerCase()] || "All";
   const [search, setSearch] = useState(location.state?.search || querySearch);
-  const [filterType, setFilterType] = useState("All");
-  const [filterMode, setFilterMode] = useState("All");
+  const [filterType, setFilterType] = useState(queryType);
+  const [filterMode, setFilterMode] = useState(queryMode);
   const [sort, setSort] = useState("Latest First");
   const [page, setPage] = useState(1);
   const [list, setList] = useState([]);
@@ -134,7 +170,9 @@ const AvailableOpportunities = () => {
     } else if (location.state?.search) {
       setSearch(location.state.search);
     }
-  }, [location.state, querySearch]);
+    setFilterType(queryType);
+    setFilterMode(queryMode);
+  }, [location.state, querySearch, queryType, queryMode]);
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "error" });
 
   const loadOpportunities = useCallback(async () => {
@@ -194,12 +232,12 @@ const AvailableOpportunities = () => {
       .join(" ")
       .toLowerCase();
     const matchesSearch = !search || haystack.includes(search.toLowerCase());
-    const matchesType = filterType === "All" || o.type.toLowerCase().includes(filterType.toLowerCase().split(" ")[0]);
+    const matchesTypeFilter = matchesType(o, filterType);
     const matchesMode =
       filterMode === "All" ||
       sameWorkMode(o.workMode, filterMode) ||
       sameWorkMode(`${o.location} ${o._raw?.description || ""}`, filterMode);
-    return matchesSearch && matchesType && matchesMode;
+    return matchesSearch && matchesTypeFilter && matchesMode;
   });
   if (sort === "A-Z") filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
   else if (sort === "Oldest First") filtered = [...filtered].reverse();
@@ -218,7 +256,7 @@ const AvailableOpportunities = () => {
               ← Back
             </button>
             <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">Available Opportunities</h1>
-            <p className="text-purple-200">Explore your next career step with tailored internships, mentorship programs, and impactful volunteer positions.</p>
+            <p className="text-purple-200">Explore your next career step with tailored internships, mentorship programmes, and impactful volunteer positions.</p>
           </div>
         </div>
 
@@ -227,7 +265,7 @@ const AvailableOpportunities = () => {
           <div className="hidden sm:block w-52 shrink-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 self-start">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-gray-900">Filters</h3>
-              <button onClick={() => { setFilterType("All"); setFilterMode("All"); }}
+              <button onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
                 className="text-xs text-[#8D4087] font-semibold hover:underline">Clear all</button>
             </div>
             <div className="mb-5">
@@ -261,7 +299,16 @@ const AvailableOpportunities = () => {
           </div>
 
           {/* Mobile filter chips */}
-          <div className="sm:hidden flex gap-2 overflow-x-auto no-scrollbar pb-1 w-full">
+          <div className="sm:hidden flex flex-wrap gap-2 pb-1 w-full">
+            {(filterType !== "All" || filterMode !== "All" || search.trim()) && (
+              <button
+                type="button"
+                onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
+                className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#8D4087] text-[#8D4087] bg-white"
+              >
+                Clear filters
+              </button>
+            )}
             {OPP_TYPES.filter((t) => t !== "All").map((t) => (
               <button key={t} onClick={() => setFilterType(filterType === t ? "All" : t)}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
@@ -291,7 +338,9 @@ const AvailableOpportunities = () => {
             </div>
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-gray-500">
-                Displaying {Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)} - {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} opportunities
+                {loading
+                  ? "Loading opportunities…"
+                  : `Displaying ${Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)} - ${Math.min(page * PAGE_SIZE, filtered.length)} of ${filtered.length} opportunities`}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-500">Sort by:</span>
@@ -306,12 +355,31 @@ const AvailableOpportunities = () => {
             </div>
 
             {loading ? (
-              <div className="flex justify-center py-16">
-                <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
-              </div>
+              <ListSkeleton rows={5} />
             ) : paginated.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-                <p className="text-gray-400">No opportunities match your filters.</p>
+                {list.length === 0 && filterType === "All" && filterMode === "All" && !search.trim() ? (
+                  <>
+                    <p className="font-bold text-gray-800 mb-2">No opportunities are open right now.</p>
+                    <p className="text-sm text-gray-500 mb-4">Sign up to get alerts when new roles are posted.</p>
+                    {!getAccessToken() ? (
+                      <Link to="/signup" className="inline-flex bg-[#8D4087] text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+                        Sign up for alerts
+                      </Link>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-gray-600 mb-4">No opportunities match your filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
+                      className="text-[#8D4087] font-semibold text-sm hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -332,7 +400,7 @@ const AvailableOpportunities = () => {
                         </div>
                         <p className="text-xs text-gray-500 mt-0.5 mb-2">{opp.company}{opp.location && ` • ${opp.location}`}</p>
                         <div className="flex items-center gap-1.5 flex-wrap mb-3">
-                          {opp.type && <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">{opp.type}</span>}
+                          {opp.type && <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full capitalize">{String(opp.type).replace(/_/g, " ")}</span>}
                           {opp.workMode && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{opp.workMode}</span>}
                           {opp.timeCommitment && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{opp.timeCommitment}</span>}
                           {opp.external && <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">via {opp.sourceLabel}</span>}

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { applications } from "../../services/api";
 import { navigateToVolunteerDetails } from "../../utils/opportunityUtils";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 // Backend statuses are pending/accepted/rejected — "Closed" maps to rejected.
 const STATUS_TABS = ["All", "Pending", "Accepted", "Closed"];
@@ -106,14 +107,14 @@ const MyApplications = () => {
               ← Back
             </button>
             <h1 className="text-3xl sm:text-4xl font-bold text-white mb-1">My Applications</h1>
-            <p className="text-purple-200 text-sm">Monitor your career path and explore new opportunities.</p>
+            <p className="text-purple-200 text-sm">Track the opportunities you've applied for.</p>
           </div>
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6">
           {/* Filter Tabs */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm mb-4 px-2">
-            <div className="flex items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1">
               {STATUS_TABS.map((tab) => {
                 const count = countByStatus(tab);
                 const active = activeTab === tab;
@@ -123,19 +124,25 @@ const MyApplications = () => {
                       active ? "text-[#8D4087] border-b-2 border-[#8D4087] -mb-px" : "text-gray-500 hover:text-gray-700"
                     }`}>
                     {tab}
+                    {!loading && (
                     <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${active ? "bg-[#8D4087] text-white" : "bg-gray-100 text-gray-500"}`}>
                       {count}
                     </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
 
+          {!loading && !loadError && (
+            <p className="text-sm text-gray-500 mb-4">
+              {filtered.length} {filtered.length === 1 ? "opportunity" : "opportunities"}
+            </p>
+          )}
+
           {loading ? (
-            <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
-            </div>
+            <ListSkeleton rows={4} />
           ) : loadError ? (
             <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
               <p className="font-bold text-gray-800 mb-1">{loadError}</p>
@@ -168,7 +175,7 @@ const MyApplications = () => {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-gray-900 truncate text-sm">{title}</h3>
+                        <h3 className="font-bold text-gray-900 text-sm break-words">{title}</h3>
                         {(company || location) && (
                         <p className="text-xs text-gray-500 mb-2">
                           {company}{company && location ? ` • ${location}` : location}

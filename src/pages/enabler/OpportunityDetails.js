@@ -61,7 +61,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
               id: engData.id,
               title: engData.title || engData.opportunity_title || "Untitled engagement",
               role: engData.role || "Role not recorded",
-              organization: engData.organization_name || "Organisation not named",
+              organisation: engData.organization_name || "Organisation not named",
               status: statusText,
               statusType,
               summary:
@@ -117,7 +117,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
                 kind: "opportunity",
                 title: apiData.title || "Untitled engagement",
                 role: apiData.opportunity_type || "Role not recorded",
-                organization: getOrgName(apiData),
+                organisation: getOrgName(apiData),
                 status: apiData.is_open === true ? "Open" : apiData.is_open === false ? "Hidden" : "Status not recorded",
                 statusType: apiData.is_open === true ? "emerald" : "gray",
                 summary: parsed.description || apiData.description || "No description yet.",
@@ -180,7 +180,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
   const {
     title = "Untitled engagement",
     role = "Role not recorded",
-    organization: orgName = "Organisation not named",
+    organisation: orgName = "Organisation not named",
     status = "Status not recorded",
     statusType = "gray",
     summary = "No summary has been recorded for this engagement.",
@@ -228,7 +228,7 @@ export default function OpportunityDetails({ mode = "opportunity" }) {
       setActionError(null);
 
       if (!recordId) throw new Error("This record cannot be attested.");
-      await engagements.attest(recordId, "Attested and confirmed by organization.");
+      await engagements.attest(recordId, "Attested and confirmed by organisation.");
 
       setOverrideStatus("Credential issued");
       setOverrideStatusType("blue");

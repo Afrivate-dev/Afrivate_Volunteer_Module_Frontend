@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../constants/brand';
+import { CONTACT_EMAIL, SUPPORT_EMAIL, copyrightLine } from '../constants/brand';
+import PublicHeader from '../components/layout/PublicHeader';
+import ContactForm from '../components/common/ContactForm';
 
 const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/afrivate_/',
@@ -11,26 +13,14 @@ const SOCIAL_LINKS = {
 
 export default function ContactUs() {
   useEffect(() => {
-    document.title = 'Contact Us - AfriVate';
+    document.title = 'Contact us - AfriVate';
   }, []);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
-      {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-          <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
-          </Link>
-          <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
-            <Link to="/" className="hover:underline whitespace-nowrap">Home</Link>
-            <Link to="/opportunity" className="hover:underline whitespace-nowrap">Volunteering</Link>
-            <Link to="/about" className="hover:underline whitespace-nowrap">About Us</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <main className="max-w-2xl mx-auto px-4 py-16">
+      <main className="max-w-2xl mx-auto px-4 pt-28 pb-16">
         <section className="text-center mb-12">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#8D4087] mb-4">
             Get in Touch
@@ -41,6 +31,11 @@ export default function ContactUs() {
           <p className="mt-4 text-gray-600">
             Have questions about volunteering, partnerships, or how we can help you grow? We&apos;d love to hear from you.
           </p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-bold text-[#8D4087] mb-4">Send a message</h2>
+          <ContactForm idPrefix="contact-page" />
         </section>
 
         <section className="bg-white rounded-2xl p-8 border border-[#E9E9E9] shadow-sm mb-8">
@@ -114,7 +109,7 @@ export default function ContactUs() {
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">© 2026 AfriVate. All rights reserved.</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
         </div>
       </footer>
     </div>

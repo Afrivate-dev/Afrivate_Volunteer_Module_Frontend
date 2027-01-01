@@ -12,7 +12,7 @@ export function avatarMark(name) {
 }
 
 /**
- * Returns a display-safe organization name. Never shows URLs (e.g. https://afrivate.com/Magodo) as the org name.
+ * Returns a display-safe organisation name. Never shows URLs (e.g. https://afrivate.com/Magodo) as the org name.
  */
 export function getOrgName(item) {
   const n = item?.created_by_name;
@@ -23,7 +23,7 @@ export function getOrgName(item) {
   if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed) || /^\S+\.\S+\/\S*/.test(trimmed)) {
     return ORG_NAME_UNKNOWN;
   }
-  if (trimmed === "seed_enabler_org") return "AfriVate Seed Organization";
+  if (trimmed === "seed_enabler_org") return "AfriVate Seed Organisation";
   return trimmed;
 }
 

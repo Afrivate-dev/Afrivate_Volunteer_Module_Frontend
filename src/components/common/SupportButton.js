@@ -14,8 +14,20 @@ const SupportButton = () => {
   const hiddenPaths = ['/support', '/contact-support', '/', '/landingpathfinder', '/landingenabler'];
   if (hiddenPaths.includes(location.pathname)) return null;
 
+  const signedInMobileNav =
+    location.pathname.startsWith('/volunteer/') ||
+    location.pathname.startsWith('/enabler') ||
+    location.pathname.startsWith('/pathfinder') ||
+    location.pathname === '/my-applications' ||
+    location.pathname === '/bookmarks' ||
+    location.pathname === '/notifications' ||
+    location.pathname === '/create-opportunity' ||
+    location.pathname === '/set-password' ||
+    location.pathname === '/kyc' ||
+    location.pathname.startsWith('/apply/');
+
   return (
-    <div className="fixed bottom-6 right-5 z-[999] flex flex-col items-end gap-2">
+    <div className={`fixed right-5 z-[999] flex flex-col items-end gap-2 ${signedInMobileNav ? 'bottom-24 lg:bottom-6' : 'bottom-6'}`}>
       {/* Tooltip */}
       {hovered && (
         <div

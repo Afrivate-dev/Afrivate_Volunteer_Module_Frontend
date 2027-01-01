@@ -1,5 +1,5 @@
 /**
- * Tracks which organization the multi-step registration/upgrade wizard
+ * Tracks which organisation the multi-step registration/upgrade wizard
  * (Registration -> OnlinePresence -> ShowWork -> Congratulations) is currently
  * building, so each step can attach documents/social links to the right org
  * without a shared React context between routed pages.

@@ -67,10 +67,10 @@ const EnablerProfileView = () => {
       try {
         await bookmarks.enablersSavedCreate({ enabler_id: id });
         setIsBookmarked(true);
-        setToast({ isOpen: true, message: "Organization saved to your bookmarks.", type: "success" });
+        setToast({ isOpen: true, message: "Organisation saved to your bookmarks.", type: "success" });
       } catch (err) {
         console.error("Error creating bookmark:", err);
-        setToast({ isOpen: true, message: "We couldn't save this organization to your bookmarks. Please try again.", type: "error" });
+        setToast({ isOpen: true, message: "We couldn't save this organisation to your bookmarks. Please try again.", type: "error" });
       }
     }
   };
@@ -88,7 +88,7 @@ const EnablerProfileView = () => {
       <div className="min-h-screen bg-[#FAFAFA]">
         <div className="pt-4 text-center">
           <button onClick={() => navigate(-1)} className="text-[#8D4087] hover:underline mb-4 block mx-auto">← Go back</button>
-          <p className="text-gray-600">{error || "Organization not found."}</p>
+          <p className="text-gray-600">{error || "Organisation not found."}</p>
         </div>
       </div>
     );
@@ -123,7 +123,7 @@ const EnablerProfileView = () => {
                       isBookmarked ? "bg-white text-[#651F5F] hover:bg-purple-50" : "bg-white/20 border border-white/40 text-white hover:bg-white/30"
                     }`}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                    {isBookmarked ? "Saved" : "Save Organization"}
+                    {isBookmarked ? "Saved" : "Save Organisation"}
                   </button>
                 )}
               </div>
@@ -188,7 +188,7 @@ const EnablerProfileView = () => {
           {/* CTA */}
           <div className="md:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
             <h3 className="font-bold text-gray-900 mb-2">Interested in Volunteering?</h3>
-            <p className="text-sm text-gray-500 mb-5 max-w-md mx-auto">Browse this organization's opportunities to find positions that match your skills.</p>
+            <p className="text-sm text-gray-500 mb-5 max-w-md mx-auto">Browse this organisation's opportunities to find positions that match your skills.</p>
             <button onClick={() => navigate("/available-opportunities")}
               className="bg-[#651F5F] text-white px-8 py-3 rounded-xl font-bold text-sm hover:bg-[#4a1647] transition-colors">
               View Opportunities

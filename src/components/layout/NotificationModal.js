@@ -145,7 +145,7 @@ export default function NotificationModal({ isOpen, onClose }) {
           {/* Action Row */}
           <div className="flex items-center justify-between pt-2 border-t border-white/15 text-xs">
             <span className="text-purple-200 text-[11px]">
-              {items.length} total update{items.length === 1 ? "" : "s"}
+              {items.length} update{items.length === 1 ? "" : "s"}
             </span>
 
             <button
@@ -209,7 +209,7 @@ export default function NotificationModal({ isOpen, onClose }) {
                         <span className="text-xs sm:text-sm font-bold text-gray-900 truncate">
                           {item.title || "Notification"}
                         </span>
-                        {item.priority && (
+                        {item.priority && String(item.priority).toLowerCase() !== "info" && (
                           <span className="text-[10px] uppercase tracking-wider font-semibold rounded-full px-2 py-0.5 bg-gray-100 text-gray-500">
                             {item.priority}
                           </span>
@@ -234,6 +234,9 @@ export default function NotificationModal({ isOpen, onClose }) {
                     <p className="text-xs text-gray-600 leading-relaxed whitespace-pre-line mb-3">
                       {item.message || "No message content."}
                     </p>
+                    {item.sender_name && !/_\d+$/.test(item.sender_name) ? (
+                      <p className="text-[11px] text-gray-400 mb-3">From {item.sender_name}</p>
+                    ) : null}
 
                     <div className="flex items-center justify-between pt-2 border-t border-gray-100/80 text-xs">
                       {item.link ? (

@@ -382,7 +382,7 @@ const VolunteerDetails = () => {
               </div>
             )}
 
-            {/* About the Organization */}
+            {/* About the Organisation */}
             {(parsedDescription.aboutCompany || orgProfile || orgNote) && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <h2 className="font-bold text-gray-900 mb-4">About the Organisation</h2>
@@ -407,9 +407,9 @@ const VolunteerDetails = () => {
                 )}
                 {(jobData._raw?.created_by ?? jobData.created_by) && (
                   <button type="button"
-                    onClick={() => navigate(`/organization/${jobData._raw?.created_by ?? jobData.created_by}`, { state: { name: jobData.company } })}
+                    onClick={() => navigate(`/organisation/${jobData._raw?.created_by ?? jobData.created_by}`, { state: { name: jobData.company } })}
                     className="text-sm text-[#8D4087] font-semibold hover:underline">
-                    View organization profile →
+                    View organisation profile →
                   </button>
                 )}
               </div>

@@ -239,7 +239,7 @@ export default function TeamMembers() {
                 </label>
                 <input
                   type="email"
-                  placeholder="name@organisation.org"
+                  placeholder="name@example.com"
                   value={form.work_email}
                   onChange={(e) => setForm((prev) => ({ ...prev, work_email: e.target.value }))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/20 transition"
@@ -322,13 +322,13 @@ export default function TeamMembers() {
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
             Team Members
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            The account owner and registered representatives for this organisation.
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+            Directory lists the owner and registered representatives. Workspace is a shortcut to Settings for profile and account preferences.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="bg-gray-100 p-1 rounded-xl flex items-center text-xs font-semibold">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          <div className="bg-gray-100 p-1 rounded-xl flex items-center text-xs font-semibold w-full sm:w-auto">
             <button
               onClick={() => setViewMode("members")}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
@@ -355,7 +355,7 @@ export default function TeamMembers() {
 
           <button
             onClick={() => setIsInviteModalOpen(true)}
-            className="bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-sm"
+            className="bg-[#843A7F] hover:bg-[#6e2e6a] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm w-full sm:w-auto"
           >
             <Plus size={15} />
             <span>Register representative</span>
@@ -402,23 +402,23 @@ export default function TeamMembers() {
                     {member.name}
                   </h3>
 
-                  <p className="text-xs text-gray-400 font-medium capitalize mt-0.5 sm:mt-1">
+                  <p className="text-xs text-gray-600 font-medium capitalize mt-0.5 sm:mt-1">
                     {member.role}
                   </p>
 
                   {member.email ? (
                   <a
                     href={`mailto:${member.email}`}
-                    className="text-xs text-gray-400 hover:text-[#843A7F] transition-colors truncate block sm:inline-flex items-center gap-1 mt-0.5 sm:mt-1.5 group/email"
+                    className="text-xs text-gray-600 hover:text-[#843A7F] transition-colors truncate block sm:inline-flex items-center gap-1 mt-0.5 sm:mt-1.5 group/email"
                   >
                     <Mail
                       size={12}
-                      className="hidden sm:inline-block shrink-0 text-gray-300 group-hover/email:text-[#843A7F]"
+                      className="hidden sm:inline-block shrink-0 text-gray-500 group-hover/email:text-[#843A7F]"
                     />
                     <span className="truncate">{member.email}</span>
                   </a>
                   ) : (
-                    <p className="text-xs text-gray-400 mt-0.5 sm:mt-1.5">Email not added</p>
+                    <p className="text-xs text-gray-600 mt-0.5 sm:mt-1.5">Email not added</p>
                   )}
                 </div>
               </div>
@@ -434,8 +434,8 @@ export default function TeamMembers() {
               <p className="font-bold text-xs sm:text-sm text-gray-800 group-hover:text-[#843A7F] transition-colors">
                 Register representative
               </p>
-              <p className="text-[11px] text-gray-400 mt-1 max-w-[160px]">
-                Register the signed-in account as an authorised representative
+              <p className="text-xs text-gray-600 mt-1 max-w-[180px]">
+                Add this signed-in account as a representative of the organisation
               </p>
             </div>
           </div>
@@ -451,8 +451,8 @@ export default function TeamMembers() {
             Team Members workspace
           </h3>
 
-          <p className="text-xs sm:text-sm text-gray-500 mb-6 max-w-md leading-relaxed">
-            Organisation profile and account preferences are managed in Settings. This page lists the owner and registered representatives.
+          <p className="text-xs sm:text-sm text-gray-600 mb-6 max-w-md leading-relaxed">
+            Use Directory to see people. Use Settings to edit the organisation profile, password, and documents.
           </p>
 
           <button

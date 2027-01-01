@@ -194,7 +194,7 @@ function App() {
                 </RequireAuth>
               }
             />
-            <Route path="/organization/:id" element={<Shell publicPage activeItem="Home"><OrganizationProfile /></Shell>} />
+            <Route path="/organisation/:id" element={<Shell publicPage activeItem="Home"><OrganizationProfile /></Shell>} />
             <Route
               path="/apply/:opportunityId"
               element={
@@ -415,7 +415,7 @@ function App() {
               path="/enabler/online-presence"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
+                  <Shell activeItem="Verification Centre"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -423,7 +423,7 @@ function App() {
               path="/enabler/online"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
+                  <Shell activeItem="Verification Centre"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -431,7 +431,7 @@ function App() {
               path="/enabler/show-work"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
+                  <Shell activeItem="Verification Centre"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -439,7 +439,7 @@ function App() {
               path="/enabler/work"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
+                  <Shell activeItem="Verification Centre"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -447,7 +447,7 @@ function App() {
               path="/enabler/congratulations"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
+                  <Shell activeItem="Verification Centre"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -463,7 +463,7 @@ function App() {
               path="/enabler/submitted"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><Submitted /></Shell>
+                  <Shell activeItem="Verification Centre"><Submitted /></Shell>
                 </RequireAuth>
               }
             />
@@ -614,7 +614,7 @@ function App() {
             {/* Public Credential Verification */}
             <Route path="/verify/:id" element={<VerifyCertificate />} />
 
-            {/* Organization routes */}
+            {/* Organisation routes */}
             <Route
               path="/org/registration"
               element={
@@ -651,7 +651,7 @@ function App() {
               path="/org/show-work"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
+                  <Shell activeItem="Verification Centre"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -659,7 +659,7 @@ function App() {
               path="/org/work"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><ShowWork /></Shell>
+                  <Shell activeItem="Verification Centre"><ShowWork /></Shell>
                 </RequireAuth>
               }
             />
@@ -667,7 +667,7 @@ function App() {
               path="/org/online-presence"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
+                  <Shell activeItem="Verification Centre"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -675,7 +675,7 @@ function App() {
               path="/org/online"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><OnlinePresence /></Shell>
+                  <Shell activeItem="Verification Centre"><OnlinePresence /></Shell>
                 </RequireAuth>
               }
             />
@@ -683,7 +683,7 @@ function App() {
               path="/org/congratulations"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
+                  <Shell activeItem="Verification Centre"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -691,7 +691,7 @@ function App() {
               path="/org/registration-success"
               element={
                 <RequireAuth role="enabler">
-                  <Shell activeItem="Verification Center"><Congratulations /></Shell>
+                  <Shell activeItem="Verification Centre"><Congratulations /></Shell>
                 </RequireAuth>
               }
             />
@@ -717,7 +717,7 @@ function App() {
               path="/kyc"
               element={
                 <RequireAuth>
-                  <Shell activeItem="Verification Center"><KYCForm /></Shell>
+                  <Shell activeItem="Verification Centre"><KYCForm /></Shell>
                 </RequireAuth>
               }
             />

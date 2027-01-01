@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { engagements as apiEngagements } from '../../services/api';
-import { CheckCircle2, XCircle, Clock, Loader, AlertTriangle } from 'lucide-react';
+import { engagements as apiEngagements, collectPaged } from '../../services/api';
+import { CheckCircle2, XCircle, Clock, AlertTriangle } from 'lucide-react';
+import { describeEngagementStatus } from '../../utils/engagementStatus';
 
 export default function PendingAttestations() {
   const navigate = useNavigate();
@@ -16,19 +17,20 @@ export default function PendingAttestations() {
 
   const fetchAttestations = async () => {
     try {
-      const data = await apiEngagements.pendingAttestations();
-      setAttestations(data || []);
+      const data = await collectPaged((page) => apiEngagements.list({ page, page_size: 50 }));
+      setAttestations(Array.isArray(data) ? data : []);
       setLoadError('');
     } catch (err) {
-      console.error("Failed to fetch pending attestations:", err);
+      console.error("Failed to fetch engagements:", err);
       setAttestations([]);
-      setLoadError('Pending attestations could not be loaded.');
+      setLoadError('Volunteer engagements could not be loaded.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    document.title = "Volunteer Engagements - AfriVate";
     fetchAttestations();
   }, []);
 
@@ -60,8 +62,15 @@ export default function PendingAttestations() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-        <Loader className="w-8 h-8 animate-spin text-[#8D4087]" />
+      <div className="min-h-screen bg-[#FAFAFA] px-4 py-8">
+        <div className="max-w-4xl mx-auto space-y-3">
+          {[1, 2, 3].map((row) => (
+            <div key={row} className="bg-white rounded-2xl border border-gray-100 p-5 animate-pulse">
+              <div className="h-4 w-1/2 bg-gray-100 rounded mb-3" />
+              <div className="h-3 w-1/3 bg-gray-100 rounded" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -82,10 +91,10 @@ export default function PendingAttestations() {
               ← Back
             </button>
             <h1 className="text-3xl font-bold text-white mb-2">
-              Pending Attestations
+              Volunteer Engagements
             </h1>
             <p className="text-purple-200 text-sm max-w-xl">
-              Review and officially verify the experience records submitted by your volunteers. Once attested, a shareable certificate will be generated for them.
+              See every engagement and its attestation status. Pending records can be attested or disputed here.
             </p>
           </div>
         </div>
@@ -100,8 +109,8 @@ export default function PendingAttestations() {
               <div className="w-16 h-16 bg-[#FAF5FB] rounded-full flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8 text-[#8D4087]" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">All caught up!</h3>
-              <p className="text-gray-500 max-w-md">There are no pending attestations to review right now.</p>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">No engagements yet</h3>
+              <p className="text-gray-500 max-w-md">Volunteer engagements will appear here with their attestation status.</p>
             </div>
           ) : (
             <div className="space-y-6">
@@ -115,7 +124,8 @@ export default function PendingAttestations() {
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-gray-900">{record.volunteer_name || "Name not recorded"}</h3>
-                        <p className="text-sm text-[#8D4087] font-semibold">{record.role_title}</p>
+                        <p className="text-sm text-[#8D4087] font-semibold">{record.role_title || record.opportunity_title || "Role not recorded"}</p>
+                        <p className="text-xs text-gray-500 mt-1">{describeEngagementStatus(record.status, record.certificate_id).text}</p>
                       </div>
                     </div>
                     
@@ -150,6 +160,7 @@ export default function PendingAttestations() {
                   </div>
 
                   {/* Actions Section */}
+                  {String(record.status || "").toLowerCase().includes("pending") || String(record.status || "").toLowerCase().includes("review") || String(record.status || "").toLowerCase() === "submitted" ? (
                   <div className="lg:w-64 shrink-0 flex flex-col gap-3 pt-2">
                     <button
                       onClick={() => {
@@ -170,6 +181,7 @@ export default function PendingAttestations() {
                       <XCircle className="w-5 h-5" /> Dispute Record
                     </button>
                   </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -188,7 +200,7 @@ export default function PendingAttestations() {
             </div>
             <form onSubmit={handleAttest} className="p-6">
               <p className="text-sm text-gray-600 mb-4">
-                By attesting this record, you are officially verifying that <strong className="text-gray-900">{selectedRecord?.volunteer_name}</strong> completed the tasks listed for the <strong className="text-gray-900">{selectedRecord?.role_title}</strong> role. A verified certificate will be generated and linked to your organization.
+                By attesting this record, you are officially verifying that <strong className="text-gray-900">{selectedRecord?.volunteer_name}</strong> completed the tasks listed for the <strong className="text-gray-900">{selectedRecord?.role_title}</strong> role. A verified certificate will be generated and linked to your organisation.
               </p>
               
               <div className="mb-6">

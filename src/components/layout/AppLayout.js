@@ -48,7 +48,7 @@ const VOLUNTEER_NAV = [
 const ORGANISATION_NAV = [
   { name: "Overview", path: "/enabler/dashboard", icon: LayoutGrid, match: ["/enabler/dashboard"] },
   { name: "Organisational Profile", path: "/enabler/profile", icon: Building2, match: ["/enabler/profile", "/enabler/edit-profile", "/enabler/profile-setup"] },
-  { name: "Verification Center", path: "/enabler/verification-status", icon: ShieldCheck, match: ["/enabler/verification-status", "/enabler/registration", "/enabler/online-presence", "/enabler/show-work", "/enabler/congratulations", "/kyc"] },
+  { name: "Verification Centre", path: "/enabler/verification-status", icon: ShieldCheck, match: ["/enabler/verification-status", "/enabler/registration", "/enabler/online-presence", "/enabler/show-work", "/enabler/congratulations", "/kyc"] },
   { name: "Posted Opportunities", path: "/enabler/opportunities-posted", icon: Briefcase, match: ["/enabler/opportunities-posted", "/create-opportunity", "/enabler/opportunity/", "/enabler/edit-opportunity/", "/enabler/applicants/"] },
   { name: "Volunteer Engagements", path: "/enabler/attestations", icon: Award, match: ["/enabler/attestations", "/enabler/engagement/"] },
   { name: "Credentials", path: "/enabler/credentials", icon: FileText, match: ["/enabler/credentials"] },
@@ -132,7 +132,7 @@ export default function AppLayout({
   const isItemActive = (item) =>
     activeItem === item.name ||
     (item.name === "Organisational Profile" && activeItem === "Organizational Profile") ||
-    (item.name === "Overview" && (activeItem === "Over View" || activeItem === "Home")) ||
+    (item.name === "Overview" && activeItem === "Over View") ||
     pathMatches(location.pathname, item.match);
 
   const mobileTabs = isOrg
@@ -302,35 +302,15 @@ export default function AppLayout({
         <main
           className={`flex-1 w-full ${
             fullWidth
-              ? "p-0 max-w-none pb-36 lg:pb-9"
-              : "p-4 sm:p-7 lg:p-9 max-w-[1400px] mx-auto pb-36 lg:pb-9"
+              ? "p-0 max-w-none pb-28 lg:pb-9"
+              : "p-4 sm:p-7 lg:p-9 max-w-[1400px] mx-auto pb-28 lg:pb-9"
           }`}
         >
           {children}
         </main>
 
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/98 backdrop-blur-md border-t border-gray-200/80 shadow-lg">
-          <div className="px-5 py-2 flex items-center justify-between border-b border-gray-100">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {profilePic ? (
-                <img
-                  src={profilePic}
-                  alt={displayName}
-                  className="w-7 h-7 rounded-full object-cover border border-gray-200"
-                />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-xs uppercase">
-                  {avatarMark(displayName)}
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-gray-900 truncate leading-tight">{displayName}</p>
-                <p className="text-[10px] text-gray-400 truncate">{displayEmail}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="px-2 pt-1 pb-1 flex items-center justify-around">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-200 shadow-lg">
+          <div className="px-2 pt-1.5 pb-1.5 flex items-center justify-around">
             {mobileTabs.map((tab) => {
               const Icon = tab.icon;
               const active = location.pathname === tab.path || activeItem === tab.name;
