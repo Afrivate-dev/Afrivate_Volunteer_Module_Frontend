@@ -10,10 +10,14 @@ import {
   PROFILE_PHOTO_HINT,
   validateProfilePhoto,
 } from "../../utils/profilePhoto";
-import { normalizeWebsiteForStorage } from "../../utils/websiteUrl";
+import { isValidWebsite, normalizeWebsiteForStorage, WEBSITE_ERROR } from "../../utils/websiteUrl";
 import { syncSocialLinksRestApi, socialLinksHaveRestIds } from "../../utils/syncSocialLinks";
 
 const COUNTRIES = ["Nigeria","Kenya","Ghana","South Africa","Tanzania","Uganda","Ethiopia","Rwanda","Senegal","Other"];
+const INDUSTRIES = [
+  "Technology & Innovation","Education & Training","Healthcare","Finance & Fintech",
+  "Agriculture","Creative & Media","Non-profit & NGO","Government","Other",
+];
 
 const EditProfile = () => {
   const navigate = useNavigate();
@@ -21,7 +25,7 @@ const EditProfile = () => {
   const fileInputRef = useRef(null);
   const initialSocialLinksRef = useRef([]);
   const [formData, setFormData] = useState({
-    name: "", employees: "", role: "",
+    name: "", employees: "", role: "", industry: "",
     contact_email: "", address: "", state: "", country: "",
     phone_number: "", website: "", bio: "",
   });
@@ -40,6 +44,7 @@ const EditProfile = () => {
         const base = data.base_details || {};
         setFormData({
           name: data.name || "", employees: data.employees || "", role: data.role || "",
+          industry: data.industry || "",
           contact_email: base.contact_email || "", address: base.address || "",
           state: base.state || "", country: base.country || "",
           phone_number: base.phone_number || "", website: base.website || "", bio: base.bio || "",
@@ -100,6 +105,10 @@ const EditProfile = () => {
       setToast({ isOpen: true, message: "An organisation name is needed before this profile can be saved.", type: "error" });
       return;
     }
+    if (!isValidWebsite(formData.website)) {
+      setToast({ isOpen: true, message: WEBSITE_ERROR, type: "error" });
+      return;
+    }
     setSaving(true);
     try {
       const filteredLinks = socialLinks
@@ -110,6 +119,7 @@ const EditProfile = () => {
         name,
         employees: formData.employees || null,
         role: formData.role || null,
+        industry: formData.industry || "",
         base_details: {
           contact_email: formData.contact_email || "",
           phone_number: formData.phone_number || "",
@@ -159,7 +169,7 @@ const EditProfile = () => {
       <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
-          className="px-8 py-8 flex items-center gap-4">
+          className="px-4 sm:px-8 py-6 sm:py-8 flex items-center gap-4">
           <button onClick={() => navigate("/enabler/profile")}
             className="text-white hover:text-purple-200 transition-colors text-xl">←</button>
           <h1 className="text-2xl font-bold text-white">Edit Profile</h1>
@@ -167,7 +177,7 @@ const EditProfile = () => {
 
         {/* Form Card */}
         <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 space-y-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-8 space-y-6">
 
             {/* Logo Upload */}
             <div className="flex items-center gap-4">
@@ -184,7 +194,7 @@ const EditProfile = () => {
                 <input type="file" accept={PROFILE_PHOTO_ACCEPT} ref={fileInputRef} onChange={handlePhotoChange} className="hidden" />
               </div>
               <div>
-                <p className="font-semibold text-gray-800">Company Logo</p>
+                <p className="font-semibold text-gray-800">Organisation logo</p>
                 <p className="text-xs text-gray-400">{PROFILE_PHOTO_HINT} Suggested size: 400×400px.</p>
               </div>
             </div>
@@ -192,34 +202,45 @@ const EditProfile = () => {
             {/* Company Name + Position */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1.5">Company Name</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Organisation name</label>
                 <input name="name" value={formData.name} onChange={handleInputChange}
                   placeholder="Innovative Solutions Group" className={inputCls} />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1.5">Your Position</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Your position</label>
                 <input name="role" value={formData.role} onChange={handleInputChange}
                   placeholder="Chief Executive Officer" className={inputCls} />
               </div>
             </div>
 
-            {/* About Me */}
             <div>
-              <label className="block text-sm text-gray-600 mb-1.5">About Me</label>
+              <label className="block text-sm text-gray-600 mb-1.5">Industry</label>
+              <div className="relative">
+                <select name="industry" value={formData.industry} onChange={handleInputChange}
+                  className={inputCls + " appearance-none pr-8"}>
+                  <option value="">Select industry</option>
+                  {INDUSTRIES.map((ind) => <option key={ind} value={ind}>{ind}</option>)}
+                </select>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">▾</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-600 mb-1.5">About the organisation</label>
               <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={4}
-                placeholder="A concise overview of your organization and its objectives..."
+                placeholder="A concise overview of your organisation and its objectives..."
                 className={inputCls + " resize-none"} />
             </div>
 
             {/* Email + Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1.5">Email Address</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Email address</label>
                 <input type="email" name="contact_email" value={formData.contact_email} onChange={handleInputChange}
                   placeholder="info@company.com" className={inputCls} />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1.5">Contact Number</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Contact number</label>
                 <input type="tel" name="phone_number" value={formData.phone_number} onChange={handleInputChange}
                   placeholder="+234 …" className={inputCls} />
               </div>
@@ -242,14 +263,23 @@ const EditProfile = () => {
                 <label className="block text-sm text-gray-600 mb-1.5">Official Website</label>
                 <input type="url" name="website" value={formData.website} onChange={handleInputChange}
                   placeholder="https://www.company.com" className={inputCls} />
+                {!isValidWebsite(formData.website) ? (
+                  <p className="text-xs text-red-600 mt-1">{WEBSITE_ERROR}</p>
+                ) : null}
               </div>
             </div>
 
-            {/* Address */}
-            <div>
-              <label className="block text-sm text-gray-600 mb-1.5">Address</label>
-              <input name="address" value={formData.address} onChange={handleInputChange}
-                placeholder="Street, city" className={inputCls} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1.5">State</label>
+                <input name="state" value={formData.state} onChange={handleInputChange}
+                  placeholder="State" className={inputCls} />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1.5">Address</label>
+                <input name="address" value={formData.address} onChange={handleInputChange}
+                  placeholder="Street, city" className={inputCls} />
+              </div>
             </div>
 
             <hr className="border-gray-100" />

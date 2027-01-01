@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Toast from '../../components/common/Toast';
 import { organization, getApiErrorMessage } from '../../services/api';
-import { normalizeWebsiteForStorage } from '../../utils/websiteUrl';
+import { isValidWebsite, normalizeWebsiteForStorage, WEBSITE_ERROR } from '../../utils/websiteUrl';
 import { getDraftOrgId } from '../../utils/orgDraft';
 import {
   Globe,
@@ -194,10 +194,14 @@ export default function OnlinePresence() {
 
   const handleWebsiteBlur = async () => {
     if (!website.trim() || !orgId) return;
+    if (!isValidWebsite(website)) {
+      setToast({ isOpen: true, message: WEBSITE_ERROR, type: 'error' });
+      return;
+    }
     try {
       await organization.update(orgId, { website: normalizeWebsiteForStorage(website) });
     } catch (err) {
-      setToast({ isOpen: true, message: 'Website link could not be saved — check the URL and try again.', type: 'error' });
+      setToast({ isOpen: true, message: WEBSITE_ERROR, type: 'error' });
     }
   };
 
@@ -242,17 +246,17 @@ export default function OnlinePresence() {
               Where can we find you online?
             </h1>
             <p className="text-purple-200 text-sm max-w-xl">
-              Add your organization's website and public social profiles. These links help us understand your organization's presence and activity.
+              Add your organisation's website and public social profiles. These links help us understand your organisation's presence and activity.
             </p>
           </div>
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-6">
 
-        {/* Card 1: Organization Website (Optional) */}
+        {/* Card 1: Organisation Website (Optional) */}
         <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-sm space-y-3">
           <label className="block text-sm font-bold text-gray-800">
-            Organization Website (Optional)
+            Organisation Website (Optional)
           </label>
           {websiteNote && (
             <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
@@ -270,6 +274,9 @@ export default function OnlinePresence() {
               className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white transition"
             />
           </div>
+          {!isValidWebsite(website) ? (
+            <p className="text-xs text-red-600">{WEBSITE_ERROR}</p>
+          ) : null}
         </div>
 
         {/* Card 2: Social Media Profiles */}

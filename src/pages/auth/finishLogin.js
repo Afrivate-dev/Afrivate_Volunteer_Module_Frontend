@@ -2,7 +2,7 @@ import api, { getApiErrorMessage } from "../../services/api";
 
 /** Same-origin paths we may restore after RequireAuth → login. */
 export const RETURN_PATH_ALLOW =
-  /^\/(pathf|pathfinder|enabler|volunteer|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|verify-otp|set-password|support)(\/|$|\?)/;
+  /^\/(pathf|pathfinder|enabler|volunteer|profile|bookmarks|my-applications|available-opportunities|volunteer-details|opportunity|apply|organization|organisation|verify-otp|set-password|support)(\/|$|\?)/;
 
 /**
  * Store tokens from a successful login response, resolve role from the API,
@@ -69,7 +69,7 @@ export async function finishLoginSession({
     return {
       ok: false,
       error:
-        "Signed in, but we could not tell if this account is Volunteer or Enabler. Try again or contact support.",
+        "Signed in, but we could not tell if this account is Volunteer or Organisation. Try again or contact support.",
     };
   }
 

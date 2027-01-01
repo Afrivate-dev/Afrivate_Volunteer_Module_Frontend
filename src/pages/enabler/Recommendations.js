@@ -123,9 +123,11 @@ const Recommendations = () => {
           const locationParts = [base.state, base.country].filter(Boolean);
           const profileForScore = { ...data, skills: skillsArr, educations: educationsArr, work_experience: data.work_experience || data.about || "" };
           const totalScore = openOpportunities.reduce((sum, opp) => sum + calculateMatchScore(profileForScore, opp), 0);
+          const matchingSkills = skillsArr.filter((skill) => openOpportunities.some((opp) => skillMatchesText(skill, opportunityMatchText(opp))));
+          const matchPercent = skillsArr.length ? Math.min(100, Math.round((matchingSkills.length / skillsArr.length) * 100)) : 0;
           const pinned = pinnedIds.has(uid);
           if (!pinned && totalScore < 1) return null;
-          return { id: uid, name, role: data.title || "—", experience: data.work_experience || data.about || "", skills: skillsArr, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
+          return { id: uid, name, role: data.title || "—", experience: data.work_experience || data.about || "", skills: skillsArr, matchingSkills, matchPercent, educations: educationsArr, location: locationParts.join(", "), email: base.contact_email || data.gmail || "", matchScore: Math.max(totalScore, pinned ? 1 : 0) };
         }).filter(Boolean);
         listWithScores.sort((a, b) => b.matchScore - a.matchScore);
         setAllMatches(listWithScores);
@@ -151,19 +153,17 @@ const Recommendations = () => {
   return (
     <OrganizationLayout activeItem="Recommendations" fullWidth>
       <div>
-        {/* Purple Header */}
-        <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-bold text-white mb-1">Recommended volunteers</h1>
-            <p className="text-purple-200 text-sm">Volunteers matched from the opportunities you have published and the skills on their profiles.</p>
-            <div className="relative mt-5">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              </span>
-              <input type="text" placeholder="Search volunteers by name, skills, or role..."
-                className="w-full pl-11 pr-4 py-3 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/40 bg-white"
-                value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 pt-6 mb-2">
+          <span className="text-xs font-semibold text-gray-500 block mb-1">Recommendations</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Recommended volunteers</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Volunteers matched from the opportunities you have published and the skills on their profiles.</p>
+          <div className="relative mt-5">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="text" placeholder="Search volunteers by name, skills, or role..."
+              className="w-full pl-11 pr-4 py-3 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white border border-gray-200"
+              value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
         </div>
 
@@ -198,7 +198,7 @@ const Recommendations = () => {
           ) : (
             <div className="space-y-3">
               {pagedAll.map((pf) => (
-                <div key={pf.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
+                <div key={pf.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row items-start gap-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 ${avatarBg(pf.name)}`}>
                     {pf.name === "Name not recorded" ? "—" : pf.name.charAt(0).toUpperCase()}
                   </div>
@@ -206,10 +206,13 @@ const Recommendations = () => {
                     <div className="flex items-center gap-3 mb-1 flex-wrap">
                       <h3 className="font-bold text-gray-900">{pf.name}</h3>
                       <span className="text-xs bg-purple-100 text-[#8D4087] px-2.5 py-0.5 rounded-full font-semibold">
-                        Score: {pf.matchScore}
+                        {pf.matchPercent}% match
                       </span>
                     </div>
                     <p className="text-xs text-gray-500 mb-2">{pf.role}{pf.location && ` • ${pf.location}`}</p>
+                    {pf.matchingSkills?.length > 0 && (
+                      <p className="text-xs text-gray-600 mb-2">Matching skills: {pf.matchingSkills.join(", ")}</p>
+                    )}
                     {pf.skills.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-2">
                         {pf.skills.slice(0, 5).map((s, i) => (
@@ -222,7 +225,7 @@ const Recommendations = () => {
                       <p className="text-xs text-gray-400 line-clamp-1">{pf.experience.slice(0, 120)}</p>
                     )}
                   </div>
-                  <div className="flex flex-col gap-2 shrink-0">
+                  <div className="flex flex-row sm:flex-col gap-2 shrink-0 w-full sm:w-auto">
                     <button onClick={() => navigate(`/enabler/pathfinder/${pf.id}`)}
                       className="bg-[#651F5F] text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#4a1647] transition-colors">
                       View Profile

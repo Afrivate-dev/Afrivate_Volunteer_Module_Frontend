@@ -5,7 +5,7 @@ import { applications, opportunities, bookmarks, collectPaged } from "../../serv
 import { getSafeExternalUrl } from "../../utils/opportunityUtils";
 import { volunteerDisplayNameOrUnknown } from "../../utils/volunteerName";
 
-const STATUS_TABS = ["All","Pending","Shortlisted","Accepted","Rejected"];
+const STATUS_TABS = ["All","Pending","Accepted","Rejected"];
 
 const statusBadge = (status = "") => {
   const s = String(status || "").toLowerCase();
@@ -158,9 +158,14 @@ const Applicants = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA]">
-        <div className="pt-4 flex justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
+      <div className="min-h-screen bg-[#FAFAFA] px-4 py-8">
+        <div className="max-w-3xl mx-auto space-y-3">
+          {[1, 2, 3].map((row) => (
+            <div key={row} className="bg-white rounded-2xl border border-gray-100 p-5 animate-pulse">
+              <div className="h-4 w-1/2 bg-gray-100 rounded mb-3" />
+              <div className="h-3 w-1/3 bg-gray-100 rounded" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -174,13 +179,10 @@ const Applicants = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-3xl mx-auto">
             <button onClick={() => navigate(-1)}
-              className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-colors mb-3">
-              ←
+              className="inline-flex items-center gap-1.5 bg-white/20 text-white px-3 py-1.5 rounded-lg text-sm mb-3 hover:bg-white/30 transition-colors">
+              ← Back
             </button>
-            <div className="flex items-center gap-2 mb-1">
-              <button onClick={() => navigate(-1)} className="text-white text-sm hover:underline">← </button>
-              <h1 className="text-2xl font-bold text-white">Applicants</h1>
-            </div>
+            <h1 className="text-2xl font-bold text-white mb-1">Applicants</h1>
             {opportunityTitle && <p className="text-purple-200 text-sm">For: {opportunityTitle}</p>}
             {titleNote && <p className="text-amber-100 text-sm mt-2">{titleNote}</p>}
           </div>
@@ -188,7 +190,7 @@ const Applicants = () => {
 
         <div className="max-w-3xl mx-auto px-4 py-6">
           {/* Filter Tabs */}
-          <div className="flex items-center gap-1 mb-6 border-b border-gray-200">
+          <div className="flex flex-wrap items-center gap-1 mb-6 border-b border-gray-200">
             {STATUS_TABS.map((tab) => {
               const count = countByStatus(tab);
               const active = activeTab === tab;
@@ -239,8 +241,8 @@ const Applicants = () => {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{app.pathfinderName}</p>
-                          <p className="text-sm text-gray-400 truncate">{app.pathfinderEmail}</p>
+                          <p className="font-semibold text-gray-900 break-words">{app.pathfinderName}</p>
+                          <p className="text-sm text-gray-400 break-all">{app.pathfinderEmail}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">

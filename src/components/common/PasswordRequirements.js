@@ -17,17 +17,17 @@ export const isPasswordValid = (pw) => PASSWORD_RULES.every((rule) => rule.test(
  * see every rule at once instead of discovering them one failed submit at a time.
  */
 const PasswordRequirements = ({ password = '', className = '' }) => (
-  <ul className={`mt-2 space-y-1 pl-1 ${className}`} aria-label="Password requirements">
+  <ul className={`mt-2 space-y-1.5 pl-1 ${className}`} aria-label="Password requirements">
     {PASSWORD_RULES.map((rule) => {
       const met = rule.test(password);
       return (
-        <li key={rule.key} className={`flex items-center gap-2 text-xs transition-colors ${met ? 'text-green-600' : 'text-gray-400'}`}>
+        <li key={rule.key} className={`flex items-center gap-2 text-sm transition-colors ${met ? 'text-green-700' : 'text-gray-600'}`}>
           {met ? (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="shrink-0" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="shrink-0" aria-hidden="true">
               <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           ) : (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
             </svg>
           )}

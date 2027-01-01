@@ -110,18 +110,18 @@ export default function VolunteerAchievements() {
             id: "ach-1",
             status: verifiedCount >= 1 ? "earned" : "locked",
             title: "First Verified Engagement",
-            description: "Completed your first organization-attested volunteer engagement.",
+            description: "Completed your first organisation-attested volunteer engagement.",
             dateEarned: verifiedCount >= 1 ? (firstDate || "Date not recorded") : "Not earned yet",
             project: firstEng
               ? [firstEng.title || firstEng.role || "Untitled engagement", firstEng.organization_name].filter(Boolean).join(" · ")
               : "Complete your first volunteer engagement to unlock",
-            requirement: "1 Verified Engagement",
+            requirement: "Complete one verified engagement",
           },
           {
             id: "ach-2",
             status: verifiedCount >= 5 ? "earned" : "locked",
             title: "Dedicated Contributor",
-            description: "Complete 5 organization-attested volunteer engagements.",
+            description: "Complete 5 organisation-attested volunteer engagements.",
             requirement: `${verifiedCount} / 5 Verified Engagements`,
           },
           {
@@ -348,7 +348,7 @@ export default function VolunteerAchievements() {
             setShowPublic(activeGoal?.public === true);
             setIsModalOpen(true);
           }}
-          className="w-full sm:w-auto bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
+          className="w-full sm:w-auto bg-[#8D4087] hover:bg-[#651F5F] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
         >
           <Plus size={16} strokeWidth={2.5} />
           <span>Set Personal Goal</span>
@@ -382,7 +382,7 @@ export default function VolunteerAchievements() {
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-purple-100 mt-1 max-w-xl leading-relaxed">
-              Achievements reflect completed criteria. They are separate from official credentials.
+              You earn achievements by completing volunteer activities.
             </p>
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function VolunteerAchievements() {
             onClick={() => setActiveFilter("all")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeFilter === "all"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -438,7 +438,7 @@ export default function VolunteerAchievements() {
             onClick={() => setActiveFilter("earned")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeFilter === "earned"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -448,7 +448,7 @@ export default function VolunteerAchievements() {
             onClick={() => setActiveFilter("inprogress")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeFilter === "inprogress"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -490,7 +490,7 @@ export default function VolunteerAchievements() {
                     Earned
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-900 text-white">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#8D4087] text-white">
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
                     Locked
                   </span>
@@ -577,7 +577,7 @@ export default function VolunteerAchievements() {
                   {activeGoal.progress != null && (
                   <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden mt-3 mb-1.5">
                     <div
-                      className="bg-[#0B7B69] h-full rounded-full"
+                      className="bg-[#8D4087] h-full rounded-full"
                       style={{ width: `${activeGoal.progress}%` }}
                     />
                   </div>

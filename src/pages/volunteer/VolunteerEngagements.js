@@ -57,8 +57,8 @@ export default function VolunteerEngagements() {
             initials,
             avatarBg: "bg-teal-100 text-teal-800",
             volunteer: volName,
-            role: item.role || item.opportunity_title || "Role not recorded",
-            engagement: item.title || item.opportunity_title || "Untitled engagement",
+            role: item.role_title || item.role || item.opportunity_title || "Role not recorded",
+            engagement: item.opportunity_title || item.title || item.role_title || "Untitled engagement",
             certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",
             status: described.text,
@@ -129,7 +129,7 @@ export default function VolunteerEngagements() {
           />
           <input
             type="text"
-            placeholder="Search engagements or volunteers"
+            placeholder="Search your engagements"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-[#843A7F] focus:ring-1 focus:ring-[#843A7F]/15 transition shadow-sm"

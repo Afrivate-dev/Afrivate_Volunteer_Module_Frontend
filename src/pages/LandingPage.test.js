@@ -39,4 +39,18 @@ describe('Landing', () => {
     expect(volunteeringLink).toBeInTheDocument();
     expect(volunteeringLink.getAttribute('href')).toBe('/available-opportunities');
   });
-}); 
+
+  test('category cards link to matching opportunity filters', () => {
+    renderWithRouter(<Landing />);
+    expect(screen.getByRole('link', { name: /Micro-Tasks/i }).getAttribute('href')).toBe(
+      '/available-opportunities?type=micro-tasks'
+    );
+    expect(screen.getByRole('link', { name: /Remote Work/i }).getAttribute('href')).toBe(
+      '/available-opportunities?mode=remote'
+    );
+    expect(screen.getByRole('link', { name: /Leadership/i }).getAttribute('href')).toBe(
+      '/available-opportunities?type=leadership'
+    );
+  });
+});
+ 

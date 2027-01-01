@@ -2,13 +2,17 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 // import { useUser } from "../../context/UserContext";
 import Toast from "../../components/common/Toast";
-import { opportunities } from "../../services/api";
+import { opportunities, organization, profile as profileApi } from "../../services/api";
 import { combineDescription, createOpportunityLink } from "../../utils/descriptionUtils";
+import {
+  loadOrganisationPublishStatus,
+  PUBLISH_BLOCKED_MESSAGE,
+} from "../../utils/orgVerification";
 
 const STEPS = [
-  { num: 1, label: "Basics", sub: "General info" },
-  { num: 2, label: "Details", sub: "Scope & skills" },
-  { num: 3, label: "Logistics", sub: "Dates & location" },
+  { num: 1, label: "Basics", sub: "Title and description" },
+  { num: 2, label: "Scope", sub: "Responsibilities and requirements" },
+  { num: 3, label: "Schedule", sub: "Location and commitment" },
   { num: 4, label: "Review", sub: "Final summary" },
 ];
 
@@ -39,13 +43,13 @@ const CreateOpportunity = () => {
   const navigate = useNavigate();
   // const { user } = useUser();
 
-  useEffect(() => { document.title = "Create Opportunity - AfriVate"; }, []);
-
   const [currentStep, setCurrentStep] = useState(1);
   const [posted, setPosted] = useState(false);
   const [postedOpen, setPostedOpen] = useState(true);
   const [draftId, setDraftId] = useState(null);
-  const [publishOpen, setPublishOpen] = useState(true);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [canPublish, setCanPublish] = useState(false);
+  const [publishNote, setPublishNote] = useState("");
   const [formData, setFormData] = useState({
     title: "", description: "", keyResponsibilities: "", requirementsBenefits: "",
     aboutCompany: "", applicationInstructions: "", workModel: "", location: "",
@@ -59,6 +63,51 @@ const CreateOpportunity = () => {
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [posting, setPosting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
+  const [aboutFromProfile, setAboutFromProfile] = useState("");
+
+  useEffect(() => { document.title = "Create Opportunity - AfriVate"; }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
+
+  const goToStep = (step) => {
+    setCurrentStep(step);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    loadOrganisationPublishStatus(organization, profileApi)
+      .then((status) => {
+        if (cancelled) return;
+        setCanPublish(status.canPublish);
+        if (!status.canPublish) {
+          setPublishOpen(false);
+          setPublishNote(PUBLISH_BLOCKED_MESSAGE);
+        } else {
+          setPublishOpen(true);
+          setPublishNote("");
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCanPublish(false);
+        setPublishOpen(false);
+        setPublishNote("Verification status could not be loaded. You can still save a draft.");
+      });
+    profileApi.enablerGet()
+      .then((data) => {
+        if (cancelled) return;
+        const bio = (data?.base_details?.bio || data?.bio || "").trim();
+        if (!bio) return;
+        setAboutFromProfile(bio);
+        setFormData((prev) => (prev.aboutCompany ? prev : { ...prev, aboutCompany: bio }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -153,6 +202,13 @@ const CreateOpportunity = () => {
   };
 
   const handlePost = async () => {
+    if (publishOpen && !canPublish) {
+      setToast({ isOpen: true, message: PUBLISH_BLOCKED_MESSAGE, type: "error" });
+      return;
+    }
+    if (publishOpen && !window.confirm("Publish this opportunity so volunteers can see and apply?")) {
+      return;
+    }
     setPosting(true);
     try {
       const saved = await persistOpportunity(publishOpen);
@@ -196,7 +252,7 @@ const CreateOpportunity = () => {
             <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-4 text-xl">➕</div>
             <h3 className="font-bold text-gray-900 mb-1">Post Another</h3>
             <p className="text-sm text-gray-500">Create another opportunity for volunteers to find.</p>
-            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany:"",applicationInstructions:"",workModel:"",location:"",timeCommitment:"",opportunityType:"" }); setCustomQuestions([]); }}
+            <button onClick={() => { setPosted(false); setPostedOpen(true); setDraftId(null); setPublishOpen(true); setCurrentStep(1); setFormData({ title:"",description:"",keyResponsibilities:"",requirementsBenefits:"",aboutCompany: aboutFromProfile,applicationInstructions:"",workModel:"",location:"",timeCommitment:"",opportunityType:"" }); setCustomQuestions([]); }}
               className="mt-3 text-[#8D4087] text-sm font-semibold hover:underline">Post now →</button>
           </div>
         </div>
@@ -207,7 +263,7 @@ const CreateOpportunity = () => {
   // ── Sidebar ─────────────────────────────────────────────────────────────────
   const Sidebar = () => (
     <div className="w-full lg:w-60 shrink-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5 self-start">
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 lg:mb-4">PROGRESS</p>
+      <p className="sr-only">Opportunity form progress</p>
 
       {/* Horizontal stepper (mobile / tablet) */}
       <div className="flex items-start lg:hidden">
@@ -263,14 +319,13 @@ const CreateOpportunity = () => {
       </div>
 
       <div className="hidden lg:block mt-6 bg-purple-50 rounded-xl p-3">
-        <p className="text-xs text-purple-700 italic">"Tip: A specific description helps volunteers decide whether the role fits them."</p>
+        <p className="text-xs text-[#8D4087] italic">Tip: A specific description helps volunteers decide whether the role fits them.</p>
       </div>
     </div>
   );
 
-  const StepHeader = ({ title, subtitle, part }) => (
+  const StepHeader = ({ title, subtitle }) => (
     <div className="mb-5">
-      <span className="inline-block bg-purple-100 text-[#8D4087] text-[11px] font-semibold px-3 py-1 rounded-full mb-2">{part}</span>
       <h2 className="text-xl font-bold text-[#8D4087]">{title}</h2>
       <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>
     </div>
@@ -295,7 +350,7 @@ const CreateOpportunity = () => {
             {/* Step 1: Basics */}
             {currentStep === 1 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 1: Basics" subtitle="Start with the fundamental identity of your opportunity." part="Part 1 of 4" />
+                <StepHeader title="Step 1: Basics" subtitle="Tell volunteers what the role is." part="Part 1 of 4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm text-gray-600 mb-1.5">Opportunity Type</label>
@@ -311,29 +366,32 @@ const CreateOpportunity = () => {
                   <div>
                     <label className="block text-sm text-gray-600 mb-1.5">Title</label>
                     <input name="title" value={formData.title} onChange={handleInputChange}
-                      placeholder="e.g. Senior Product Designer for FinTech" className={inputCls} />
+                      placeholder="Role title" className={inputCls} />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1.5">Description</label>
                   <textarea name="description" value={formData.description} onChange={handleInputChange} rows={8}
-                    placeholder="Clearly describe the role, impact, and who you are looking for..."
+                    placeholder="Describe the role"
                     className={textareaCls} />
                   <div className="flex items-center justify-between mt-1">
                     <p className="text-xs text-gray-400">Recommended: 200 - 500 words.</p>
-                    <p className="text-xs text-gray-400">{formData.description.split(/\s+/).filter(Boolean).length} / 500</p>
+                    <p className="text-xs text-gray-400">{formData.description.split(/\s+/).filter(Boolean).length} / 500 words</p>
                   </div>
                 </div>
                 <hr className="border-gray-100 my-5" />
-                <div className="flex items-center justify-end gap-4">
+                {(!formData.title.trim() || !formData.description.trim()) && (
+                  <p className="text-xs text-amber-800 mt-3">Add a title and a description to continue.</p>
+                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 mt-4">
                   <button onClick={() => navigate(-1)}
-                    className="text-sm text-gray-400 font-semibold hover:text-gray-600 mr-auto">Cancel</button>
+                    className="text-sm text-gray-400 font-semibold hover:text-gray-600 sm:mr-auto w-full sm:w-auto">Cancel</button>
                   <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                    className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                    className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
                     {savingDraft ? "Saving..." : "Save as Draft"}
                   </button>
-                  <button onClick={() => setCurrentStep(2)} disabled={!formData.title.trim() || !formData.description.trim()}
-                    className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
+                  <button onClick={() => goToStep(2)} disabled={!formData.title.trim() || !formData.description.trim()}
+                    className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
                     Next →
                   </button>
                 </div>
@@ -343,7 +401,7 @@ const CreateOpportunity = () => {
             {/* Step 2: Details */}
             {currentStep === 2 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 2: Details" subtitle="Define the scope, skills required, and role expectations." part="Part 2 of 4" />
+                <StepHeader title="Step 2: Scope" subtitle="Describe the work, requirements, and what the volunteer will do." part="Part 2 of 4" />
                 <TipBox text="Tip: Be specific about the skills you need. Volunteers can tell when a role fits them." />
                 <div className="space-y-4">
                   <div>
@@ -352,7 +410,7 @@ const CreateOpportunity = () => {
                       <span className="text-xs text-gray-400">Required</span>
                     </div>
                     <textarea name="keyResponsibilities" value={formData.keyResponsibilities} onChange={handleInputChange} rows={4}
-                      placeholder={"e.g., - Lead the design of a new administrative portal\n- Facilitate weekly stakeholder feedback sessions\n- Mentor junior designers in the team"}
+                      placeholder="List the main tasks"
                       className={textareaCls} />
                   </div>
                   <div>
@@ -361,38 +419,40 @@ const CreateOpportunity = () => {
                       <span className="text-xs text-gray-400">Required</span>
                     </div>
                     <textarea name="requirementsBenefits" value={formData.requirementsBenefits} onChange={handleInputChange} rows={4}
-                      placeholder="What background is needed? What will the volunteer gain?"
+                      placeholder="Requirements and benefits"
                       className={textareaCls} />
                   </div>
                   <div>
                     <label className="block text-sm text-gray-600 mb-1.5">About Your Organisation</label>
                     <textarea name="aboutCompany" value={formData.aboutCompany} onChange={handleInputChange} rows={3}
-                      placeholder="Briefly describe your mission and team culture..."
+                      placeholder="About your organisation"
                       className={textareaCls} />
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-sm text-gray-600">Application Instructions (optional)</label>
-                      <span className="text-xs text-gray-400">Optional</span>
+                      <label className="text-sm text-gray-600">Application instructions (optional)</label>
                     </div>
                     <textarea name="applicationInstructions" value={formData.applicationInstructions} onChange={handleInputChange} rows={3}
-                      placeholder="Should applicants include a portfolio or a specific cover letter?"
+                      placeholder="Optional application notes"
                       className={textareaCls} />
                   </div>
                 </div>
                 <hr className="border-gray-100 my-5" />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button onClick={() => setCurrentStep(1)}
-                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center gap-2">
+                {(!formData.keyResponsibilities.trim() || !formData.requirementsBenefits.trim()) && (
+                  <p className="text-xs text-amber-800 mt-3">Add key responsibilities and requirements to continue.</p>
+                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button onClick={() => goToStep(1)}
+                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center justify-center gap-2 w-full sm:w-auto">
                     ← Back
                   </button>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                     <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
                       {savingDraft ? "Saving..." : "Save as Draft"}
                     </button>
-                    <button onClick={() => setCurrentStep(3)} disabled={!formData.keyResponsibilities.trim() || !formData.requirementsBenefits.trim()}
-                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
+                    <button onClick={() => goToStep(3)} disabled={!formData.keyResponsibilities.trim() || !formData.requirementsBenefits.trim()}
+                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
                       Next →
                     </button>
                   </div>
@@ -403,7 +463,7 @@ const CreateOpportunity = () => {
             {/* Step 3: Logistics */}
             {currentStep === 3 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 3: Logistics" subtitle="Set the location, schedule, and custom screening questions." part="Part 3 of 4" />
+                <StepHeader title="Step 3: Schedule" subtitle="Set the location, time commitment, and optional screening questions." part="Part 3 of 4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm text-gray-600 mb-1.5">Work Mode</label>
@@ -456,7 +516,7 @@ const CreateOpportunity = () => {
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">📍</span>
                     <input name="location" value={formData.location} onChange={handleInputChange}
-                      placeholder="Enter city, region, or 'Remote'" className={inputCls + " pl-9"} />
+                      placeholder="City or Remote" className={inputCls + " pl-9"} />
                   </div>
                 </div>
                 <div className="mb-5">
@@ -501,18 +561,21 @@ const CreateOpportunity = () => {
                 <TipBox text="Tip: A short question helps you see which volunteers are ready before you read a full application." />
 
                 <hr className="border-gray-100 my-5" />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button onClick={() => setCurrentStep(2)}
-                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center gap-2">
+                {(!formData.location.trim() || !formData.timeCommitment.trim()) && (
+                  <p className="text-xs text-amber-800 mt-3">Add a location and a time commitment to continue.</p>
+                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button onClick={() => goToStep(2)}
+                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center justify-center gap-2 w-full sm:w-auto">
                     ← Back
                   </button>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                     <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40">
+                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
                       {savingDraft ? "Saving..." : "Save as Draft"}
                     </button>
-                    <button onClick={() => setCurrentStep(4)} disabled={!formData.location.trim() || !formData.timeCommitment.trim()}
-                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center gap-2">
+                    <button onClick={() => goToStep(4)} disabled={!formData.location.trim() || !formData.timeCommitment.trim()}
+                      className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
                       Preview &amp; review →
                     </button>
                   </div>
@@ -542,14 +605,23 @@ const CreateOpportunity = () => {
 
                 {/* Editable sections */}
                 {[
-                  { key: "OPPORTUNITY TITLE", val: formData.title, step: 1 },
-                  { key: "DESCRIPTION", val: formData.description, step: 1 },
-                  { key: "KEY REQUIREMENTS", val: formData.keyResponsibilities, step: 2 },
+                  { key: "Opportunity type", val: formData.opportunityType, step: 1 },
+                  { key: "Title", val: formData.title, step: 1 },
+                  { key: "Description", val: formData.description, step: 1 },
+                  { key: "Key Responsibilities", val: formData.keyResponsibilities, step: 2 },
+                  { key: "Requirements & Benefits", val: formData.requirementsBenefits, step: 2 },
+                  { key: "About Your Organisation", val: formData.aboutCompany, step: 2 },
+                  { key: "Application Instructions", val: formData.applicationInstructions, step: 2 },
+                  { key: "Work Mode", val: formData.workModel, step: 3 },
+                  { key: "Time Commitment", val: commitmentLabel(), step: 3 },
+                  { key: "Location", val: formData.location, step: 3 },
+                  { key: "Target Number of Applicants", val: formData.targetApplicants, step: 3 },
+                  { key: "Custom Application Questions", val: customQuestions.map((q) => q.question).join("\n"), step: 3 },
                 ].map(({ key, val, step }) => (
                   <div key={key} className="mb-4">
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-xs text-gray-400 font-semibold uppercase">{key}</p>
-                      <button onClick={() => setCurrentStep(step)}
+                      <button onClick={() => goToStep(step)}
                         className="text-xs text-[#8D4087] font-semibold hover:underline flex items-center gap-1">
                         Edit
                       </button>
@@ -559,30 +631,47 @@ const CreateOpportunity = () => {
                 ))}
 
                 {/* Publishing Status */}
-                <div className="bg-purple-50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                  <div>
-                    <p className="text-sm font-bold text-[#8D4087]">Publishing Status</p>
-                    <p className="text-xs text-gray-500">Set the opportunity visibility immediately after posting.</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-[#8D4087]">
-                      {publishOpen ? "Open for applications" : "Draft (hidden)"}
-                    </span>
-                    <button type="button" role="switch" aria-checked={publishOpen} onClick={() => setPublishOpen(!publishOpen)}
-                      className={`w-12 h-6 shrink-0 rounded-full transition-colors relative ${publishOpen ? "bg-[#8D4087]" : "bg-gray-300"}`}>
-                      <span className={`absolute left-0 top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${publishOpen ? "translate-x-7" : "translate-x-1"}`} />
-                    </button>
+                <div className="bg-purple-50 rounded-xl p-4 mb-5">
+                  <p className="text-sm font-bold text-[#8D4087] mb-2">Publishing choice</p>
+                  <p className="text-xs text-gray-600 mb-3">
+                    {canPublish
+                      ? "Choose whether volunteers can apply as soon as you publish."
+                      : "Public posting stays off until organisation verification is complete. You can still save a draft."}
+                  </p>
+                  {publishNote ? (
+                    <p className="text-xs text-amber-700 mb-3">{publishNote}</p>
+                  ) : null}
+                  <div className="flex flex-col gap-2">
+                    <label className="flex items-center gap-2 text-sm text-gray-800">
+                      <input
+                        type="radio"
+                        name="publishChoice"
+                        checked={!publishOpen}
+                        onChange={() => setPublishOpen(false)}
+                      />
+                      Save as a hidden draft
+                    </label>
+                    <label className={`flex items-center gap-2 text-sm ${canPublish ? "text-gray-800" : "text-gray-400"}`}>
+                      <input
+                        type="radio"
+                        name="publishChoice"
+                        checked={publishOpen}
+                        disabled={!canPublish}
+                        onChange={() => canPublish && setPublishOpen(true)}
+                      />
+                      Publish now so volunteers can apply
+                    </label>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button onClick={() => setCurrentStep(3)}
-                    className="border border-gray-200 text-gray-600 px-5 py-3 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button onClick={() => goToStep(3)}
+                    className="border border-gray-200 text-gray-600 px-5 py-3 rounded-xl text-sm font-semibold hover:bg-gray-50 flex items-center justify-center gap-2 w-full sm:w-auto">
                     ← Edit details
                   </button>
                   <button onClick={handlePost} disabled={posting}
-                    className="bg-[#651F5F] text-white px-8 py-3 rounded-xl font-bold text-sm hover:bg-[#4a1647] transition-colors disabled:opacity-50 flex items-center gap-2">
-                    {posting ? "Posting..." : "Confirm & post ▶"}
+                    className="bg-[#651F5F] text-white px-8 py-3 rounded-xl font-bold text-sm hover:bg-[#4a1647] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 w-full sm:w-auto">
+                    {posting ? "Posting..." : publishOpen ? "Confirm and publish" : "Save draft"}
                   </button>
                 </div>
               </div>

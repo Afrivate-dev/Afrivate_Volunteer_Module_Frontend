@@ -34,7 +34,7 @@ export default function VerificationStatus() {
   const [profileUnknown, setProfileUnknown] = useState(false);
 
   useEffect(() => {
-    document.title = "Verification Center - AfriVate";
+    document.title = "Verification Centre - AfriVate";
     loadData();
   }, []);
 
@@ -89,7 +89,7 @@ export default function VerificationStatus() {
       setRepsFailed(nextRepsFailed);
       setLoadNote(notes.join(" "));
     } catch (err) {
-      console.error("Failed to load organization verification data", err);
+      console.error("Failed to load organisation verification data", err);
       setLoadNote("Verification details could not be loaded.");
       setDocsFailed(true);
       setRepsFailed(true);
@@ -136,7 +136,7 @@ export default function VerificationStatus() {
     tier_2: {
       number: "Tier 2",
       title: "Community-Referenced",
-      desc: "Your organization has been community-referenced based on activity evidence and two independent references.",
+      desc: "Your organisation has been community-referenced based on activity evidence and two independent references.",
     },
     tier_3: {
       number: "Tier 3",
@@ -146,7 +146,7 @@ export default function VerificationStatus() {
   }[tierKey] || {
     number: "Not started",
     title: "Verification not started",
-    desc: "Complete your organization profile. Checklist items update from your documents and representatives, not from a placeholder tier.",
+    desc: "Complete your organisation profile. Checklist items update from the documents and representatives you have submitted.",
   };
 
   const hasCacDoc = documents.some(
@@ -167,7 +167,7 @@ export default function VerificationStatus() {
   const identitySubmitted = representatives.length > 0;
 
   const checklistItems = [
-    { label: "Organization profile completed", completed: hasProfile, unknown: profileUnknown },
+    { label: "Organisation profile completed", completed: hasProfile, unknown: profileUnknown },
     { label: "Representative contact confirmed", completed: hasRep, unknown: repsFailed },
     { label: "Community activity evidence accepted", completed: hasEvidence, unknown: docsFailed },
     { label: "Two references validated", completed: hasReferences, unknown: repsFailed },
@@ -203,7 +203,7 @@ export default function VerificationStatus() {
     : "Not reviewed yet";
 
   return (
-    <OrganizationLayout activeItem="Verification Center">
+    <OrganizationLayout activeItem="Verification Centre">
       {/* Hidden file input for CAC upload */}
       <input
         type="file"
@@ -243,10 +243,10 @@ export default function VerificationStatus() {
       ══════════════════════════════════════════════════════ */}
       <div className="mb-6">
         <span className="text-xs font-semibold text-gray-500 block mb-1">
-          Verification Center
+          Verification Centre
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-          Verification Center
+          Verification Centre
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
           Build a transparent trust profile by submitting evidence for review.
@@ -260,11 +260,11 @@ export default function VerificationStatus() {
       ) : (
         <>
           {/* ══════════════════════════════════════════════════════
-              CURRENT ORGANIZATION STATUS CARD
+              CURRENT ORGANISATION STATUS CARD
           ══════════════════════════════════════════════════════ */}
           <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm mb-6">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-3">
-              CURRENT ORGANIZATION STATUS
+              CURRENT ORGANISATION STATUS
             </span>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -289,9 +289,19 @@ export default function VerificationStatus() {
               </div>
 
               <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  Active
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                  completedCount === knownItems.length && knownItems.length > 0
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                    : "bg-amber-50 text-amber-800 border-amber-200/70"
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${
+                    completedCount === knownItems.length && knownItems.length > 0 ? "bg-emerald-500" : "bg-amber-500"
+                  }`} />
+                  {completedCount === knownItems.length && knownItems.length > 0
+                    ? "Verified"
+                    : completedCount === 0
+                      ? "Not started"
+                      : "In progress"}
                 </span>
                 <span className="text-[11px] text-gray-400 mt-1.5 font-medium">
                   Last reviewed {formattedDate}
@@ -395,7 +405,7 @@ export default function VerificationStatus() {
                   Community-Referenced
                 </h3>
                 <p className="text-xs text-gray-500 leading-relaxed mb-5">
-                  Public activity, community references, and organizational presence have been reviewed.
+                  Public activity, community references, and organisational presence have been reviewed.
                 </p>
 
                 <ul className="space-y-2.5 text-xs text-gray-600">
@@ -455,7 +465,7 @@ export default function VerificationStatus() {
                 <ul className="space-y-2.5 text-xs text-gray-600">
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" aria-hidden="true" />
-                    <span>Organization account created</span>
+                    <span>Organisation account created</span>
                   </li>
                   <li className="flex items-center gap-2 text-gray-400">
                     <Clock size={14} className="shrink-0" />

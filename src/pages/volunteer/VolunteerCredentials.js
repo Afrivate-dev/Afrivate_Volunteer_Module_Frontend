@@ -129,7 +129,7 @@ export default function VolunteerCredentials() {
             No credentials earned yet
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed">
-            Once an organization attests your volunteer engagement or issues a verified credential, it will appear here with an official tamper-proof verification ID.
+            Once an organisation attests your volunteer engagement or issues a verified credential, it will appear here with an official tamper-proof verification ID.
           </p>
           <button
             onClick={() => navigate("/volunteer/home")}

@@ -106,23 +106,21 @@ const CookieConsent = () => {
             >
               Accept all
             </button>
+            <button
+              type="button"
+              onClick={handleRejectOptional}
+              className="px-4 py-2.5 bg-white text-[#8D4087] border-2 border-[#8D4087] text-sm font-semibold rounded-xl hover:bg-[#8D4087]/5 transition-colors"
+            >
+              Reject all
+            </button>
             {showDetails ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleAcceptSelection}
-                  className="px-4 py-2.5 bg-[#8D4087] text-white text-sm font-semibold rounded-xl hover:bg-[#5A0091] transition-colors"
-                >
-                  Save preferences
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRejectOptional}
-                  className="px-4 py-2.5 bg-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-300 transition-colors"
-                >
-                  Essential only
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={handleAcceptSelection}
+                className="px-4 py-2.5 bg-[#8D4087] text-white text-sm font-semibold rounded-xl hover:bg-[#5A0091] transition-colors"
+              >
+                Save preferences
+              </button>
             ) : (
               <button
                 type="button"

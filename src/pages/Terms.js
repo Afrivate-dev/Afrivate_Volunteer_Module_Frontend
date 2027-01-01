@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import logoImg from "../Assets/AfriVate_logo_long_white_on_navy.png";
+import PublicHeader from "../components/layout/PublicHeader";
+import { copyrightLine } from "../constants/brand";
 
 export default function Terms() {
   useEffect(() => {
@@ -9,21 +10,9 @@ export default function Terms() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F0122] font-montserrat">
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoImg} alt="AfriVate" className="h-8 w-auto object-contain" />
-          </Link>
-          <nav className="flex flex-wrap gap-3 sm:gap-6 text-[#8D4087] font-semibold text-xs sm:text-sm">
-            <Link to="/" className="hover:underline">Home</Link>
-            <Link to="/available-opportunities" className="hover:underline">Volunteering</Link>
-            <Link to="/contact" className="hover:underline">Contact Us</Link>
-            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <main className="max-w-3xl mx-auto px-4 py-12">
+      <main className="max-w-3xl mx-auto px-4 pt-28 pb-12">
         <h1 className="text-3xl md:text-4xl font-extrabold text-[#8D4087] mb-2">Terms of Use</h1>
         <p className="text-sm text-gray-600 mb-8">Effective date: 14 December 2026</p>
 
@@ -47,15 +36,15 @@ export default function Terms() {
         <section className="mb-8">
           <h2 className="text-xl font-bold text-[#8D4087] mb-3">2. What the platform is</h2>
           <p className="text-gray-700 leading-relaxed">
-            AfriVate connects volunteers with organizations that post opportunities. A listing
-            is an invitation from that organization, not a job offer or a contract with
+            AfriVate connects volunteers with organisations that post opportunities. A listing
+            is an invitation from that organisation, not a job offer or a contract with
             AfriVate. We do not employ volunteers, and we do not guarantee that an application
             will be accepted.
           </p>
         </section>
 
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-[#8D4087] mb-3">3. Organizations</h2>
+          <h2 className="text-xl font-bold text-[#8D4087] mb-3">3. Organisations</h2>
           <p className="text-gray-700 leading-relaxed">
             If you post opportunities, you are responsible for the description, for how you
             treat applicants, and for any work you ask them to do. Do not post misleading
@@ -67,7 +56,7 @@ export default function Terms() {
           <h2 className="text-xl font-bold text-[#8D4087] mb-3">4. Acceptable use</h2>
           <p className="text-gray-700 leading-relaxed">
             Do not break the law, harass anyone, upload malware, scrape the site in a way that
-            degrades it, or pretend to be another person or organization. We may remove content
+            degrades it, or pretend to be another person or organisation. We may remove content
             and suspend accounts that do this.
           </p>
         </section>
@@ -77,7 +66,7 @@ export default function Terms() {
           <p className="text-gray-700 leading-relaxed">
             The Privacy Policy explains what we collect. From your settings you can download a
             copy of your account data and you can delete your account. Deleting an account that
-            still owns an organization is blocked until that organization is removed.
+            still owns an organisation is blocked until that organisation is removed.
           </p>
         </section>
 
@@ -96,7 +85,7 @@ export default function Terms() {
           <p className="text-gray-700 leading-relaxed">
             The site is provided as it is. We work to keep it available and accurate, and we
             do not promise that it will be uninterrupted. AfriVate is not liable for the
-            conduct of a volunteer or an organization, or for a loss that comes from relying
+            conduct of a volunteer or an organisation, or for a loss that comes from relying
             on a listing. Nothing here limits liability that Nigerian law does not allow us
             to limit.
           </p>
@@ -117,7 +106,7 @@ export default function Terms() {
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087]">© 2026 AfriVate. All rights reserved.</p>
+          <p className="text-[10px] md:text-xs text-[#8D4087]">{copyrightLine()}</p>
         </div>
       </footer>
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   Heart,
@@ -7,15 +7,13 @@ import {
   Shield,
   X,
   ArrowRight,
-  Menu,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
 import Toast from "../../components/common/Toast";
+import ListSkeleton from "../../components/common/ListSkeleton";
 import { opportunities as opportunitiesApi, bookmarks, collectPaged } from "../../services/api";
 import { parseDescription } from "../../utils/descriptionUtils";
 import { getOrgName, ORG_NAME_UNKNOWN } from "../../utils/opportunityUtils";
-import logoImg from "../../Assets/AfriVate_logo_long_white_on_navy.png";
-
 const BRAND_PURPLE = "#843A7F";
 
 function workModeLabel(value, description) {
@@ -43,7 +41,6 @@ export default function VolunteerHome() {
   const [loadError, setLoadError] = useState("");
   const [listAttempt, setListAttempt] = useState(0);
   const [selectedOpp, setSelectedOpp] = useState(null);
-  const [navMenuOpen, setNavMenuOpen] = useState(false);
 
   useEffect(() => {
     document.title = "Volunteer Opportunity Directory - AfriVate";
@@ -175,7 +172,7 @@ export default function VolunteerHome() {
   });
 
   const visibleOpps = [...filteredOpps].sort((a, b) => {
-    if (sortOption === "Organization A-Z") return a.org.localeCompare(b.org);
+    if (sortOption === "Organisation A-Z") return a.org.localeCompare(b.org);
     if (sortOption === "Latest") return String(b.postedAt).localeCompare(String(a.postedAt));
     return 0;
   });
@@ -216,74 +213,6 @@ export default function VolunteerHome() {
           className="w-full text-white pt-6 pb-20 sm:pb-24 px-4 sm:px-8 relative text-center"
           style={{ backgroundColor: BRAND_PURPLE }}
         >
-          {/* Top Bar inside Banner: Logo badge on left, Hamburger Menu on right */}
-          <div className="max-w-7xl mx-auto flex items-center justify-between mb-8 sm:mb-12 relative z-30">
-            {/* AfriVate Logo Badge */}
-            <Link
-              to="/volunteer/dashboard"
-              className="bg-white rounded-2xl py-2 px-3.5 shadow-sm flex items-center justify-center max-w-[150px] hover:opacity-95 transition-opacity"
-            >
-              <img
-                src={logoImg}
-                alt="AfriVate"
-                className="h-5 sm:h-6 w-auto object-contain"
-              />
-            </Link>
-
-            {/* Hamburger Button & Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setNavMenuOpen(!navMenuOpen)}
-                className="w-9 h-9 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Navigation Menu"
-              >
-                <Menu size={18} strokeWidth={2.5} />
-              </button>
-
-              {/* Dropdown Menu (Matches Image 1 Dropdown) */}
-              {navMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setNavMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 top-11 w-52 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2.5 z-50 text-left animate-in fade-in zoom-in-95 duration-100 text-xs">
-                    <Link
-                      to="/volunteer/home"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
-                    >
-                      Home
-                    </Link>
-                    <Link
-                      to="/volunteer/opportunities"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
-                    >
-                      Job Opportunities
-                    </Link>
-                    <div className="border-t border-gray-100 my-1" />
-                    <Link
-                      to="/about"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
-                    >
-                      About Us
-                    </Link>
-                    <Link
-                      to="/contact"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50 font-medium"
-                    >
-                      Contact
-                    </Link>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
           {/* Banner Titles */}
           <div className="max-w-3xl mx-auto px-4">
             <span className="text-[10px] sm:text-xs font-bold text-purple-200 tracking-widest uppercase mb-2 block">
@@ -293,7 +222,7 @@ export default function VolunteerHome() {
               Find a place to make a difference
             </h1>
             <p className="text-xs sm:text-sm text-purple-100/90 max-w-xl mx-auto leading-relaxed mb-6 sm:mb-8">
-              Browse open roles and the details each organization has shared.
+              Browse open roles and the details each organisation has shared.
             </p>
           </div>
         </div>
@@ -310,7 +239,7 @@ export default function VolunteerHome() {
               />
               <input
                 type="text"
-                placeholder="Search by role, skills, organization, or location"
+                placeholder="Search by role, skills, organisation, or location"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
@@ -372,7 +301,7 @@ export default function VolunteerHome() {
               {hasTiers && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <h3 className="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider">
-                  Organization trust
+                  Organisation trust
                 </h3>
                 <div className="space-y-2.5 text-xs text-gray-700">
                   {[
@@ -440,16 +369,14 @@ export default function VolunteerHome() {
                   >
                     <option value="Default, relevant">Default, relevant</option>
                     <option value="Latest">Latest</option>
-                    <option value="Organization A-Z">Organization A-Z</option>
+                    <option value="Organisation A-Z">Organisation A-Z</option>
                   </select>
                 </div>
               </div>
 
               {/* 3-Column Cards Grid (Matches Image 1) */}
               {loading ? (
-                <div className="py-20 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#843A7F] border-t-transparent" />
-                </div>
+                <ListSkeleton rows={6} />
               ) : loadError ? (
                 <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center shadow-sm">
                   <p className="text-sm font-bold text-gray-800">{loadError}</p>
@@ -517,7 +444,7 @@ export default function VolunteerHome() {
                             {opp.description}
                           </p>
 
-                          {/* Organization & Trust Tier */}
+                          {/* Organisation & Trust Tier */}
                           <div className="flex items-center gap-2.5 mb-3 pt-3 border-t border-gray-100">
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${opp.orgBg}`}

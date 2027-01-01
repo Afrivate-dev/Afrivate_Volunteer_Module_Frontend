@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Toast from "../../components/common/Toast";
 import { bookmarks } from "../../services/api";
 import { getOrgName, navigateToVolunteerDetails } from "../../utils/opportunityUtils";
+import { descriptionExcerpt } from "../../utils/descriptionUtils";
+import ListSkeleton from "../../components/common/ListSkeleton";
 
 function mapSavedToJob(s) {
   const opp = s.opportunity && typeof s.opportunity === "object" ? s.opportunity : {};
@@ -18,7 +20,7 @@ function mapSavedToJob(s) {
     type: opp.opportunity_type || s.opportunity_type || "Type not recorded",
     location: opp.location || s.location || "",
     workMode: opp.work_mode || "",
-    description: (opp.description || "").replace(/\s+/g, " ").slice(0, 200).trim(),
+    description: descriptionExcerpt(opp.description || ""),
     _raw: Object.keys(opp).length ? opp : s,
   };
 }
@@ -139,7 +141,7 @@ const Bookmarks = () => {
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-3xl sm:text-4xl font-bold text-white mb-1">Saved</h1>
-            <p className="text-purple-200 text-sm mb-5">Manage your bookmarked opportunities and organizations.</p>
+            <p className="text-purple-200 text-sm mb-5">Manage your bookmarked opportunities and organisations.</p>
             {/* Tabs */}
             <div className="flex items-center gap-0">
               {["Opportunities", "Organisations"].map((tab) => (
@@ -158,9 +160,7 @@ const Bookmarks = () => {
           {/* Opportunities Tab */}
           {activeTab === "Opportunities" && (
             loading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
-              </div>
+              <ListSkeleton rows={4} />
             ) : jobsError ? (
               <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
                 <p className="font-bold text-gray-800 mb-1">{jobsError}</p>
@@ -197,7 +197,7 @@ const Bookmarks = () => {
                         <div className="flex items-center gap-2 flex-wrap mb-2">
                           {job.type && (
                             <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${typeChip(job.type)}`}>
-                              {job.type}
+                              {job.type.charAt(0).toUpperCase() + job.type.slice(1).replace(/_/g, " ")}
                             </span>
                           )}
                           {job.workMode && (
@@ -210,8 +210,9 @@ const Bookmarks = () => {
                       </div>
                       <button onClick={() => handleRemoveOpportunity(job)}
                         disabled={removingId === job.id}
-                        className="text-gray-300 hover:text-red-500 transition-colors shrink-0 disabled:opacity-50">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                        className="text-gray-600 hover:text-red-600 transition-colors shrink-0 disabled:opacity-50 p-2 rounded-lg border border-gray-200"
+                        aria-label="Remove bookmark">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                       </button>
                     </div>
                   </div>
@@ -223,9 +224,7 @@ const Bookmarks = () => {
           {/* Organisations Tab */}
           {activeTab === "Organisations" && (
             orgsLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
-              </div>
+              <ListSkeleton rows={3} />
             ) : orgsError ? (
               <div className="bg-white rounded-2xl border border-amber-100 p-10 text-center">
                 <p className="font-bold text-gray-800 mb-1">{orgsError}</p>
@@ -236,8 +235,8 @@ const Bookmarks = () => {
                 <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
                 </div>
-                <p className="font-bold text-gray-800 mb-1">No saved organizations yet</p>
-                <p className="text-sm text-gray-400">Follow organizations to stay updated on their opportunities.</p>
+                <p className="font-bold text-gray-800 mb-1">No saved organisations yet</p>
+                <p className="text-sm text-gray-400">Follow organisations to stay updated on their opportunities.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -256,8 +255,9 @@ const Bookmarks = () => {
                     </div>
                     <button onClick={() => handleRemoveOrg(org)}
                       disabled={removingId === org.enablerUserId}
-                      className="text-gray-300 hover:text-red-500 transition-colors shrink-0 disabled:opacity-50">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                      className="text-gray-600 hover:text-red-600 transition-colors shrink-0 disabled:opacity-50 p-2 rounded-lg border border-gray-200"
+                      aria-label="Remove bookmark">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                     </button>
                   </div>
                 ))}
