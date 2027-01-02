@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
-import { CONTACT_EMAIL, SUPPORT_EMAIL, copyrightLine } from '../constants/brand';
+import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../constants/brand';
 import PublicHeader from '../components/layout/PublicHeader';
+import PublicFooter from '../components/layout/PublicFooter';
 import ContactForm from '../components/common/ContactForm';
 
 const SOCIAL_LINKS = {
@@ -23,7 +22,7 @@ export default function ContactUs() {
       <main className="max-w-2xl mx-auto px-4 pt-28 pb-16">
         <section className="text-center mb-12">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#8D4087] mb-4">
-            Get in Touch
+            Get in touch
           </h1>
           <p className="text-lg text-gray-700">
             AfriVate is elevating life in Africa through innovation, opportunity, and technology
@@ -39,7 +38,7 @@ export default function ContactUs() {
         </section>
 
         <section className="bg-white rounded-2xl p-8 border border-[#E9E9E9] shadow-sm mb-8">
-          <h2 className="text-xl font-bold text-[#8D4087] mb-4">Email Us</h2>
+          <h2 className="text-xl font-bold text-[#8D4087] mb-4">Email us</h2>
           <p className="text-gray-600 mb-4">
             For general enquiries, partnerships, or information, email {CONTACT_EMAIL}.
             For account or technical support, email {SUPPORT_EMAIL}.
@@ -50,12 +49,12 @@ export default function ContactUs() {
             className="inline-flex items-center gap-2 bg-[#8D4087] text-white font-bold py-3 px-6 rounded-xl hover:bg-[#5A0091] transition"
           >
             <i className="fa-solid fa-envelope"></i>
-            Send Email
+            Send email
           </a>
         </section>
 
         <section className="bg-white rounded-2xl p-8 border border-[#E9E9E9] shadow-sm mb-12">
-          <h2 className="text-xl font-bold text-[#8D4087] mb-6">Connect With Us</h2>
+          <h2 className="text-xl font-bold text-[#8D4087] mb-6">Connect with us</h2>
           <p className="text-gray-600 mb-6">
             Follow us on social media for the latest opportunities, success stories, and updates from the AfriVate community.
           </p>
@@ -99,19 +98,7 @@ export default function ContactUs() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-6 mt-16">
-        <div className="flex items-center justify-between max-w-6xl mx-auto flex-wrap gap-3">
-          <div className="flex items-center">
-            <img src={logoImg} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
-          </div>
-          <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
-            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-            <Link to="/terms" className="hover:underline">Terms of Use</Link>
-          </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

@@ -7,13 +7,14 @@ import {
   Shield,
   X,
   ArrowRight,
+  SlidersHorizontal,
 } from "lucide-react";
 import VolunteerLayout from "../../components/layout/VolunteerLayout";
 import Toast from "../../components/common/Toast";
 import ListSkeleton from "../../components/common/ListSkeleton";
 import { opportunities as opportunitiesApi, bookmarks, collectPaged } from "../../services/api";
 import { parseDescription } from "../../utils/descriptionUtils";
-import { getOrgName, ORG_NAME_UNKNOWN } from "../../utils/opportunityUtils";
+import { getOrgName, opportunityTypeLabel, ORG_NAME_UNKNOWN } from "../../utils/opportunityUtils";
 const BRAND_PURPLE = "#843A7F";
 
 function workModeLabel(value, description) {
@@ -41,6 +42,7 @@ export default function VolunteerHome() {
   const [loadError, setLoadError] = useState("");
   const [listAttempt, setListAttempt] = useState(0);
   const [selectedOpp, setSelectedOpp] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     document.title = "Volunteer Opportunity Directory - AfriVate";
@@ -48,19 +50,16 @@ export default function VolunteerHome() {
     const fetchLiveOpps = async () => {
       setLoading(true);
       try {
-        const liveResults = [];
-        for (let page = 1; page <= 5; page += 1) {
-          const res = await opportunitiesApi.list({ is_open: true, page_size: 100, page });
-          const batch = Array.isArray(res) ? res : res?.results || [];
-          liveResults.push(...batch);
-          if (Array.isArray(res) || !res?.next || batch.length === 0) break;
-        }
+        const liveResults = await collectPaged(
+          (page) => opportunitiesApi.list({ is_open: true, page_size: 100, page }),
+          5
+        );
         const mapped = liveResults.map((item) => {
           const parsed = parseDescription(item.description || "");
           const org = getOrgName(item);
           return {
           id: String(item.id),
-          category: item.opportunity_type || "—",
+          category: opportunityTypeLabel(item.opportunity_type) || "—",
           featured: false,
           title: (item.title || "").trim() || "Untitled role",
           description: (parsed.description || item.description || "").slice(0, 160),
@@ -239,7 +238,7 @@ export default function VolunteerHome() {
               />
               <input
                 type="text"
-                placeholder="Search by role, skills, organisation, or location"
+                placeholder="Search opportunities"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
@@ -258,11 +257,23 @@ export default function VolunteerHome() {
             MAIN CONTENT AREA: 2-COLUMN DIRECTORY (Image 1)
         ══════════════════════════════════════════════════════ */}
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
+          <div className="lg:hidden mb-4">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-800 px-4 py-2.5 rounded-xl text-sm font-semibold"
+              aria-expanded={filtersOpen}
+            >
+              <SlidersHorizontal size={16} />
+              {filtersOpen ? "Hide filters" : "Filters"}
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* ──────────────────────────────────────────────────
                 LEFT COLUMN: FILTERS (Work mode, Trust, Notice)
             ────────────────────────────────────────────────── */}
-            <div className="lg:col-span-3 space-y-6">
+            <div className={`${filtersOpen ? "block" : "hidden"} lg:block lg:col-span-3 space-y-6`}>
               {/* Filter 1: Work Mode */}
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <h3 className="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider">
@@ -290,7 +301,7 @@ export default function VolunteerHome() {
                               : "text-gray-400 bg-gray-100"
                           }`}
                         >
-                          {mode.count}
+                          {loading ? "—" : mode.count}
                         </span>
                       </button>
                     );
@@ -353,7 +364,7 @@ export default function VolunteerHome() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-                    {filteredOpps.length} opportunities
+                    {loading ? "Loading opportunities" : `${filteredOpps.length} opportunities`}
                   </h2>
                   <p className="text-[11px] text-gray-400 mt-0.5">
                     Open roles volunteers can apply for

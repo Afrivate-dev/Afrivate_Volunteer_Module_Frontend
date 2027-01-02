@@ -242,7 +242,7 @@ const Applicants = () => {
                         )}
                         <div className="min-w-0">
                           <p className="font-semibold text-gray-900 break-words">{app.pathfinderName}</p>
-                          <p className="text-sm text-gray-400 break-all">{app.pathfinderEmail}</p>
+                          <p className="text-sm text-gray-500 truncate" title={app.pathfinderEmail}>{app.pathfinderEmail}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">

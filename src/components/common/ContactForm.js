@@ -42,10 +42,10 @@ export default function ContactForm({ idPrefix = "contact" }) {
   return (
     <form
       onSubmit={handleContactSubmit}
-      className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-5"
+      className="bg-white p-8 rounded-3xl border border-[#E4D4E6] shadow-md shadow-purple-900/10 flex flex-col gap-5"
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${idPrefix}-name`} className="text-xs font-bold text-gray-600">Full Name</label>
+        <label htmlFor={`${idPrefix}-name`} className="text-xs font-bold text-gray-600">Full name</label>
         <input
           id={`${idPrefix}-name`}
           type="text"
@@ -56,7 +56,7 @@ export default function ContactForm({ idPrefix = "contact" }) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${idPrefix}-phone`} className="text-xs font-bold text-gray-600">Phone Number</label>
+        <label htmlFor={`${idPrefix}-phone`} className="text-xs font-bold text-gray-600">Phone number</label>
         <input
           id={`${idPrefix}-phone`}
           type="tel"
@@ -67,7 +67,7 @@ export default function ContactForm({ idPrefix = "contact" }) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${idPrefix}-email`} className="text-xs font-bold text-gray-600">Email Address</label>
+        <label htmlFor={`${idPrefix}-email`} className="text-xs font-bold text-gray-600">Email address</label>
         <input
           id={`${idPrefix}-email`}
           type="email"
@@ -97,7 +97,7 @@ export default function ContactForm({ idPrefix = "contact" }) {
         disabled={contactStatus === "sending"}
         className="mt-2 w-full rounded-xl bg-[#843A7F] text-white font-bold py-4 hover:bg-[#6f3069] transition text-sm disabled:opacity-60"
       >
-        {contactStatus === "sending" ? "Sending..." : "Submit Message"}
+        {contactStatus === "sending" ? "Sending..." : "Submit message"}
       </button>
     </form>
   );

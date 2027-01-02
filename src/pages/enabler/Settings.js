@@ -7,6 +7,7 @@ import Toast from "../../components/common/Toast";
 import PasswordRequirements, { isPasswordValid } from "../../components/common/PasswordRequirements";
 import { profile, auth, organization, downloadAccountData, getApiErrorMessage } from "../../services/api";
 import { PROFILE_DOCUMENT_HINT, validateMaxFileSize } from "../../utils/documentLimits";
+import { ensureCurrentOrganisation, loadCurrentOrganisation } from "../../utils/orgVerification";
 import { useUser } from "../../context/UserContext";
 
 const Settings = () => {
@@ -29,16 +30,19 @@ const Settings = () => {
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
   const [loading, setLoading] = useState(true);
   const [loadNote, setLoadNote] = useState("");
+  const [missingOrg, setMissingOrg] = useState(false);
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
+    setMissingOrg(false);
     const problems = [];
+    let profileData = null;
     try {
-      const data = await profile.enablerGet();
-      if (data) {
+      profileData = await profile.enablerGet();
+      if (profileData) {
         setFormData((prev) => ({
           ...prev,
-          name: data.name || "",
+          name: profileData.name || "",
         }));
       }
     } catch {
@@ -51,16 +55,21 @@ const Settings = () => {
       problems.push("Your logo could not be loaded.");
     }
     try {
-      const orgs = await organization.mine();
-      const list = Array.isArray(orgs) ? orgs : Array.isArray(orgs?.results) ? orgs.results : orgs?.id ? [orgs] : [];
-      const currentOrg = list[0];
+      let currentOrg = await loadCurrentOrganisation(organization);
+      if (!currentOrg?.id && profileData) {
+        try {
+          currentOrg = await ensureCurrentOrganisation(organization, profileData);
+        } catch {
+          currentOrg = null;
+        }
+      }
       setOrgId(currentOrg?.id || null);
       if (currentOrg?.id) {
         const docs = await organization.documents.list(currentOrg.id);
         setCredentials(Array.isArray(docs) ? docs : Array.isArray(docs?.results) ? docs.results : []);
       } else {
         setCredentials([]);
-        problems.push("Your organisation record could not be found, so documents cannot be uploaded yet. Open Organisational Profile or the Verification Centre and try again.");
+        setMissingOrg(true);
       }
     } catch {
       problems.push("Your documents could not be loaded.");
@@ -101,7 +110,7 @@ const Settings = () => {
   const handleDocumentUpload = async () => {
     if (!documentFile) return;
     if (!orgId) {
-      setToast({ isOpen: true, message: "Your organisation record could not be found, so this document was not uploaded.", type: "error" });
+      setToast({ isOpen: true, message: "Save the organisation record before uploading this document.", type: "error" });
       return;
     }
     const sizeError = validateMaxFileSize(documentFile);
@@ -155,7 +164,7 @@ const Settings = () => {
   };
 
   const inputCls = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8D4087] bg-white";
-  const cardCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6";
+  const cardCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-6";
 
   if (loading) {
     return (
@@ -183,9 +192,22 @@ const Settings = () => {
           </button>
         </div>
 
-        <div className="max-w-3xl mx-auto px-4 py-4 sm:py-8 space-y-5">
+        <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5">
           {loadNote && (
             <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">{loadNote}</p>
+          )}
+          {missingOrg && (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+              Documents can be uploaded after the organisation record is saved.{" "}
+              <button type="button" onClick={() => navigate("/enabler/edit-profile")} className="font-semibold text-[#8D4087] hover:underline">
+                Complete organisation profile
+              </button>
+              {" "}or open the{" "}
+              <button type="button" onClick={() => navigate("/enabler/verification-status")} className="font-semibold text-[#8D4087] hover:underline">
+                Verification Centre
+              </button>
+              .
+            </p>
           )}
 
           <div className={cardCls}>
@@ -213,7 +235,7 @@ const Settings = () => {
           {/* Security & Privacy */}
           <div className={cardCls}>
             <h2 className="font-bold text-gray-900 flex items-center gap-2 mb-4"><Lock size={16} className="text-[#8D4087]" /> Security and privacy</h2>
-            <div className="space-y-4 max-w-md">
+            <div className="space-y-4">
               <div>
                 <label className="block text-xs text-gray-500 mb-1.5">Current password</label>
                 <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleInputChange}
@@ -255,7 +277,7 @@ const Settings = () => {
           {/* Organisation Documents */}
           <div className={cardCls}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-gray-900 flex items-center gap-2"><FileText size={16} className="text-[#8D4087]" /> Organisation Documents</h2>
+              <h2 className="font-bold text-gray-900 flex items-center gap-2"><FileText size={16} className="text-[#8D4087]" /> Organisation documents</h2>
               <label className="border border-[#8D4087] text-[#8D4087] px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer hover:bg-purple-50 flex items-center gap-1.5">
                 <Upload size={13} /> Upload new
                 <input ref={documentInputRef} type="file" accept=".pdf,.png,.jpeg,.jpg,.webp"
@@ -326,11 +348,11 @@ const Settings = () => {
 
           {/* Delete Account */}
           <div className={cardCls}>
-            <h2 className="font-bold text-red-600 mb-1">Delete Account Permanently</h2>
+            <h2 className="font-bold text-red-600 mb-1">Delete account permanently</h2>
             <p className="text-sm text-gray-500 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
             <button onClick={() => setDeleteModal({ isOpen: true })}
               className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-red-700 transition-colors flex items-center gap-2">
-              <Trash2 size={15} /> Delete Account
+              <Trash2 size={15} /> Delete account
             </button>
           </div>
 
@@ -338,9 +360,9 @@ const Settings = () => {
       </div>
 
       <Modal isOpen={deleteModal.isOpen} onClose={() => setDeleteModal({ isOpen: false })}
-        onConfirm={confirmDeleteAccount} title="Delete Account"
+        onConfirm={confirmDeleteAccount} title="Delete account"
         message="Are you sure you want to delete your account? This action cannot be undone."
-        confirmText="Delete Account" type="danger" />
+        confirmText="Delete account" type="danger" />
 
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type}
         onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />

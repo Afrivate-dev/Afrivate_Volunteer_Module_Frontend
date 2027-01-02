@@ -138,14 +138,14 @@ export default function NotificationModal({ isOpen, onClose }) {
             </button>
           </div>
 
-          <p className="text-xs text-purple-100/90 mb-3">
+          <p className="text-xs text-white mb-3">
             Keep track of your updates.
           </p>
 
           {/* Action Row */}
           <div className="flex items-center justify-between pt-2 border-t border-white/15 text-xs">
-            <span className="text-purple-200 text-[11px]">
-              {items.length} update{items.length === 1 ? "" : "s"}
+            <span className="text-white text-[11px]">
+              {loading ? "Loading updates" : `${items.length} update${items.length === 1 ? "" : "s"}`}
             </span>
 
             <button
@@ -169,7 +169,7 @@ export default function NotificationModal({ isOpen, onClose }) {
           {loading ? (
             <div className="py-16 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-3 border-[#843A7F] border-t-transparent mx-auto" />
-              <p className="text-xs text-gray-400 mt-3 font-medium">
+              <p className="text-xs text-gray-600 mt-3 font-medium">
                 Loading notifications...
               </p>
             </div>
@@ -186,7 +186,7 @@ export default function NotificationModal({ isOpen, onClose }) {
               <h3 className="text-base font-bold text-gray-900 mb-1">
                 No notifications yet
               </h3>
-              <p className="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs text-gray-600 max-w-xs mx-auto leading-relaxed">
                 Notifications from AfriVate and system updates will appear here.
               </p>
             </div>
@@ -235,7 +235,7 @@ export default function NotificationModal({ isOpen, onClose }) {
                       {item.message || "No message content."}
                     </p>
                     {item.sender_name && !/_\d+$/.test(item.sender_name) ? (
-                      <p className="text-[11px] text-gray-400 mb-3">From {item.sender_name}</p>
+                      <p className="text-[11px] text-gray-600 mb-3">From {item.sender_name}</p>
                     ) : null}
 
                     <div className="flex items-center justify-between pt-2 border-t border-gray-100/80 text-xs">

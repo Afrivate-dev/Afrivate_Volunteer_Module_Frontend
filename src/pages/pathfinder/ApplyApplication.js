@@ -292,14 +292,14 @@ const ApplyApplication = () => {
             {profileNote && <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{profileNote}</p>}
             <div className="space-y-4">
               <div id="apply-field-name">
-                <label className="block text-sm text-gray-600 mb-1.5">Full Name</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Full name</label>
                 <input name="name" value={formData.name} onChange={handleChange}
                   placeholder="Please provide your full name"
                   className={inputCls + (errors.name ? " border-red-400 ring-1 ring-red-300" : "")} />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
               <div id="apply-field-email">
-                <label className="block text-sm text-gray-600 mb-1.5">Email Address</label>
+                <label className="block text-sm text-gray-600 mb-1.5">Email address</label>
                 <input name="email" type="email" value={formData.email} onChange={handleChange}
                   placeholder="example@domain.com"
                   className={inputCls + (errors.email ? " border-red-400 ring-1 ring-red-300" : "")} />

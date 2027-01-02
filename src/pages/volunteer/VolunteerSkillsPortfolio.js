@@ -114,7 +114,7 @@ export default function VolunteerSkillsPortfolio() {
                 type: "self-selected",
                 description: "",
                 engagementsCount: 0,
-                primaryEngagement: "No engagement recorded",
+                primaryEngagement: "",
               };
             }
           });
@@ -197,7 +197,7 @@ export default function VolunteerSkillsPortfolio() {
           type: "self-selected",
           description: newSkillDesc.trim(),
           engagementsCount: 0,
-          primaryEngagement: "No engagement recorded",
+          primaryEngagement: "",
         },
         ...current.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
       ]);
@@ -452,7 +452,7 @@ export default function VolunteerSkillsPortfolio() {
               <div className="flex justify-between">
                 <span className="text-gray-400">Primary engagement:</span>
                 <span className="font-semibold text-gray-800">
-                  {selectedSkill.primaryEngagement}
+                  {selectedSkill.primaryEngagement || "No engagement recorded"}
                 </span>
               </div>
             </div>
@@ -577,6 +577,11 @@ export default function VolunteerSkillsPortfolio() {
           {loadNote && skillsList.length > 0 && (
             <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">{loadNote}</p>
           )}
+          {!loading && skillsList.length > 0 && skillsList.every((skill) => !skill.primaryEngagement) ? (
+            <p className="text-sm text-gray-600 bg-white border border-gray-100 rounded-xl px-4 py-3 mb-4">
+              Complete an engagement to attach verified experience to these skills.
+            </p>
+          ) : null}
           {/* List of skills */}
           {loading ? (
             <div className="py-20 flex justify-center items-center">
@@ -656,11 +661,15 @@ export default function VolunteerSkillsPortfolio() {
                           <CheckCircle2 size={13} className="text-emerald-600" />
                           <span>{skill.engagementsCount} verified engagements</span>
                         </span>
+                        {skill.primaryEngagement ? (
+                          <>
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <FileText size={13} />
                           <span>{skill.primaryEngagement}</span>
                         </span>
+                          </>
+                        ) : null}
                       </div>
                     </div>
                   </div>

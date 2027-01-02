@@ -351,7 +351,7 @@ export default function VolunteerAchievements() {
           className="w-full sm:w-auto bg-[#8D4087] hover:bg-[#651F5F] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
         >
           <Plus size={16} strokeWidth={2.5} />
-          <span>Set Personal Goal</span>
+          <span>Set personal goal</span>
         </button>
       </div>
 

@@ -155,7 +155,7 @@ export default function PrivacyPolicy() {
             <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms of Use</Link>
           </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
+          <p className="text-xs md:text-sm text-gray-800 font-montserrat">{copyrightLine()}</p>
         </div>
       </footer>
     </div>
