@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import PublicHeader from '../components/layout/PublicHeader';
-import { copyrightLine } from '../constants/brand';
+import PublicFooter from '../components/layout/PublicFooter';
 
 export default function AboutUs() {
   useEffect(() => {
@@ -84,19 +83,7 @@ export default function AboutUs() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full bg-[#f3f3f3] px-4 md:px-10 lg:px-[100px] py-6 mt-16">
-        <div className="flex items-center justify-between max-w-6xl mx-auto flex-wrap gap-3">
-          <div className="flex items-center">
-            <img src={logoImg} alt="AfriVate Logo" className="h-7 md:h-8 w-auto object-contain" />
-          </div>
-          <nav className="flex gap-4 text-[#8D4087] text-xs font-extrabold">
-            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-            <Link to="/terms" className="hover:underline">Terms of Use</Link>
-          </nav>
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

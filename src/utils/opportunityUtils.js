@@ -4,6 +4,35 @@ export const ORG_NAME_UNKNOWN = "Organisation not named";
 /** Shown when a person or account has no usable name. */
 export const NAME_UNKNOWN = "Name not recorded";
 
+const OPPORTUNITY_TYPE_LABELS = {
+  volunteering: "Volunteering",
+  internship: "Internship",
+  mentorship: "Mentorship",
+  fellowship: "Fellowship",
+  contract: "Contract",
+  full_time: "Full-time",
+  part_time: "Part-time",
+  job: "Job",
+  micro_tasks: "Micro-tasks",
+  "micro-tasks": "Micro-tasks",
+  leadership: "Leadership",
+  scholarship: "Scholarship",
+  grant: "Grant",
+  accelerator: "Accelerator",
+  competition: "Competition",
+  training: "Training",
+  impact_loan: "Impact loan",
+  remote: "Remote work",
+};
+
+/** Visible category name. API values stay lowercase with underscores. */
+export function opportunityTypeLabel(value) {
+  const raw = String(value || "").trim();
+  if (!raw || raw === "—" || raw === "Type not recorded") return raw || "Type not recorded";
+  if (OPPORTUNITY_TYPE_LABELS[raw]) return OPPORTUNITY_TYPE_LABELS[raw];
+  return raw.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 /** First letter of a real name. Placeholders stay a dash so they are not initials. */
 export function avatarMark(name) {
   const trimmed = typeof name === "string" ? name.trim() : "";

@@ -30,7 +30,7 @@ const CookieConsent = () => {
     setVisible(false);
   };
 
-  const handleCustomize = () => {
+  const handleCustomise = () => {
     setShowDetails(true);
   };
 
@@ -124,10 +124,10 @@ const CookieConsent = () => {
             ) : (
               <button
                 type="button"
-                onClick={handleCustomize}
+                onClick={handleCustomise}
                 className="px-4 py-2.5 bg-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-300 transition-colors"
               >
-                Customize
+                Customise
               </button>
             )}
           </div>

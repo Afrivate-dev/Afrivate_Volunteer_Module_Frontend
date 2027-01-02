@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { opportunities } from '../services/api';
 import PublicHeader from '../components/layout/PublicHeader';
-import { copyrightLine } from '../constants/brand';
+import PublicFooter from '../components/layout/PublicFooter';
 import ContactForm from '../components/common/ContactForm';
 import { getOrgName, navigateToVolunteerDetails } from '../utils/opportunityUtils';
 import { parseDescription } from '../utils/descriptionUtils';
@@ -25,7 +25,6 @@ import {
 
 // Local asset paths
 
-import logoImg from '../Assets/AfriVate_logo_long_white_on_navy.png';
 import vectorBg from '../Assets/Vector2.png';
 import afrivateWatermark from '../Assets/AFRIVATE.png';
 import phone from '../Assets/phone.webp';
@@ -273,7 +272,7 @@ const Landing = () => {
             {/* Outline "Explore Opportunities" Button */}
             <Link to="/available-opportunities" className="w-full sm:w-auto">
               <button className="flex items-center justify-center w-full sm:min-w-[280px] sm:w-auto h-[50px] rounded-[10px] border border-[#8D408733] bg-white text-[#843A7F] sm:text-[#8D4087] font-poppins font-medium text-base sm:text-[20px] leading-none hover:bg-[#8D4087]/5 transition-colors duration-200 px-6 whitespace-nowrap">
-                Explore Opportunities
+                Explore opportunities
               </button>
             </Link>
           </div>
@@ -398,7 +397,7 @@ const Landing = () => {
               to="/available-opportunities"
               className="text-sm font-bold text-[#843A7F] flex items-center gap-1 hover:underline"
             >
-              See All Opportunities <ChevronRight size={16} />
+              See all opportunities <ChevronRight size={16} />
             </Link>
           </div>
         </div>
@@ -574,7 +573,7 @@ const Landing = () => {
               onClick={() => navigate("/signup")}
               className="mt-8 rounded-[15px] bg-[#843A7F] text-white font-bold px-8 py-3.5 hover:bg-[#6f3069] transition shadow-md text-sm"
             >
-              Join Us
+              Join us
             </button>
           </div>
 
@@ -597,7 +596,7 @@ const Landing = () => {
             <span className="inline-block px-4 py-1.5 rounded-[14px] bg-[#EADFE9] text-[#000] text-[15px] font-medium mb-6">
               Contact us
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-[#333333]">Get in Touch</h2>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#333333]">Get in touch</h2>
             <p className="mt-4 text-gray-500 text-sm leading-relaxed max-w-sm">
               Have a question about volunteering or partnering with us? We'd love to hear from you.
               Send us a message and our team will respond shortly.
@@ -654,34 +653,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-white border-t border-gray-100 font-montserrat w-full">
-        <div className="mx-auto w-[min(1100px,94%)] py-12 flex flex-col md:flex-row items-center justify-between gap-6">
-          <Link to="/" className="flex items-center">
-            <img src={logoImg} alt="AfriVate Logo" className="h-8 md:h-9 w-auto object-contain" />
-          </Link>
-          <nav className="flex items-center gap-6 sm:gap-8 text-sm font-semibold text-gray-500 flex-wrap justify-center">
-            <Link to="/" className="hover:text-[#843A7F] transition">
-              Home
-            </Link>
-            <Link to="/about" className="hover:text-[#843A7F] transition">
-              About us
-            </Link>
-            <Link to="/contact" className="hover:text-[#843A7F] transition">
-              Contact us
-            </Link>
-            <Link to="/privacy" className="hover:text-[#843A7F] transition">
-              Privacy Policy
-            </Link>
-            <Link to="/terms" className="hover:text-[#843A7F] transition">
-              Terms of Use
-            </Link>
-          </nav>
-        </div>
-        <div className="mx-auto w-[min(1100px,94%)] border-t border-gray-50 py-8 flex items-center justify-center text-xs text-gray-600">
-          <span>{copyrightLine()}</span>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 };

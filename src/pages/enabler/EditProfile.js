@@ -155,7 +155,7 @@ const EditProfile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA]">
+      <div className="bg-[#FAFAFA]">
         <div className="pt-4 flex justify-center">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#8D4087] border-t-transparent" />
         </div>
@@ -164,20 +164,20 @@ const EditProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
+    <div className="bg-[#FAFAFA] font-sans">
 
       <div>
         {/* Purple Header */}
         <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }}
-          className="px-4 sm:px-8 py-6 sm:py-8 flex items-center gap-4">
+          className="px-4 sm:px-6 py-6 sm:py-8 flex items-center gap-4 rounded-2xl">
           <button onClick={() => navigate("/enabler/profile")}
             className="text-white hover:text-purple-200 transition-colors text-xl">←</button>
-          <h1 className="text-2xl font-bold text-white">Edit Profile</h1>
+          <h1 className="text-2xl font-bold text-white">Edit profile</h1>
         </div>
 
         {/* Form Card */}
-        <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-8 space-y-6">
+        <div className="max-w-2xl py-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-6">
 
             {/* Logo Upload */}
             <div className="flex items-center gap-4">

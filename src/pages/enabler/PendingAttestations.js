@@ -4,6 +4,26 @@ import { engagements as apiEngagements, collectPaged } from '../../services/api'
 import { CheckCircle2, XCircle, Clock, AlertTriangle } from 'lucide-react';
 import { describeEngagementStatus } from '../../utils/engagementStatus';
 
+function formatEngagementDate(value) {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatEngagementRange(start, end) {
+  const startLabel = formatEngagementDate(start);
+  const endLabel = formatEngagementDate(end);
+  if (!startLabel && !endLabel) return "Dates not recorded";
+  if (startLabel && !endLabel) return `${startLabel} to present`;
+  if (!startLabel && endLabel) return `Until ${endLabel}`;
+  return `${startLabel} to ${endLabel}`;
+}
+
 export default function PendingAttestations() {
   const navigate = useNavigate();
   const [attestations, setAttestations] = useState([]);
@@ -136,9 +156,7 @@ export default function PendingAttestations() {
                       </div>
                       <div className="hidden sm:block text-gray-300">|</div>
                       <div>
-                        {record.start_date || record.end_date
-                          ? `${record.start_date || "—"} to ${record.end_date || "—"}`
-                          : "Dates not recorded"}
+                        {formatEngagementRange(record.start_date, record.end_date)}
                       </div>
                     </div>
 

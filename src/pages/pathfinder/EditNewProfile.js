@@ -270,7 +270,7 @@ const EditNewProfile = () => {
     const state = (formData.state || "").trim();
     const country = (formData.country || "").trim();
     if (!contactEmail || !address || !state || !country) {
-      setError("Email, Address, State and Country are required in Contact Information.");
+      setError("Email, address, state and country are required in contact information.");
       setSaving(false);
       return;
     }
@@ -540,7 +540,7 @@ const EditNewProfile = () => {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
 
               {(formData.contact_email || formData.phone_number || formData.website) && (
-                <PreviewSection title="Contact Information">
+                <PreviewSection title="Contact information">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <PreviewField label="Email" value={formData.contact_email} />
                     <PreviewField label="Phone" value={formData.phone_number} />
@@ -690,18 +690,18 @@ const EditNewProfile = () => {
                   {photoUploadError && <p className="text-red-500 text-xs mt-1">{photoUploadError}</p>}
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-800">Profile Photo</p>
+                  <p className="font-semibold text-gray-800">Profile photo</p>
                   <p className="text-xs text-gray-400">Click to upload. {PROFILE_PHOTO_HINT}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1.5">First Name *</label>
-                  <input type="text" name="first_name" value={formData.first_name} onChange={handleInputChange} placeholder="First Name" className={inputCls} required />
+                  <label className="block text-sm text-gray-600 mb-1.5">First name *</label>
+                  <input type="text" name="first_name" value={formData.first_name} onChange={handleInputChange} placeholder="First name" className={inputCls} required />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1.5">Last Name *</label>
-                  <input type="text" name="last_name" value={formData.last_name} onChange={handleInputChange} placeholder="Last Name" className={inputCls} required />
+                  <label className="block text-sm text-gray-600 mb-1.5">Last name *</label>
+                  <input type="text" name="last_name" value={formData.last_name} onChange={handleInputChange} placeholder="Last name" className={inputCls} required />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm text-gray-600 mb-1.5">Title / Role</label>
@@ -712,21 +712,21 @@ const EditNewProfile = () => {
 
             {/* Contact Information */}
             <div className={sectionCls}>
-              <h2 className="font-bold text-gray-900 mb-4">Contact Information</h2>
+              <h2 className="font-bold text-gray-900 mb-4">Contact information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm text-gray-600 mb-1.5">Email *</label>
                   <input type="email" name="contact_email" value={formData.contact_email} onChange={handleInputChange} placeholder="your@email.com" className={inputCls} required />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1.5">Phone Number</label>
+                  <label className="block text-sm text-gray-600 mb-1.5">Phone number</label>
                   <input type="tel" name="phone_number" value={formData.phone_number} onChange={handleInputChange} placeholder="+234..." className={inputCls} />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1.5">Country</label>
                   <div className="relative">
                     <select name="country" value={formData.country} onChange={handleInputChange} className={inputCls + " appearance-none pr-8"}>
-                      <option value="">Select Country</option>
+                      <option value="">Select country</option>
                       <option value="Nigeria">Nigeria</option>
                       <option value="Kenya">Kenya</option>
                       <option value="Ghana">Ghana</option>

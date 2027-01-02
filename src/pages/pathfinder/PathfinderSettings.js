@@ -119,26 +119,26 @@ const PathfinderSettings = () => {
   const displayName = [formData.first_name, formData.last_name].filter(Boolean).join(" ") || "Name not recorded";
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans">
+    <div className="bg-[#FAFAFA] font-sans">
       <div>
-        <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-8 py-6 sm:py-8">
-          <div className="max-w-3xl mx-auto">
+        <div style={{ background: "linear-gradient(104.04deg, #8D4087 0%, #651F5F 100%)" }} className="px-4 sm:px-6 py-6 sm:py-8 rounded-2xl">
+          <div className="max-w-3xl">
             <h1 className="text-3xl font-bold text-white mb-1">Settings</h1>
             <p className="text-purple-200 text-sm">Manage your account settings and preferences</p>
           </div>
         </div>
         {loading ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 space-y-4">
+          <div className="max-w-3xl py-6 space-y-4">
             <div className="h-24 rounded-2xl bg-gray-200 animate-pulse" />
             <div className="h-40 rounded-2xl bg-gray-200 animate-pulse" />
           </div>
         ) : (
-        <div className="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-4">
+        <div className="max-w-3xl py-6 space-y-4">
           {loadNote && (
             <div className="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl px-4 py-3 text-sm">{loadNote}</div>
           )}
           {/* Profile summary */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex items-center gap-4">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
             <Link
               to="/pathfinder/profile-setup"
               state={{ mode: "edit" }}
@@ -153,7 +153,7 @@ const PathfinderSettings = () => {
               <span className="absolute bottom-0 right-0 w-5 h-5 bg-[#8D4087] rounded-full flex items-center justify-center text-white text-[10px]">✎</span>
             </Link>
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-gray-900">{displayName}</p>
+              <p className="font-bold text-gray-900 break-words">{displayName}</p>
               {formData.title && <p className="text-sm text-gray-500">{formData.title}</p>}
             </div>
             <Link to="/pathfinder/profile-setup" state={{ mode: "edit" }} className="text-[#8D4087] text-sm font-semibold hover:underline shrink-0">
@@ -165,7 +165,7 @@ const PathfinderSettings = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="font-bold text-gray-900 mb-1">Security and privacy</h2>
             <p className="text-sm text-gray-400 mb-5">Change the password you use to sign in.</p>
-            <div className="space-y-4 mb-4 max-w-md">
+            <div className="space-y-4 mb-4">
               <div>
                 <label className={labelCls}>Current password</label>
                 <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleInputChange} placeholder="Current password" className={inputCls} />
@@ -204,11 +204,11 @@ const PathfinderSettings = () => {
               className="border border-gray-200 text-gray-800 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors mb-6">
               Download my data
             </button>
-            <h2 className="font-bold text-red-600 mb-1">Delete Account</h2>
+            <h2 className="font-bold text-red-600 mb-1">Delete account</h2>
             <p className="text-sm text-gray-500 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
             <button onClick={handleDeleteAccount}
               className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-red-700 transition-colors">
-              Delete Account
+              Delete account
             </button>
           </div>
         </div>
@@ -219,9 +219,9 @@ const PathfinderSettings = () => {
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ isOpen: false })}
         onConfirm={confirmDeleteAccount}
-        title="Delete Account"
+        title="Delete account"
         message="Are you sure you want to delete your account? This action cannot be undone."
-        confirmText="Delete Account"
+        confirmText="Delete account"
         type="danger"
       />
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast({ isOpen: false, message: "", type: "success" })} />

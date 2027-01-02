@@ -345,7 +345,7 @@ export default function Support() {
         {activeTab === "help-centre" && (
           <div className="w-full flex flex-col">
             {/* Desktop Hero Banner: 100% Edge-to-Edge Solid Brand Purple */}
-            <div className="w-full bg-[#843A7F] text-white pt-8 sm:pt-10 pb-20 sm:pb-24 px-4 sm:px-8 relative text-center">
+            <div className="w-full bg-[#843A7F] text-white pt-8 sm:pt-10 pb-10 sm:pb-12 px-4 sm:px-8 relative text-center">
               <div className="flex flex-col items-center gap-3 sm:block">
                 <div className="sm:absolute sm:top-4 sm:right-8 z-10 flex flex-col sm:flex-row items-center sm:items-end gap-2">
                   <button
@@ -373,7 +373,7 @@ export default function Support() {
             </div>
 
             {/* Main Content Area (Overlaps the bottom of the purple banner) */}
-            <div className="max-w-6xl w-full mx-auto px-4 sm:px-8 -mt-12 sm:-mt-16 z-10 relative">
+            <div className="max-w-6xl w-full mx-auto px-4 sm:px-8 mt-6 sm:mt-8 z-10 relative">
               {/* Desktop Container (Card containing two columns) */}
               <div className="hidden lg:block bg-white rounded-3xl border border-gray-100 shadow-xl shadow-purple-900/5 p-8 md:p-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -387,7 +387,7 @@ export default function Support() {
                     </h2>
                     <p className="text-xs text-gray-500 mb-6 leading-relaxed">
                       We typically reply within one business day. Credential
-                      safety concerns are prioritized.
+                      safety concerns are prioritised.
                     </p>
 
                     {contactSubmitted ? (
@@ -585,7 +585,7 @@ export default function Support() {
                   </h2>
                   <p className="text-[11px] text-gray-500 mb-4 leading-relaxed">
                     We typically reply within one business day. Credential
-                    safety concerns are prioritized.
+                    safety concerns are prioritised.
                   </p>
 
                   {contactSubmitted ? (

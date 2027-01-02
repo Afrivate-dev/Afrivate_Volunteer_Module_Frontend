@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import OrganizationLayout from "../../components/layout/OrganizationLayout";
 import { organization, profile as profileApi } from "../../services/api";
+import { asOrganizationList, ensureCurrentOrganisation } from "../../utils/orgVerification";
+import { enablerProfileComplete } from "../../utils/profileComplete";
 
 const BRAND_PURPLE = "#843A7F";
 
@@ -23,6 +25,7 @@ export default function VerificationStatus() {
   const [loading, setLoading] = useState(true);
   const [org, setOrg] = useState(null);
   const [enablerName, setEnablerName] = useState("");
+  const [enablerProfile, setEnablerProfile] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [representatives, setRepresentatives] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -51,10 +54,17 @@ export default function VerificationStatus() {
       if (orgFailed) notes.push("Your organisation could not be loaded.");
       if (enablerFailed) notes.push("Your profile could not be loaded.");
       const orgPayload = !orgFailed ? orgsRes.value : [];
-      const orgs = Array.isArray(orgPayload) ? orgPayload : Array.isArray(orgPayload?.results) ? orgPayload.results : [];
       const enabler = !enablerFailed ? enablerRes.value : null;
-      const currentOrg = orgs.length > 0 ? orgs[0] : null;
+      let currentOrg = asOrganizationList(orgPayload)[0] || null;
+      if (!orgFailed && !currentOrg?.id && enabler) {
+        try {
+          currentOrg = await ensureCurrentOrganisation(organization, enabler);
+        } catch {
+          currentOrg = currentOrg || null;
+        }
+      }
       setOrg(currentOrg);
+      setEnablerProfile(enabler);
       setEnablerName(enabler?.name || "");
       setProfileUnknown(orgFailed && enablerFailed);
 
@@ -125,30 +135,6 @@ export default function VerificationStatus() {
     }
   };
 
-  // Derive dynamic tier information
-  const tierKey = org?.tier || null;
-  const tierDisplay = {
-    tier_1: {
-      number: "Tier 1",
-      title: "Registered & Verified",
-      desc: "Formal registration has been reviewed and representative identity confirmed.",
-    },
-    tier_2: {
-      number: "Tier 2",
-      title: "Community-Referenced",
-      desc: "Your organisation has been community-referenced based on activity evidence and two independent references.",
-    },
-    tier_3: {
-      number: "Tier 3",
-      title: "Self-Declared / Pending",
-      desc: "Registered on AfriVate, awaiting review of evidence for higher trust tier.",
-    },
-  }[tierKey] || {
-    number: "Not started",
-    title: "Verification not started",
-    desc: "Complete your organisation profile. Checklist items update from the documents and representatives you have submitted.",
-  };
-
   const hasCacDoc = documents.some(
     (d) =>
       d.document_type === "cac" ||
@@ -156,7 +142,7 @@ export default function VerificationStatus() {
       d.document_type?.toLowerCase().includes("cac")
   );
 
-  const hasProfile = Boolean(org?.name || enablerName);
+  const hasProfile = Boolean((org?.name || "").trim() || enablerProfileComplete(enablerProfile) || (enablerName || "").trim());
   const hasRep = representatives.length > 0;
   const hasEvidence = documents.some((d) => {
     const kind = (d.document_type || "").toLowerCase();
@@ -193,6 +179,36 @@ export default function VerificationStatus() {
   const knownItems = checklistItems.filter((item) => !item.unknown);
   const completedCount = knownItems.filter((i) => i.completed).length;
   const progressPercent = knownItems.length ? Math.round((completedCount / knownItems.length) * 100) : 0;
+  const overallStatus =
+    completedCount === knownItems.length && knownItems.length > 0
+      ? "Verified"
+      : completedCount === 0
+        ? "Not started"
+        : "In progress";
+  const tierKey = org?.tier || null;
+  const tierDisplay = {
+    tier_1: {
+      number: "Tier 1",
+      title: "Registered and verified",
+      desc: "Formal registration has been reviewed and representative identity confirmed.",
+    },
+    tier_2: {
+      number: "Tier 2",
+      title: "Community-referenced",
+      desc: "Your organisation has been community-referenced based on activity evidence and two independent references.",
+    },
+    tier_3: {
+      number: "Tier 3",
+      title: "Self-declared",
+      desc: "Registered on AfriVate, awaiting review of evidence for a higher trust tier.",
+    },
+  }[tierKey] || {
+    number: overallStatus,
+    title: overallStatus === "Not started" ? "Verification not started" : "Verification in progress",
+    desc: hasProfile
+      ? "Checklist items update from the documents and representatives you have submitted."
+      : "Complete your organisation profile. Checklist items update from the documents and representatives you have submitted.",
+  };
 
   const formattedDate = org?.updated_at
     ? new Date(org.updated_at).toLocaleDateString("en-GB", {
@@ -297,11 +313,7 @@ export default function VerificationStatus() {
                   <span className={`w-1.5 h-1.5 rounded-full ${
                     completedCount === knownItems.length && knownItems.length > 0 ? "bg-emerald-500" : "bg-amber-500"
                   }`} />
-                  {completedCount === knownItems.length && knownItems.length > 0
-                    ? "Verified"
-                    : completedCount === 0
-                      ? "Not started"
-                      : "In progress"}
+                  {overallStatus}
                 </span>
                 <span className="text-[11px] text-gray-400 mt-1.5 font-medium">
                   Last reviewed {formattedDate}

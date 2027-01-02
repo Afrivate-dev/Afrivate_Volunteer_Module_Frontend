@@ -182,31 +182,30 @@ const Bookmarks = () => {
               <div className="space-y-3">
                 {bookmarkedJobs.map((job) => (
                   <div key={job.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-xl shrink-0">
-                        {typeIcon(job.type)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-gray-900 mb-0.5 cursor-pointer hover:text-[#8D4087]"
-                          onClick={() => navigateToVolunteerDetails(navigate, job.id, { job, _raw: job._raw })}>
-                          {job.title}
-                        </h3>
-                        <p className="text-xs text-gray-500 mb-2">
-                          {job.company}{job.location && ` • ${job.location}`}
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap mb-2">
-                          {job.type && (
-                            <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${typeChip(job.type)}`}>
-                              {job.type.charAt(0).toUpperCase() + job.type.slice(1).replace(/_/g, " ")}
-                            </span>
-                          )}
-                          {job.workMode && (
-                            <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">{job.workMode}</span>
-                          )}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-xl shrink-0">
+                          {typeIcon(job.type)}
                         </div>
-                        {job.description && (
-                          <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{job.description}</p>
-                        )}
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-bold text-gray-900 mb-0.5 cursor-pointer hover:text-[#8D4087]"
+                            onClick={() => navigateToVolunteerDetails(navigate, job.id, { job, _raw: job._raw })}>
+                            {job.title}
+                          </h3>
+                          <p className="text-xs text-gray-500 mb-2">
+                            {job.company}{job.location && ` • ${job.location}`}
+                          </p>
+                          <div className="flex items-center gap-2 flex-wrap mb-2">
+                            {job.type && (
+                              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${typeChip(job.type)}`}>
+                                {job.type.charAt(0).toUpperCase() + job.type.slice(1).replace(/_/g, " ")}
+                              </span>
+                            )}
+                            {job.workMode && (
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">{job.workMode}</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
                       <button onClick={() => handleRemoveOpportunity(job)}
                         disabled={removingId === job.id}
@@ -215,6 +214,9 @@ const Bookmarks = () => {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                       </button>
                     </div>
+                    {job.description && (
+                      <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed mt-3">{job.description}</p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -242,23 +244,27 @@ const Bookmarks = () => {
               <div className="space-y-3">
                 {bookmarkedOrgs.map((org) => (
                   <div key={org.enablerUserId}
-                    className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
+                    className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="1.5"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-bold text-gray-900 cursor-pointer hover:text-[#8D4087]"
+                            onClick={() => navigate(`/enabler-profile/${org.enablerUserId}`)}>
+                            {org.name}
+                          </h3>
+                          {org.location && <p className="text-xs text-gray-400">{org.location}</p>}
+                        </div>
+                      </div>
+                      <button onClick={() => handleRemoveOrg(org)}
+                        disabled={removingId === org.enablerUserId}
+                        className="text-gray-600 hover:text-red-600 transition-colors shrink-0 disabled:opacity-50 p-2 rounded-lg border border-gray-200"
+                        aria-label="Remove bookmark">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                      </button>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-gray-900 cursor-pointer hover:text-[#8D4087]"
-                        onClick={() => navigate(`/enabler-profile/${org.enablerUserId}`)}>
-                        {org.name}
-                      </h3>
-                      {org.location && <p className="text-xs text-gray-400">{org.location}</p>}
-                    </div>
-                    <button onClick={() => handleRemoveOrg(org)}
-                      disabled={removingId === org.enablerUserId}
-                      className="text-gray-600 hover:text-red-600 transition-colors shrink-0 disabled:opacity-50 p-2 rounded-lg border border-gray-200"
-                      aria-label="Remove bookmark">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                    </button>
                   </div>
                 ))}
               </div>

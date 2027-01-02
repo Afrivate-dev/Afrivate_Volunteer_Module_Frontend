@@ -238,15 +238,18 @@ export default function VolunteerOverview() {
           <ListSkeleton rows={2} />
         ) : (
           <ul className="space-y-2 text-sm">
-            {[
-              { done: profileReady, label: "Complete your volunteer profile", to: "/pathfinder/profile-setup" },
-              { done: hasApplied, label: "Apply to an opportunity", to: "/volunteer/home" },
-              { done: (stats.verifiedEngagements || 0) > 0 || (stats.pendingConfirmations || 0) > 0, label: "Complete an engagement", to: "/volunteer/engagements" },
-              { done: (stats.verifiedEngagements || 0) > 0, label: "Get an organisation attestation", to: "/volunteer/credentials" },
-            ].map((item) => (
+            {(() => {
+              const steps = [
+                { done: profileReady, label: "Complete your volunteer profile", to: "/pathfinder/profile-setup" },
+                { done: hasApplied, label: "Apply to an opportunity", to: "/volunteer/home" },
+                { done: (stats.verifiedEngagements || 0) > 0 || (stats.pendingConfirmations || 0) > 0, label: "Complete an engagement", to: "/volunteer/engagements" },
+                { done: (stats.verifiedEngagements || 0) > 0, label: "Get an organisation attestation", to: "/volunteer/credentials" },
+              ];
+              const nextIndex = steps.findIndex((item) => !item.done);
+              return steps.map((item, index) => (
               <li key={item.label} className="flex items-center justify-between gap-3">
                 <span className={item.done ? "text-gray-500" : "text-gray-900 font-medium"}>
-                  {item.done ? "Done: " : "Next: "}{item.label}
+                  {item.done ? "Done: " : index === nextIndex ? "Next: " : ""}{item.label}
                 </span>
                 {!item.done ? (
                   <button type="button" onClick={() => navigate(item.to)} className="text-xs font-semibold text-[#843A7F] hover:underline">
@@ -254,7 +257,8 @@ export default function VolunteerOverview() {
                   </button>
                 ) : null}
               </li>
-            ))}
+              ));
+            })()}
           </ul>
         )}
       </div>
@@ -323,7 +327,7 @@ export default function VolunteerOverview() {
         <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-gray-500">
-              Pending Confirmations
+              Pending confirmations
             </span>
             <div className="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
               <Clock size={16} />
