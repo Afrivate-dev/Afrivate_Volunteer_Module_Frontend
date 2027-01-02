@@ -34,7 +34,7 @@ const BRAND_PURPLE = "#843A7F";
 
 const VOLUNTEER_NAV = [
   { name: "Home", path: "/volunteer/home", icon: Home, match: ["/volunteer/home", "/volunteer/opportunities"] },
-  { name: "Overview", path: "/volunteer/dashboard", icon: LayoutGrid, match: ["/volunteer/dashboard", "/volunteer/overview", "/pathf", "/dashf"] },
+  { name: "Overview", path: "/volunteer/dashboard", icon: LayoutGrid, match: ["/volunteer/dashboard", "/volunteer/overview"] },
   { name: "Engagements", path: "/volunteer/engagements", icon: Archive, match: ["/volunteer/engagements", "/pathfinder/experience"] },
   { name: "Credentials", path: "/volunteer/credentials", icon: Award, match: ["/volunteer/credentials", "/pathfinder/credentials"] },
   { name: "Achievements", path: "/volunteer/achievements", icon: Crown, match: ["/volunteer/achievements"] },
@@ -135,6 +135,8 @@ export default function AppLayout({
     (item.name === "Overview" && activeItem === "Over View") ||
     pathMatches(location.pathname, item.match);
 
+  const supportActive = location.pathname === "/support" || location.pathname === "/contact-support";
+
   const mobileTabs = isOrg
     ? [
         { name: "Overview", path: "/enabler/dashboard", icon: LayoutGrid },
@@ -218,7 +220,9 @@ export default function AppLayout({
             </button>
             <Link
               to="/support"
-              className="flex items-center gap-2.5 px-2.5 py-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors font-medium"
+              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-colors font-medium ${
+                supportActive ? "bg-white text-[#843A7F] font-bold" : "text-white/80 hover:text-white hover:bg-white/10"
+              }`}
             >
               <Headphones size={15} />
               <span>Support</span>

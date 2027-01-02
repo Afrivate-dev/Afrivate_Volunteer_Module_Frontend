@@ -295,7 +295,7 @@ export default function EditOpportunity() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>
-                  Opportunity Type <span className="text-red-500">*</span>
+                  Opportunity type <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <select
@@ -313,6 +313,8 @@ export default function EditOpportunity() {
                     <option value="contract">Contract</option>
                     <option value="full_time">Full-time</option>
                     <option value="part_time">Part-time</option>
+                    <option value="micro_tasks">Micro-tasks</option>
+                    <option value="leadership">Leadership</option>
                   </select>
                   <ChevronDown
                     size={16}
@@ -365,7 +367,7 @@ export default function EditOpportunity() {
             </div>
 
             <div>
-              <label className={labelCls}>Key Responsibilities</label>
+              <label className={labelCls}>Key responsibilities</label>
               <textarea
                 name="keyResponsibilities"
                 value={formData.keyResponsibilities}
@@ -431,7 +433,7 @@ export default function EditOpportunity() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelCls}>Work Mode</label>
+                <label className={labelCls}>Work mode</label>
                 <div className="relative">
                   <select
                     name="workModel"

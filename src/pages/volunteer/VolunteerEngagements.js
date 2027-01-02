@@ -57,7 +57,7 @@ export default function VolunteerEngagements() {
             initials,
             avatarBg: "bg-teal-100 text-teal-800",
             volunteer: volName,
-            role: item.role_title || item.role || item.opportunity_title || "Role not recorded",
+            role: item.role_title || item.role || "Role not recorded",
             engagement: item.opportunity_title || item.title || item.role_title || "Untitled engagement",
             certificateId: item.certificate_id || "",
             hours: item.hours_contributed ? `${item.hours_contributed} hrs` : "—",
@@ -142,7 +142,7 @@ export default function VolunteerEngagements() {
             onClick={() => setActiveFilter("all")}
             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
               activeFilter === "all"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -155,7 +155,7 @@ export default function VolunteerEngagements() {
             onClick={() => setActiveFilter("attention")}
             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
               activeFilter === "attention"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -168,7 +168,7 @@ export default function VolunteerEngagements() {
             onClick={() => setActiveFilter("in_progress")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeFilter === "in_progress"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -178,7 +178,7 @@ export default function VolunteerEngagements() {
             onClick={() => setActiveFilter("issued")}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeFilter === "issued"
-                ? "bg-gray-900 text-white shadow-sm font-bold"
+                ? "bg-[#8D4087] text-white shadow-sm font-bold"
                 : "text-gray-500 hover:text-gray-800"
             }`}
           >
@@ -236,9 +236,13 @@ export default function VolunteerEngagements() {
                   <h3 className="text-base font-bold text-gray-900 tracking-tight leading-snug">
                     {item.engagement}
                   </h3>
+                  {item.role && item.role !== item.engagement ? (
                   <p className="text-xs text-gray-400 mt-0.5 mb-3">
                     {item.role}
                   </p>
+                  ) : (
+                  <div className="mb-3" />
+                  )}
 
                   <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
                     <span>{item.hours}</span>
@@ -296,9 +300,11 @@ export default function VolunteerEngagements() {
                             <p className="font-semibold text-gray-900 text-xs sm:text-sm leading-tight">
                               {item.volunteer}
                             </p>
+                            {item.role && item.role !== item.engagement ? (
                             <p className="text-[11px] text-gray-400 truncate mt-0.5">
                               {item.role}
                             </p>
+                            ) : null}
                           </div>
                         </div>
                       </td>
@@ -307,9 +313,11 @@ export default function VolunteerEngagements() {
                         <p className="text-gray-900 font-semibold text-xs sm:text-sm">
                           {item.engagement}
                         </p>
+                        {item.role && item.role !== item.engagement ? (
                         <p className="text-[11px] text-gray-400 truncate mt-0.5">
                           {item.role}
                         </p>
+                        ) : null}
                       </td>
 
                       <td className="py-4 px-4 text-gray-500 font-medium text-xs">

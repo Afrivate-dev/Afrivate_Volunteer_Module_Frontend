@@ -8,6 +8,7 @@ import {
   loadOrganisationPublishStatus,
   PUBLISH_BLOCKED_MESSAGE,
 } from "../../utils/orgVerification";
+import { opportunityTypeLabel } from "../../utils/opportunityUtils";
 
 const STEPS = [
   { num: 1, label: "Basics", sub: "Title and description" },
@@ -24,6 +25,8 @@ const OPP_TYPES = [
   { value: "contract", label: "Contract" },
   { value: "full_time", label: "Full-time" },
   { value: "part_time", label: "Part-time" },
+  { value: "micro_tasks", label: "Micro-tasks" },
+  { value: "leadership", label: "Leadership" },
 ];
 const WORK_MODES = ["Remote","On-site","Hybrid"];
 const TIME_COMMITMENTS = ["Part-time (20h / week)","Full-time (40h / week)","Flexible","Weekends only","Evenings only","Custom"];
@@ -35,7 +38,7 @@ const textareaCls = inputCls + " resize-none";
 const TipBox = ({ text }) => (
   <div className="bg-purple-50 border-l-4 border-[#8D4087] rounded-r-xl p-4 mb-5 flex items-start gap-2">
     <span className="w-2 h-2 rounded-full bg-[#8D4087] mt-1.5 shrink-0 inline-block"></span>
-    <p className="text-sm text-purple-900">{text}</p>
+    <p className="text-sm text-[#651F5F]">{text}</p>
   </div>
 );
 
@@ -350,10 +353,10 @@ const CreateOpportunity = () => {
             {/* Step 1: Basics */}
             {currentStep === 1 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 1: Basics" subtitle="Tell volunteers what the role is." part="Part 1 of 4" />
+                <StepHeader title="Basics" subtitle="Tell volunteers what the role is." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm text-gray-600 mb-1.5">Opportunity Type</label>
+                    <label className="block text-sm text-gray-600 mb-1.5">Opportunity type</label>
                     <div className="relative">
                       <select name="opportunityType" value={formData.opportunityType} onChange={handleInputChange}
                         className={inputCls + " appearance-none pr-8 capitalize"}>
@@ -385,10 +388,10 @@ const CreateOpportunity = () => {
                 )}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 mt-4">
                   <button onClick={() => navigate(-1)}
-                    className="text-sm text-gray-400 font-semibold hover:text-gray-600 sm:mr-auto w-full sm:w-auto">Cancel</button>
+                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 sm:mr-auto w-full sm:w-auto">Cancel</button>
                   <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                    className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
-                    {savingDraft ? "Saving..." : "Save as Draft"}
+                    className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-40 w-full sm:w-auto">
+                    {savingDraft ? "Saving..." : "Save as draft"}
                   </button>
                   <button onClick={() => goToStep(2)} disabled={!formData.title.trim() || !formData.description.trim()}
                     className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
@@ -401,12 +404,12 @@ const CreateOpportunity = () => {
             {/* Step 2: Details */}
             {currentStep === 2 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 2: Scope" subtitle="Describe the work, requirements, and what the volunteer will do." part="Part 2 of 4" />
+                <StepHeader title="Scope" subtitle="Describe the work, requirements, and what the volunteer will do." />
                 <TipBox text="Tip: Be specific about the skills you need. Volunteers can tell when a role fits them." />
                 <div className="space-y-4">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-sm text-gray-600">Key Responsibilities</label>
+                      <label className="text-sm text-gray-600">Key responsibilities</label>
                       <span className="text-xs text-gray-400">Required</span>
                     </div>
                     <textarea name="keyResponsibilities" value={formData.keyResponsibilities} onChange={handleInputChange} rows={4}
@@ -448,8 +451,8 @@ const CreateOpportunity = () => {
                   </button>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                     <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
-                      {savingDraft ? "Saving..." : "Save as Draft"}
+                      className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-40 w-full sm:w-auto">
+                      {savingDraft ? "Saving..." : "Save as draft"}
                     </button>
                     <button onClick={() => goToStep(3)} disabled={!formData.keyResponsibilities.trim() || !formData.requirementsBenefits.trim()}
                       className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
@@ -463,10 +466,10 @@ const CreateOpportunity = () => {
             {/* Step 3: Logistics */}
             {currentStep === 3 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 3: Schedule" subtitle="Set the location, time commitment, and optional screening questions." part="Part 3 of 4" />
+                <StepHeader title="Schedule" subtitle="Set the location, time commitment, and optional screening questions." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm text-gray-600 mb-1.5">Work Mode</label>
+                    <label className="block text-sm text-gray-600 mb-1.5">Work mode</label>
                     <div className="relative">
                       <select name="workModel" value={formData.workModel} onChange={handleInputChange}
                         className={inputCls + " appearance-none pr-8"}>
@@ -571,8 +574,8 @@ const CreateOpportunity = () => {
                   </button>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                     <button type="button" onClick={handleSaveDraft} disabled={savingDraft || posting}
-                      className="text-sm text-gray-500 font-semibold hover:text-gray-700 disabled:opacity-40 w-full sm:w-auto">
-                      {savingDraft ? "Saving..." : "Save as Draft"}
+                      className="border border-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-40 w-full sm:w-auto">
+                      {savingDraft ? "Saving..." : "Save as draft"}
                     </button>
                     <button onClick={() => goToStep(4)} disabled={!formData.location.trim() || !formData.timeCommitment.trim()}
                       className="bg-[#8D4087] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#651F5F] transition-colors disabled:opacity-40 flex items-center justify-center gap-2 w-full sm:w-auto">
@@ -586,33 +589,18 @@ const CreateOpportunity = () => {
             {/* Step 4: Review */}
             {currentStep === 4 && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-                <StepHeader title="Step 4: Review" subtitle="Check everything looks good before publishing." part="Part 4 of 4" />
-
-                {/* Summary Header */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 pb-5 border-b border-gray-100">
-                  {[
-                    { label: "TYPE", val: formData.opportunityType },
-                    { label: "WORK MODE", val: formData.workModel || "—" },
-                    { label: "LOCATION", val: formData.location || "—" },
-                    { label: "COMMITMENT", val: formData.timeCommitment || "—" },
-                  ].map((item) => (
-                    <div key={item.label}>
-                      <p className="text-xs text-gray-400 font-semibold uppercase mb-1">{item.label}</p>
-                      <p className="text-sm font-bold text-[#8D4087] capitalize">{item.val}</p>
-                    </div>
-                  ))}
-                </div>
+                <StepHeader title="Review" subtitle="Check everything looks good before publishing." />
 
                 {/* Editable sections */}
                 {[
-                  { key: "Opportunity type", val: formData.opportunityType, step: 1 },
+                  { key: "Opportunity type", val: opportunityTypeLabel(formData.opportunityType), step: 1 },
                   { key: "Title", val: formData.title, step: 1 },
                   { key: "Description", val: formData.description, step: 1 },
-                  { key: "Key Responsibilities", val: formData.keyResponsibilities, step: 2 },
+                  { key: "Key responsibilities", val: formData.keyResponsibilities, step: 2 },
                   { key: "Requirements & Benefits", val: formData.requirementsBenefits, step: 2 },
                   { key: "About Your Organisation", val: formData.aboutCompany, step: 2 },
                   { key: "Application Instructions", val: formData.applicationInstructions, step: 2 },
-                  { key: "Work Mode", val: formData.workModel, step: 3 },
+                  { key: "Work mode", val: formData.workModel, step: 3 },
                   { key: "Time Commitment", val: commitmentLabel(), step: 3 },
                   { key: "Location", val: formData.location, step: 3 },
                   { key: "Target Number of Applicants", val: formData.targetApplicants, step: 3 },

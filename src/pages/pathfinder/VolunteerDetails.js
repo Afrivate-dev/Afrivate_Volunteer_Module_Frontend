@@ -360,7 +360,7 @@ const VolunteerDetails = () => {
             {/* Key Responsibilities */}
             {parsedDescription.keyResponsibilities && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h2 className="font-bold text-gray-900 mb-4">Key Responsibilities</h2>
+                <h2 className="font-bold text-gray-900 mb-4">Key responsibilities</h2>
                 <div className="text-sm text-gray-700 leading-relaxed space-y-2">
                   {parsedDescription.keyResponsibilities.split("\n").filter(Boolean).map((line, i) => (
                     <div key={i} className="flex items-start gap-2">
@@ -477,7 +477,7 @@ const VolunteerDetails = () => {
                   <div className="flex items-start gap-3">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8D4087" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     <div>
-                      <p className="text-xs text-gray-400 mb-0.5">Work Mode</p>
+                      <p className="text-xs text-gray-400 mb-0.5">Work mode</p>
                       <p className="text-sm font-semibold text-gray-800">{displayWorkModel}</p>
                     </div>
                   </div>

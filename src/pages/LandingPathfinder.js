@@ -203,7 +203,7 @@ const LandingPathfinder = () => {
             <input type="text" className="ml-2 bg-transparent md:text-xl text-sm outline-none text-white placeholder-white w-full font-montserrat h-[30px] md:ml-[2%]" placeholder='Search for an Opportunity' value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
             <button type="button" onClick={handleSearch} className='md:w-[8%] w-[20%] h-[45px] md:h-[50px] rounded-full border border-white/30 bg-white/10 backdrop-blur-base shadow-[inset_0_0_6px_rgba(255,255,255,0.35) hover:shadow-lg hover:shadow-purple-500/40 transition-all duration-300'><i className="fa-solid fa-arrow-right text-white text-3xl"></i></button>
           </div>
-          <Link to="/available-opportunities"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find Opportunities</button></Link>
+          <Link to="/available-opportunities"><button className="md:w-[33%] ml-[2.5%] w-[95%] md:py-6 py-4 font-montserrat text-base md:rounded-3xl rounded-2xl bg-[radial-gradient(circle_at_center,#56008F,#A839F2,#D390FF)] md:text-lg text-white  shadow-md  hover:bg-purple-700 transition font-extrabold">Find opportunities</button></Link>
         </div>
       </main>
 
@@ -240,7 +240,7 @@ const LandingPathfinder = () => {
         <div className=" relative h-100 bg-[#8D40871A] backdrop-blur-md border border-white/20 rounded-[40PX] md:w-[64%] w-[95%] ml-[2.5%]  md:ml-[18%] mt-10   font-montserrat md:p-14 p-5 text-center">
           <p className='text-2xl sm:text-3xl font-extrabold  bg-gradient-to-b from-[#200035] via-[#620C9B] to-[#200035] bg-clip-text text-transparent'>Ready to Start Your Journey?</p>
           <p className='md:text-2xl text-xs font-base text-black md:mt-4 mt-5'>Join a Growing community of change-makers<br className='hidden md:block'/>and innovators across Africa. Your next<br className='hidden md:block'/>opportunity is just a click away. </p>
-          <button className="md:px-[90px] px-10 md:mt-10 mt-5 py-3 font-montserrat rounded-full border-[2px] border-white text-[#8D4087] text-2xl font-bold  bg-white/50 backdrop-blur-xl border border-white/40  transition">Get Started</button>
+          <button className="md:px-[90px] px-10 md:mt-10 mt-5 py-3 font-montserrat rounded-full border-[2px] border-white text-[#8D4087] text-2xl font-bold  bg-white/50 backdrop-blur-xl border border-white/40  transition">Get started</button>
         </div>
       </div>
 
@@ -309,7 +309,7 @@ const LandingPathfinder = () => {
           </nav>
         </div>
         <div className="flex items-center justify-between md:mt-20 mt-4 lg:flex-row flex-col gap-3 md:gap-6 text-center">
-          <p className="text-[10px] md:text-xs text-[#8D4087] font-montserrat">{copyrightLine()}</p>
+          <p className="text-xs md:text-sm text-gray-800 font-montserrat">{copyrightLine()}</p>
           <div className="flex items-center gap-4 md:gap-7 text-[#8D4087] text-base md:text-2xl">
             <a href="https://x.com/Afrivate_/" target="_blank" rel="noopener noreferrer" aria-label="X"><i className="fa-brands fa-x-twitter"></i></a>
             <a href="https://www.linkedin.com/company/afrivate/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a>

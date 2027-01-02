@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Toast from "../../components/common/Toast";
-import { profile, getApiErrorMessage } from "../../services/api";
+import { organization, profile, getApiErrorMessage } from "../../services/api";
 import { useUser } from "../../context/UserContext";
 import { enablerProfileComplete } from "../../utils/profileComplete";
+import { ensureCurrentOrganisation } from "../../utils/orgVerification";
 import { isValidWebsite, normalizeWebsiteForStorage, WEBSITE_ERROR } from "../../utils/websiteUrl";
 
 const BIO_MAX_LENGTH = 150;
@@ -171,6 +172,12 @@ const EnablerProfileSetup = () => {
         return;
       }
 
+      try {
+        await ensureCurrentOrganisation(organization, fresh);
+      } catch (orgErr) {
+        console.error("Organisation record could not be created after profile save", orgErr);
+      }
+
       await refetchUser();
       navigate("/enabler/dashboard");
     } catch (err) {
@@ -283,7 +290,7 @@ const EnablerProfileSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Organisation Name *</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Organisation name *</label>
               <input type="text" name="name" value={formData.name} onChange={handleInputChange}
                 placeholder="Your organisation name" className={inputCls} required />
             </div>
@@ -313,12 +320,12 @@ const EnablerProfileSetup = () => {
         {currentStep === 2 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold text-gray-900 mb-0.5">Contact Information</h2>
+              <h2 className="text-base font-bold text-gray-900 mb-0.5">Contact information</h2>
               <p className="text-gray-500 text-xs">Help volunteers reach you</p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Contact Email *</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Contact email *</label>
               <input type="email" name="contact_email" value={formData.contact_email} onChange={handleInputChange}
                 placeholder="contact@example.com" className={inputCls} required />
             </div>
@@ -330,7 +337,7 @@ const EnablerProfileSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Phone Number</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Phone number</label>
               <input type="tel" name="phone_number" value={formData.phone_number} onChange={handleInputChange}
                 placeholder="+234..." className={inputCls} />
             </div>
@@ -340,7 +347,7 @@ const EnablerProfileSetup = () => {
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Country *</label>
                 <select name="country" value={formData.country} onChange={handleInputChange}
                   className={inputCls} required>
-                  <option value="">Select Country</option>
+                  <option value="">Select country</option>
                   <option value="Nigeria">Nigeria</option>
                   <option value="Kenya">Kenya</option>
                   <option value="Ghana">Ghana</option>
@@ -399,13 +406,13 @@ const EnablerProfileSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Number of Employees *</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Number of employees *</label>
               <input type="text" name="employees" value={formData.employees} onChange={handleInputChange}
                 placeholder="e.g. 50" className={inputCls} required />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Your Role *</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Your role *</label>
               <input type="text" name="role" value={formData.role} onChange={handleInputChange}
                 placeholder="e.g. CEO, Programme Manager" className={inputCls} required />
             </div>

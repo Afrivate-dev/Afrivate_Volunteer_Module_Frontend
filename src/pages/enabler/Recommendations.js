@@ -210,13 +210,19 @@ const Recommendations = () => {
                       </span>
                     </div>
                     <p className="text-xs text-gray-500 mb-2">{pf.role}{pf.location && ` • ${pf.location}`}</p>
-                    {pf.matchingSkills?.length > 0 && (
-                      <p className="text-xs text-gray-600 mb-2">Matching skills: {pf.matchingSkills.join(", ")}</p>
-                    )}
+                    <p className="text-xs text-gray-600 mb-2">
+                      {pf.matchingSkills?.length > 0
+                        ? `Matching skills: ${pf.matchingSkills.join(", ")}`
+                        : "Matching skills: none listed for your open roles"}
+                    </p>
                     {pf.skills.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-2">
                         {pf.skills.slice(0, 5).map((s, i) => (
-                          <span key={i} className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">{s}</span>
+                          <span key={i} className={`text-xs px-2.5 py-0.5 rounded-full ${
+                            pf.matchingSkills?.includes(s)
+                              ? "bg-purple-100 text-[#8D4087] font-semibold"
+                              : "bg-gray-100 text-gray-600"
+                          }`}>{s}</span>
                         ))}
                         {pf.skills.length > 5 && <span className="text-xs text-gray-400">+{pf.skills.length - 5}</span>}
                       </div>

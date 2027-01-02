@@ -18,14 +18,32 @@ import {
   applications,
   engagements,
   notifications,
+  profile as profileApi,
   collectPaged,
 } from "../../services/api";
 import CreateEngagementModal from "../../components/enabler/CreateEngagementModal";
 import { describeApplicationStatus, describeEngagementStatus } from "../../utils/engagementStatus";
 import { volunteerDisplayName, volunteerDisplayNameOrUnknown } from "../../utils/volunteerName";
 import ListSkeleton from "../../components/common/ListSkeleton";
+import {
+  asOrganizationList,
+  ensureCurrentOrganisation,
+  organisationDashboardStatus,
+} from "../../utils/orgVerification";
 
 const BRAND_PURPLE = "#843A7F";
+
+function recentActivitySubtitle(notification) {
+  const message = String(notification.description || notification.message || "").trim();
+  const sender = String(notification.sender_name || "").trim();
+  if (!message) return sender;
+  if (!sender) return message;
+  const applied = message.match(/^(.+?) has applied for your opportunity:/i);
+  if (applied && applied[1] !== sender) {
+    return `${sender}${message.slice(applied[1].length)}`;
+  }
+  return message;
+}
 
 function activityWhen(value) {
   if (!value) return "—";
@@ -75,7 +93,7 @@ export default function EnablerDashboard() {
     const loadDashboardData = async () => {
       setLoading(true);
       try {
-        const [orgsRes, oppsRes, appsRes, engsRes, pendingAttsRes, notifsRes] =
+        const [orgsRes, oppsRes, appsRes, engsRes, pendingAttsRes, notifsRes, profileRes] =
           await Promise.allSettled([
             organization.mine(),
             collectPaged((page) => opportunities.mine({ page, page_size: 50 })),
@@ -83,6 +101,7 @@ export default function EnablerDashboard() {
             collectPaged((page) => engagements.list({ page, page_size: 50 })),
             engagements.pendingAttestations(),
             collectPaged((page) => notifications.list({ page, page_size: 50 })),
+            profileApi.enablerGet(),
           ]);
 
         if (!isMounted) return;
@@ -95,8 +114,14 @@ export default function EnablerDashboard() {
         const notifsFailed = notifsRes.status !== "fulfilled";
 
         // 1. Organisation
-        const orgList = !orgFailed && Array.isArray(orgsRes.value) ? orgsRes.value : [];
-        const currentOrg = orgList[0] || null;
+        let currentOrg = !orgFailed ? asOrganizationList(orgsRes.value)[0] || null : null;
+        if (!orgFailed && !currentOrg?.id && profileRes.status === "fulfilled") {
+          try {
+            currentOrg = await ensureCurrentOrganisation(organization, profileRes.value);
+          } catch {
+            currentOrg = currentOrg || null;
+          }
+        }
         setOrg(currentOrg);
         setOrgLoadFailed(orgFailed);
 
@@ -258,7 +283,7 @@ export default function EnablerDashboard() {
           notifs.slice(0, 4).forEach((n) => {
             activities.push({
               title: n.title || n.verb || "Notification",
-              subtitle: n.description || n.message || "",
+              subtitle: recentActivitySubtitle(n),
               icon: "bell",
             });
           });
@@ -301,39 +326,11 @@ export default function EnablerDashboard() {
     user?.name ||
     "";
 
-  // Tier representation mapping
-  const tier = org?.tier || null;
-  const tierConfig = {
-    tier_1: {
-      tierNumber: "Tier 1",
-      title: "Registered & Verified",
-      desc: "Your formal registration and representative identity have been verified.",
-      nextStepTitle: "Verification complete",
-      nextStepSub: "Your organisation is at the highest trust tier.",
-    },
-    tier_2: {
-      tierNumber: "Tier 2",
-      title: "Community-Referenced",
-      desc: "Your activity evidence has been accepted. Add formal registration documents to progress to Tier 1.",
-      nextStepTitle: "Submit registration evidence",
-      nextStepSub: "This can unlock Registered & Verified status.",
-    },
-    tier_3: {
-      tierNumber: "Tier 3",
-      title: "Self-Declared / Pending",
-      desc: "Organisation registered on AfriVate. Submit activity evidence or formal documents to advance trust tier.",
-      nextStepTitle: "Complete your verification profile",
-      nextStepSub: "Upload documents to unlock community verification.",
-    },
-  }[tier] || {
-    tierNumber: loading ? "Loading" : "Not started",
-    title: loading ? "Checking verification" : "Verification not started",
-    desc: loading
-      ? "Verification status appears after your organisation profile loads."
-      : "Open the Verification Centre to see which requirements are still outstanding.",
-    nextStepTitle: loading ? "Please wait" : "Start verification",
-    nextStepSub: "Upload documents to complete your verification checklist.",
-  };
+  const verification = organisationDashboardStatus({
+    loading,
+    orgLoadFailed,
+    org,
+  });
 
   // Values for display (strictly from backend)
   const formatCount = (value) => (loading || value == null ? "—" : value.toLocaleString());
@@ -377,20 +374,9 @@ export default function EnablerDashboard() {
 
           <button
             onClick={() => navigate("/create-opportunity")}
-            className="hidden sm:flex bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl items-center justify-center gap-2 shadow-sm transition-all shrink-0"
+            className="w-full sm:w-auto bg-[#8D4087] hover:bg-[#651F5F] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 sm:py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
           >
             <Plus size={16} strokeWidth={2.5} />
-            <span>Post an opportunity</span>
-          </button>
-        </div>
-
-        {/* Full-width button on mobile (Matches Screenshot 1) */}
-        <div className="mt-4 sm:hidden">
-          <button
-            onClick={() => navigate("/create-opportunity")}
-            className="w-full bg-[#0B7B69] hover:bg-[#096657] active:scale-[0.98] text-white text-sm font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
-          >
-            <Plus size={18} strokeWidth={2.5} />
             <span>Post an opportunity</span>
           </button>
         </div>
@@ -415,17 +401,14 @@ export default function EnablerDashboard() {
                 <Shield size={20} className="text-white" />
               </div>
               <div>
-                <p className="text-xs text-white/80 font-medium">
-                  {orgLoadFailed ? "Unavailable" : tierConfig.tierNumber}
-                </p>
                 <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                  {orgLoadFailed ? "Organisation profile unavailable" : tierConfig.title}
+                  {verification.label}
                 </h3>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-white/90 max-w-xl leading-relaxed mb-5">
-              {orgLoadFailed ? "Your organisation could not be loaded, so the verification status is hidden." : tierConfig.desc}
+              {verification.detail}
             </p>
 
             {/* Progress bar */}
@@ -442,17 +425,17 @@ export default function EnablerDashboard() {
               RECOMMENDED NEXT STEP
             </span>
             <p className="text-sm sm:text-base font-bold text-white text-left lg:text-right">
-              {orgLoadFailed ? "Try loading the overview again" : tierConfig.nextStepTitle}
+              {verification.nextStep}
             </p>
             <p className="text-xs text-white/70 mb-3 text-left lg:text-right">
-              {orgLoadFailed ? "Verification status stays hidden until the organisation profile loads." : tierConfig.nextStepSub}
+              {verification.nextDetail}
             </p>
-            {!loading && (
+            {verification.action && (
             <button
               onClick={() => navigate("/enabler/verification-status")}
               className="w-full sm:w-auto border border-white/40 hover:bg-white/15 active:scale-95 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
-              <span>{tier === "tier_1" ? "View Verification Centre" : tier ? "Continue verification" : "Start verification"}</span>
+              <span>{verification.action}</span>
               <span>→</span>
             </button>
             )}
@@ -688,7 +671,9 @@ export default function EnablerDashboard() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {activityNote ? (
+            {loading ? (
+              <ListSkeleton rows={3} />
+            ) : activityNote ? (
               <p className="text-xs text-amber-800 py-6 text-center">
                 {activityNote}
               </p>

@@ -125,7 +125,7 @@ export default function Credentials() {
             No volunteer credentials issued yet
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 mb-6 leading-relaxed">
-            When you confirm and attest volunteer contributions in the Volunteer Engagements center, their issued credentials with unique public verification IDs will appear here.
+            When you confirm and attest volunteer contributions in the Volunteer Engagements centre, their issued credentials with unique public verification IDs will appear here.
           </p>
           <button
             onClick={() => navigate("/enabler/attestations")}

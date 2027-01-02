@@ -13,6 +13,7 @@ import {
   PUBLISH_BLOCKED_MESSAGE,
 } from "../../utils/orgVerification";
 import ListSkeleton from "../../components/common/ListSkeleton";
+import { opportunityTypeLabel } from "../../utils/opportunityUtils";
 
 function rawDateValue(value) {
   if (!value) return null;
@@ -68,7 +69,7 @@ export default function OpportunitiesPosted() {
             id: String(opp.id),
             initials,
             title: opp.title || "Untitled opportunity",
-            type: opp.opportunity_type || "Type not recorded",
+            type: opportunityTypeLabel(opp.opportunity_type),
             openState,
             date: formattedDate,
           };
@@ -165,19 +166,9 @@ export default function OpportunitiesPosted() {
 
         <button
           onClick={() => navigate("/create-opportunity")}
-          className="hidden sm:flex bg-[#843A7F] hover:bg-[#6e2e6a] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl items-center justify-center gap-2 shadow-sm transition-all shrink-0"
+          className="w-full sm:w-auto bg-[#843A7F] hover:bg-[#6e2e6a] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
         >
           <Plus size={16} strokeWidth={2.5} />
-          <span>Post an opportunity</span>
-        </button>
-      </div>
-
-      <div className="sm:hidden mb-6">
-        <button
-          onClick={() => navigate("/create-opportunity")}
-          className="w-full bg-[#843A7F] hover:bg-[#6e2e6a] active:scale-[0.98] text-white text-sm font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
-        >
-          <Plus size={18} strokeWidth={2.5} />
           <span>Post an opportunity</span>
         </button>
       </div>
@@ -208,7 +199,7 @@ export default function OpportunitiesPosted() {
               onClick={() => setActiveFilter(tab.key)}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 activeFilter === tab.key
-                  ? "bg-gray-900 text-white shadow-sm font-bold"
+                  ? "bg-[#8D4087] text-white shadow-sm font-bold"
                   : "text-gray-500 hover:text-gray-800"
               }`}
             >
@@ -350,7 +341,7 @@ export default function OpportunitiesPosted() {
                           <span className="font-semibold text-gray-900">{item.title}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-gray-600 capitalize">{item.type}</td>
+                      <td className="px-5 py-3.5 text-gray-600">{item.type}</td>
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-full border text-xs font-semibold ${

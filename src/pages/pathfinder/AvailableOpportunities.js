@@ -159,6 +159,13 @@ const AvailableOpportunities = () => {
   const [loading, setLoading] = useState(true);
   const [savedIds, setSavedIds] = useState(new Set());
   const [, setSaveBusy] = useState({});
+  const clearFilters = () => {
+    setFilterType("All");
+    setFilterMode("All");
+    setSearch("");
+    setPage(1);
+    if (location.search) navigate("/available-opportunities", { replace: true });
+  };
 
   useEffect(() => {
     const fromHero = sessionStorage.getItem("discoverQuery");
@@ -265,7 +272,7 @@ const AvailableOpportunities = () => {
           <div className="hidden sm:block w-52 shrink-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 self-start">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-gray-900">Filters</h3>
-              <button onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
+              <button onClick={clearFilters}
                 className="text-xs text-[#8D4087] font-semibold hover:underline">Clear all</button>
             </div>
             <div className="mb-5">
@@ -303,7 +310,7 @@ const AvailableOpportunities = () => {
             {(filterType !== "All" || filterMode !== "All" || search.trim()) && (
               <button
                 type="button"
-                onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
+                onClick={clearFilters}
                 className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#8D4087] text-[#8D4087] bg-white"
               >
                 Clear filters
@@ -333,7 +340,7 @@ const AvailableOpportunities = () => {
             <div className="relative mb-4">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
               <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                placeholder="Search by job title, company name, or keywords..."
+                placeholder="Search opportunities"
                 className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#8D4087]" />
             </div>
             <div className="flex items-center justify-between mb-4">
@@ -373,7 +380,7 @@ const AvailableOpportunities = () => {
                     <p className="text-gray-600 mb-4">No opportunities match your filters.</p>
                     <button
                       type="button"
-                      onClick={() => { setFilterType("All"); setFilterMode("All"); setSearch(""); setPage(1); }}
+                      onClick={clearFilters}
                       className="text-[#8D4087] font-semibold text-sm hover:underline"
                     >
                       Clear filters

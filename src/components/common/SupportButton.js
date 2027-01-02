@@ -27,7 +27,7 @@ const SupportButton = () => {
     location.pathname.startsWith('/apply/');
 
   return (
-    <div className={`fixed right-5 z-[999] flex flex-col items-end gap-2 ${signedInMobileNav ? 'bottom-24 lg:bottom-6' : 'bottom-6'}`}>
+    <div className={`fixed right-5 z-[999] flex flex-col items-end gap-2 ${signedInMobileNav ? 'hidden lg:flex bottom-6' : 'bottom-6'}`}>
       {/* Tooltip */}
       {hovered && (
         <div

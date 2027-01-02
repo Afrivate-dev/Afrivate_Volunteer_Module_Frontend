@@ -144,7 +144,7 @@ const OrganizationProfile = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8 grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Contact */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="font-bold text-gray-900 mb-4">Contact Information</h2>
+            <h2 className="font-bold text-gray-900 mb-4">Contact information</h2>
             <div className="space-y-3">
               {getAccessToken() && base.contact_email && (
                 <div className="flex items-center gap-3">
